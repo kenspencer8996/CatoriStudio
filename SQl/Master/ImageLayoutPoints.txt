@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS ImageLayoutPoints (
+    image_layout_point_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    image_layout_element_id INTEGER NOT NULL,
+    point_index INTEGER NOT NULL,
+    point_role TEXT NULL,
+    x REAL NOT NULL,
+    y REAL NOT NULL,
+    segment_kind TEXT NOT NULL DEFAULT 'Line',
+    FOREIGN KEY (image_layout_element_id) REFERENCES ImageLayoutElements(image_layout_element_id) ON DELETE CASCADE
+);

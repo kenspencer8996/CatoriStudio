@@ -1,0 +1,195 @@
+﻿<UserControl x:Class="ViewDesignerUserControls.Views.Scene3DToolbarUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <WrapPanel Margin="4">
+            <Button x:Name="Add3DRoomButton" Tag="AddRoom" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Add Room3D using these dimensions and walls">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DChild.png" Width="48" Height="40" />
+            </Button>
+            <TextBlock Text="Room width" Foreground="White" VerticalAlignment="Center" />
+            <TextBox x:Name="Room3DWidthTextBox" Text="8" Width="48" Margin="4" />
+            <TextBlock Text="Length" Foreground="White" VerticalAlignment="Center" />
+            <TextBox x:Name="Room3DLengthTextBox" Text="6" Width="48" Margin="4" />
+            <TextBlock Text="Height" Foreground="White" VerticalAlignment="Center" />
+            <TextBox x:Name="Room3DHeightTextBox" Text="3" Width="48" Margin="4" />
+            <CheckBox x:Name="Room3DNorthWallCheckBox" Content="North" IsChecked="True" Foreground="White" VerticalAlignment="Center" Margin="4" />
+            <CheckBox x:Name="Room3DSouthWallCheckBox" Content="South" IsChecked="True" Foreground="White" VerticalAlignment="Center" Margin="4" />
+            <CheckBox x:Name="Room3DEastWallCheckBox" Content="East" IsChecked="True" Foreground="White" VerticalAlignment="Center" Margin="4" />
+            <CheckBox x:Name="Room3DWestWallCheckBox" Content="West" IsChecked="True" Foreground="White" VerticalAlignment="Center" Margin="4" />
+            <Button x:Name="Apply3DRoomButton" Tag="ApplyRoom" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Apply dimensions and wall visibility to selected room">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DAssign.png" Width="48" Height="40" />
+            </Button>
+            <Button x:Name="Enter3DRoomButton" Tag="EnterRoom" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Enter Room: WASD to move, right-drag to look">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DRun.png" Width="48" Height="40" />
+            </Button>
+            <Button x:Name="Exit3DRoomButton" Tag="ExitRoom" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Exit Room and restore Design Mode camera (Escape)">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DStop.png" Width="48" Height="40" />
+            </Button>
+        </WrapPanel>
+        <WrapPanel Margin="4">
+            <CheckBox x:Name="Room3DDoorEnabledCheckBox" Content="Door" Foreground="White" VerticalAlignment="Center" Margin="4" ToolTip="Enable a door on the selected room, then apply" />
+            <ComboBox x:Name="Room3DDoorWallComboBox" SelectedValuePath="Tag" SelectedValue="North" Width="90" Margin="4" VerticalAlignment="Center" ToolTip="Wall containing the door">
+                <ComboBoxItem x:Name="Room3DDoorNorthItem" Content="North" Tag="North" />
+                <ComboBoxItem x:Name="Room3DDoorSouthItem" Content="South" Tag="South" />
+                <ComboBoxItem x:Name="Room3DDoorEastItem" Content="East" Tag="East" />
+                <ComboBoxItem x:Name="Room3DDoorWestItem" Content="West" Tag="West" />
+            </ComboBox>
+            <TextBlock Text="Door width" Foreground="White" VerticalAlignment="Center" />
+            <TextBox x:Name="Room3DDoorWidthTextBox" Text="1" Width="48" Margin="4" />
+            <TextBlock Text="Height" Foreground="White" VerticalAlignment="Center" />
+            <TextBox x:Name="Room3DDoorHeightTextBox" Text="2.2" Width="48" Margin="4" />
+            <CheckBox x:Name="Room3DDoorOpenCheckBox" Content="Open" Foreground="White" VerticalAlignment="Center" Margin="4" />
+            <Button x:Name="Apply3DRoomDoorButton" Tag="ApplyRoom" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Add or update the room door. Uncheck Door and apply to remove it.">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DAssign.png" Width="48" Height="40" />
+            </Button>
+        </WrapPanel>
+        <ListBox x:Name="Library3DObjectsList" Height="84" Background="Transparent" Foreground="White" BorderThickness="0" PreviewMouseLeftButtonDown="LibraryObject_MouseDown" PreviewMouseMove="LibraryObject_MouseMove" ToolTip="Drag a library object into the room">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="6"><Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DChild.png" Width="40" Height="32" /><TextBlock Text="{Binding Name}" /></StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <WrapPanel>
+            <Button x:Name="Load3DShelfItemButton" Tag="LoadShelf" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Load an OBJ item onto the selected shelf">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DChild.png" Width="68" Height="48" />
+            </Button>
+            <ComboBox x:Name="Shelf3DLevelComboBox" Width="100" SelectedIndex="0" VerticalAlignment="Center" ToolTip="Shelf level for loading merchandise">
+                <ComboBoxItem Content="Bottom shelf" /><ComboBoxItem Content="Middle shelf" /><ComboBoxItem Content="Top shelf" />
+            </ComboBox>
+            <Button x:Name="Add3DChildButton" Tag="Add" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Choose an OBJ child model; add independent instances">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DChild.png" Width="68" Height="48" />
+            </Button>
+            <ComboBox x:Name="Child3DModelComboBox" Width="145" Margin="4" VerticalAlignment="Center" DisplayMemberPath="Name" SelectionChanged="Child_SelectionChanged" PreviewMouseLeftButtonDown="ChildSelector_MouseDown" PreviewMouseMove="ChildSelector_MouseMove" ToolTip="Select a child model, then drag its name onto the room floor">
+                <ComboBox.ItemContainerStyle>
+                    <Style TargetType="ComboBoxItem">
+                        <EventSetter Event="PreviewMouseLeftButtonDown" Handler="ChildItem_MouseDown" />
+                        <EventSetter Event="PreviewMouseMove" Handler="ChildSelector_MouseMove" />
+                        <EventSetter Event="PreviewMouseLeftButtonUp" Handler="ChildItem_MouseUp" />
+                    </Style>
+                </ComboBox.ItemContainerStyle>
+            </ComboBox>
+            <Button x:Name="Draw3DLineButton" Tag="Line" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Draw a named straight line: click start and end on the floor; Escape cancels">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DLine.png" Width="68" Height="48" />
+            </Button>
+            <ComboBox x:Name="Named3DLineComboBox" Width="140" Margin="4" VerticalAlignment="Center" DisplayMemberPath="Name" SelectionChanged="Line_SelectionChanged" ToolTip="Choose the line to assign or run" />
+            <Button x:Name="Draw3DHotspotButton" Tag="Hotspot" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Draw a named floor rectangle opening the chosen scene">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DHotspot.png" Width="68" Height="48" />
+            </Button>
+            <Button x:Name="Assign3DLineButton" Tag="Assign" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Assign selected child to selected line">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DAssign.png" Width="68" Height="48" />
+            </Button>
+            <Button x:Name="Run3DAnimationButton" Tag="Run" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Run/replay the selected child's assigned line">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DRun.png" Width="68" Height="48" />
+            </Button>
+            <Button x:Name="Stop3DAnimationButton" Tag="Stop" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Stop 3D line animation at the current position">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DStop.png" Width="68" Height="48" />
+            </Button>
+            <Button x:Name="Remove3DChildButton" Tag="Remove" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Remove selected child instance">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DRemove.png" Width="68" Height="48" />
+            </Button>
+        </WrapPanel>
+        <WrapPanel Margin="4,2,0,0">
+            <TextBlock Text="Name" Foreground="White" VerticalAlignment="Center" />
+            <TextBox x:Name="Drawing3DNameTextBox" Text="Line 1" Width="120" Margin="5,0,12,0" ToolTip="Unique name for the next line or hotspot" />
+            <TextBlock Text="Seconds" Foreground="White" VerticalAlignment="Center" />
+            <TextBox x:Name="Line3DDurationTextBox" Text="5" Width="45" Margin="5,0,12,0" />
+            <CheckBox x:Name="Child3DYUpCheckBox" Content="Child OBJ Y up" Foreground="White" IsChecked="True" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <TextBlock Text="Hotspot opens" Foreground="White" VerticalAlignment="Center" />
+            <ComboBox x:Name="Hotspot3DTargetSceneComboBox" DisplayMemberPath="SceneName" Width="170" Margin="5,0,0,0" ToolTip="Choose another scene in this location before drawing a hotspot" />
+        </WrapPanel>
+        <Expander x:Name="AnimatedModelToolsExpander" Header="Animated models" Foreground="White" Margin="4" IsExpanded="True">
+            <StackPanel>
+                <WrapPanel>
+                    <Button x:Name="AddAnimatedModelButton" Click="AddAnimatedModel_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Add an animated GLB model">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DChild.png" Width="48" Height="40" />
+                    </Button>
+                    <Button x:Name="AddAvatarButton" Click="AddAvatar_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Create a draggable avatar from an animated GLB">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DChild.png" Width="48" Height="40" />
+                    </Button>
+                    <Button x:Name="ReloadModelActionsButton" Click="ReloadModelActions_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Reload the selected model's actions JSON">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DAssign.png" Width="48" Height="40" />
+                    </Button>
+                    <TextBlock Text="Action" VerticalAlignment="Center" Margin="8" />
+                    <ComboBox x:Name="ModelActionComboBox" Width="160" DisplayMemberPath="ActionName" SelectedValuePath="ActionName" SelectionChanged="ModelAction_SelectionChanged" VerticalAlignment="Center" />
+                    <Button x:Name="PlayModelActionButton" Click="PlayModelAction_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Play or resume the selected model action">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DRun.png" Width="48" Height="40" />
+                    </Button>
+                    <Button x:Name="PauseModelActionButton" Click="PauseModelAction_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Pause the selected model">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/PlaybackPause.png" Width="48" Height="40" />
+                    </Button>
+                    <Button x:Name="StopModelActionButton" Click="StopModelAction_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Stop and return to the action's first frame">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DStop.png" Width="48" Height="40" />
+                    </Button>
+                    <Button x:Name="FitAnimatedModelButton" Click="FitAnimatedModel_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Fit the camera to the selected model">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DHotspot.png" Width="48" Height="40" />
+                    </Button>
+                    <Button x:Name="RemoveAnimatedModelButton" Click="RemoveAnimatedModel_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Remove the selected animated model">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DRemove.png" Width="48" Height="40" />
+                    </Button>
+                </WrapPanel>
+                <DataGrid x:Name="AnimatedModelsGrid" Height="110" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single" SelectionChanged="AnimatedModel_SelectionChanged" Foreground="#142033">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="X" Binding="{Binding X, ValidatesOnExceptions=True}" Width="65" />
+                        <DataGridTextColumn Header="Y" Binding="{Binding Y, ValidatesOnExceptions=True}" Width="65" />
+                        <DataGridTextColumn Header="Z" Binding="{Binding Z, ValidatesOnExceptions=True}" Width="65" />
+                        <DataGridTextColumn Header="Rotation" Binding="{Binding Rotation, ValidatesOnExceptions=True}" Width="75" />
+                        <DataGridTextColumn Header="Scale" Binding="{Binding Scale, ValidatesOnExceptions=True}" Width="70" />
+                        <DataGridCheckBoxColumn Header="Avatar" Binding="{Binding IsAvatar}" Width="65" />
+                        <DataGridTextColumn Header="Walk action" Binding="{Binding WalkAction}" Width="95" />
+                        <DataGridCheckBoxColumn Header="Start in game" Binding="{Binding PlayOnStart}" Width="100" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock x:Name="ModelAnimationStatusText" Foreground="LightSkyBlue" TextWrapping="Wrap" Margin="4" />
+            </StackPanel>
+        </Expander>
+        <Expander x:Name="SceneComponentToolsExpander" Header="3D components and portable items" Foreground="White" Margin="4">
+            <StackPanel>
+                <WrapPanel>
+                    <ComboBox x:Name="ComponentKindComboBox" Width="140" VerticalAlignment="Center" />
+                    <Button x:Name="AddSceneComponentButton" Click="AddSceneComponent_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Add the selected reusable component">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DChild.png" Width="48" Height="40" />
+                    </Button>
+                    <Button x:Name="ImportPortableItemButton" Click="ImportPortableItem_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Import a portable OBJ or GLB item">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DAssign.png" Width="48" Height="40" />
+                    </Button>
+                    <TextBlock Text="Style" VerticalAlignment="Center" Margin="8" />
+                    <ComboBox x:Name="ComponentVariantComboBox" Width="130" SelectionChanged="ComponentVariant_SelectionChanged" VerticalAlignment="Center" />
+                    <Button x:Name="FitSceneComponentButton" Click="FitSceneComponent_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Fit the selected component">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DHotspot.png" Width="48" Height="40" />
+                    </Button>
+                    <Button x:Name="RemoveSceneComponentButton" Click="RemoveSceneComponent_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Remove the selected component; stored items stay in the scene">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DRemove.png" Width="48" Height="40" />
+                    </Button>
+                    <Button x:Name="ReleaseCarriedItemButton" Click="ReleaseCarriedItem_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Release the selected avatar's carried item onto the floor">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DStop.png" Width="48" Height="40" />
+                    </Button>
+                </WrapPanel>
+                <DataGrid x:Name="SceneComponentsGrid" Height="125" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single" SelectionChanged="SceneComponent_SelectionChanged" Foreground="#142033">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding Kind}" IsReadOnly="True" Width="95" />
+                        <DataGridTextColumn Header="X" Binding="{Binding X, ValidatesOnExceptions=True}" Width="55" />
+                        <DataGridTextColumn Header="Y" Binding="{Binding Y, ValidatesOnExceptions=True}" Width="55" />
+                        <DataGridTextColumn Header="Z" Binding="{Binding Z, ValidatesOnExceptions=True}" Width="55" />
+                        <DataGridTextColumn Header="Rotation" Binding="{Binding Rotation, ValidatesOnExceptions=True}" Width="65" />
+                        <DataGridTextColumn Header="Width" Binding="{Binding Width, ValidatesOnExceptions=True}" Width="55" />
+                        <DataGridTextColumn Header="Depth" Binding="{Binding Depth, ValidatesOnExceptions=True}" Width="55" />
+                        <DataGridTextColumn Header="Height" Binding="{Binding Height, ValidatesOnExceptions=True}" Width="55" />
+                        <DataGridTextColumn Header="Scale" Binding="{Binding Scale, ValidatesOnExceptions=True}" Width="55" />
+                        <DataGridTextColumn Header="Levels" Binding="{Binding Levels, ValidatesOnExceptions=True}" Width="55" />
+                        <DataGridTextColumn Header="Kiosk destination" Binding="{Binding Destination}" Width="125" />
+                        <DataGridTextColumn Header="Ticket cost" Binding="{Binding Cost, ValidatesOnExceptions=True}" Width="80" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Text="Drag items onto shelf decks, counters or avatars. Drag them off to place on the floor. Drag avatars to walk; release the mouse to pause." TextWrapping="Wrap" Margin="4" />
+            </StackPanel>
+        </Expander>
+        <TextBlock x:Name="Tools3DStatusText" Foreground="LightSkyBlue" FontSize="11" TextWrapping="Wrap" Margin="4,3,0,0" Text="Blue corner handles: resize · Drag library icon into room · Left-drag child: move Â· Right-drag: orbit Â· Wheel: zoom Â· Double-click hotspot: test scene navigation" />
+    </StackPanel>
+</UserControl>
+

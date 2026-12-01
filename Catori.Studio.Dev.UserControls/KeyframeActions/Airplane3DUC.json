@@ -1,0 +1,137 @@
+{
+  "ControlType": "Airplane3DUC",
+  "ClrType": "CatoriUCLibrary.Views.Airliner3D.Airplane3DUC",
+  "Actions": [
+    {
+      "Id": "BankRight",
+      "Label": "BankRight",
+      "Method": "BankRight",
+      "SupportsDuration": true,
+      "DefaultDurationSeconds": 0.6,
+      "ReturnsTask": false,
+      "Parameters": [
+        {
+          "Name": "degrees",
+          "Type": "number",
+          "Default": 15,
+          "Minimum": 0,
+          "Maximum": 60
+        }
+      ]
+    },
+    {
+      "Id": "BankLeft",
+      "Label": "BankLeft",
+      "Method": "BankLeft",
+      "SupportsDuration": true,
+      "DefaultDurationSeconds": 0.6,
+      "ReturnsTask": false,
+      "Parameters": [
+        {
+          "Name": "degrees",
+          "Type": "number",
+          "Default": 15,
+          "Minimum": 0,
+          "Maximum": 60
+        }
+      ]
+    },
+    {
+      "Id": "WingsLevel",
+      "Label": "Wings Level (no bank)",
+      "Method": "WingsLevel",
+      "SupportsDuration": true,
+      "DefaultDurationSeconds": 0.6,
+      "ReturnsTask": false,
+      "Parameters": []
+    },
+    {
+      "Id": "NoseUp",
+      "Label": "NoseUp",
+      "Method": "NoseUp",
+      "SupportsDuration": true,
+      "DefaultDurationSeconds": 0.6,
+      "ReturnsTask": false,
+      "Parameters": [
+        {
+          "Name": "degrees",
+          "Type": "number",
+          "Default": 15,
+          "Minimum": 0,
+          "Maximum": 60
+        }
+      ]
+    },
+    {
+      "Id": "NoseDown",
+      "Label": "NoseDown",
+      "Method": "NoseDown",
+      "SupportsDuration": true,
+      "DefaultDurationSeconds": 0.6,
+      "ReturnsTask": false,
+      "Parameters": [
+        {
+          "Name": "degrees",
+          "Type": "number",
+          "Default": 15,
+          "Minimum": 0,
+          "Maximum": 60
+        }
+      ]
+    },
+    {
+      "Id": "GearUp",
+      "Label": "GearUp",
+      "Method": "SetLandingGearAsync",
+      "SupportsDuration": true,
+      "DefaultDurationSeconds": 0.9,
+      "ReturnsTask": true,
+      "Parameters": [],
+      "FixedArgument": "false"
+    },
+    {
+      "Id": "GearDown",
+      "Label": "GearDown",
+      "Method": "SetLandingGearAsync",
+      "SupportsDuration": true,
+      "DefaultDurationSeconds": 0.9,
+      "ReturnsTask": true,
+      "Parameters": [],
+      "FixedArgument": "true"
+    },
+    {
+      "Id": "ReturnToAutomaticOrientation",
+      "Label": "ReturnToAutomaticOrientation",
+      "Method": "ReturnToAutomaticOrientation",
+      "SupportsDuration": true,
+      "DefaultDurationSeconds": 0.6,
+      "ReturnsTask": false,
+      "Parameters": []
+    },
+    {
+      "Id": "SetScale",
+      "Label": "Set Scale",
+      "Method": "SetScale",
+      "SupportsDuration": true,
+      "DefaultDurationSeconds": 0.6,
+      "ReturnsTask": false,
+      "Parameters": [
+        {
+          "Name": "scale",
+          "Type": "number",
+          "Default": 1,
+          "Minimum": 0.001
+        }
+      ]
+    },
+    {
+      "Id": "Disembark",
+      "Label": "Disembark passengers and crew",
+      "Method": "Disembark",
+      "SupportsDuration": false,
+      "DefaultDurationSeconds": 0,
+      "ReturnsTask": false,
+      "Parameters": []
+    }
+  ]
+}

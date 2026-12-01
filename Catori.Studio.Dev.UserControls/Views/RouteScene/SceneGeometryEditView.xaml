@@ -1,0 +1,147 @@
+<Window x:Class="ViewDesignerUserControls.Views.SceneGeometryEditView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" x:Name="Root" mc:Ignorable="d" WindowStartupLocation="CenterOwner" Title="Scene Item Properties" Height="720" MinHeight="520" Width="820" Background="{DynamicResource MainGradient}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/CatoriApp.Resources;component/CatoriAppResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <Grid Margin="12" DataContext="{Binding sceneGeometryModel, ElementName=Root}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Label Grid.Row="14" Grid.Column="0" Content="Control Type" Margin="5" VerticalAlignment="Center" />
+                <TextBox x:Name="ControlTypeTextBox" Grid.Row="14" Grid.Column="1" Grid.ColumnSpan="3" Margin="5" Text="{Binding ControlType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="Actual control class name, for example AirplaneUC. Applies to scene controls." />
+                <Label Grid.Row="0" Grid.Column="0" Content="View" Margin="5" VerticalAlignment="Center" />
+                <TextBlock x:Name="ViewTextBox" HorizontalAlignment="Left" Grid.Row="0" MinWidth="50" MaxWidth="150" Grid.Column="1" Text="{Binding ViewId}" Margin="5" VerticalAlignment="Center" />
+                <Label Grid.Row="0" Grid.Column="2" Content="Item Id" Margin="5" VerticalAlignment="Center" />
+                <TextBox Grid.Row="0" Grid.Column="3" Margin="5" Text="{Binding SceneGeometryId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                <Label Grid.Row="1" Grid.Column="0" Content="Item Name" Margin="5" VerticalAlignment="Center" />
+                <TextBox x:Name="ItemNameTextBox" Grid.Row="1" Grid.Column="1" Margin="5" Text="{Binding ItemName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextChanged="ItemNameTextBox_TextChanged" VerticalAlignment="Center" />
+                <TextBlock x:Name="ItemNameValidationText" Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" Margin="5" Foreground="#7F1D1D" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <Label Grid.Row="2" Grid.Column="0" Content="Major Item Type" Margin="5" VerticalAlignment="Center" />
+                <ComboBox x:Name="MajorItemTypeComboBox" Grid.Row="2" Grid.Column="1" Margin="5" SelectionChanged="MajorItemTypeComboBox_SelectionChanged" IsEditable="False" VerticalAlignment="Center" />
+                <Label Grid.Row="2" Grid.Column="2" Content="Item Type" Margin="5" VerticalAlignment="Center" />
+                <ComboBox x:Name="ItemTypeComboBox" Grid.Row="2" Grid.Column="3" Margin="5" SelectionChanged="ItemTypeComboBox_SelectionChanged" IsEditable="False" VerticalAlignment="Center" />
+                <Label Grid.Row="3" Grid.Column="0" Content="X" Margin="5" VerticalAlignment="Center" />
+                <TextBox Grid.Row="3" Grid.Column="1" Margin="5" Text="{Binding X, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                <Label Grid.Row="3" Grid.Column="2" Content="Y" Margin="5" VerticalAlignment="Center" />
+                <TextBox Grid.Row="3" Grid.Column="3" Margin="5" Text="{Binding Y, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                <Label Grid.Row="4" Grid.Column="0" Content="Z" Margin="5" VerticalAlignment="Center" />
+                <TextBox Grid.Row="4" Grid.Column="1" Margin="5" Text="{Binding Z, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                <Label Grid.Row="4" Grid.Column="2" Content="Rotation Degrees" Margin="5" VerticalAlignment="Center" />
+                <TextBox Grid.Row="4" Grid.Column="3" Margin="5" Text="{Binding RotationDegrees, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                <Label Grid.Row="5" Grid.Column="0" Content="Width" Margin="5" VerticalAlignment="Center" />
+                <TextBox Grid.Row="5" Grid.Column="1" Margin="5" Text="{Binding Width, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                <Label Grid.Row="5" Grid.Column="2" Content="Height" Margin="5" VerticalAlignment="Center" />
+                <TextBox Grid.Row="5" Grid.Column="3" Margin="5" Text="{Binding Height, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                <Label Grid.Row="6" Grid.Column="0" Content="Z Index" Margin="5" VerticalAlignment="Center" />
+                <TextBox Grid.Row="6" Grid.Column="1" Margin="5" Text="{Binding ZIndex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                <Label Grid.Row="6" Grid.Column="2" Content="Is Locked" Margin="5" VerticalAlignment="Center" />
+                <TextBox Grid.Row="6" Grid.Column="3" Margin="5" Text="{Binding IsLocked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                <Label Grid.Row="7" Grid.Column="0" Content="Is Visible" Margin="5" VerticalAlignment="Center" />
+                <TextBox Grid.Row="7" Grid.Column="1" Margin="5" Text="{Binding IsVisible, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                <Label Grid.Row="7" Grid.Column="2" Content="Color" Margin="5" VerticalAlignment="Center" />
+                <TextBox Grid.Row="7" Grid.Column="3" Margin="5" Text="{Binding Color, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                <Label Grid.Row="8" Grid.Column="0" Content="Created At" Margin="5" VerticalAlignment="Center" />
+                <TextBox Grid.Row="8" Grid.Column="1" Margin="5" Text="{Binding CreatedAt, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                <Label Grid.Row="8" Grid.Column="2" Content="Updated At" Margin="5" VerticalAlignment="Center" />
+                <TextBox Grid.Row="8" Grid.Column="3" Margin="5" Text="{Binding UpdatedAt, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                <Label Grid.Row="9" Grid.Column="0" Content="Metadata Json" Margin="5" VerticalAlignment="Top" />
+                <DockPanel Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="3" Margin="5">
+                    <Button Content="..." Width="32" Margin="5,0,0,0" DockPanel.Dock="Right" Click="EditMetadataJson_Click" ToolTip="Open JSON editor" x:Name="EditSceneGeometryMetadataButton" />
+                    <TextBox x:Name="MetadataJsonTextBox" AcceptsReturn="True" Height="70" Text="{Binding MetadataJson, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+                </DockPanel>
+                <Label Grid.Row="10" Grid.Column="0" Content="Notes" Margin="5" VerticalAlignment="Top" />
+                <TextBox Grid.Row="10" Grid.Column="1" Grid.ColumnSpan="3" AcceptsReturn="True" Height="70" Margin="5" Text="{Binding Notes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+                <Border x:Name="AirlinerLandingGearPropertiesPanel" Grid.Row="11" Grid.ColumnSpan="4" Margin="5" Padding="8" BorderBrush="DeepSkyBlue" BorderThickness="1" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="3D airliner" FontWeight="Bold" Foreground="#00507A" />
+                        <Label Content="Landing gear position" />
+                        <ComboBox x:Name="AirlinerLandingGearPositionComboBox" Margin="0,4,0,4" SelectedValuePath="Tag" ToolTip="Initial position in this scene. Keyframes may change it during playback.">
+                            <ComboBoxItem x:Name="AirlinerLandingGearDownOption" Content="Down (extended)" Tag="false" />
+                            <ComboBoxItem x:Name="AirlinerLandingGearUpOption" Content="Up (retracted)" Tag="true" />
+                        </ComboBox>
+                        <TextBlock Text="Sets the initial gear position. Keyframes can change it during playback." TextWrapping="Wrap" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border x:Name="SimpleCarPropertiesPanel" Grid.Row="11" Grid.ColumnSpan="4" Margin="5" Padding="8" BorderBrush="DeepSkyBlue" BorderThickness="1" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="Car direction" FontWeight="Bold" Foreground="#00507A" />
+                        <ComboBox x:Name="CarHeadingComboBox" Margin="0,8,0,8" ToolTip="Initial heading: Down is the front view; Up is the rear view." />
+                        <CheckBox x:Name="CarFollowPathDirectionCheckBox" Content="Follow path direction" />
+                        <TextBlock Text="The car changes between front, rear, and side views as the path turns." TextWrapping="Wrap" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border x:Name="HotspotPanel" Grid.Row="11" Grid.Column="0" Grid.ColumnSpan="4" Margin="5" Padding="8" BorderBrush="DeepSkyBlue" BorderThickness="1" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="4" Text="Hotspot Action" FontWeight="Bold" Foreground="#00507A" Margin="0,0,0,6" />
+                        <Label Grid.Row="1" Grid.Column="0" Content="Action" />
+                        <ComboBox x:Name="HotspotActionComboBox" Grid.Row="1" Grid.Column="1" Margin="4" SelectionChanged="HotspotAction_SelectionChanged" />
+                        <Label Grid.Row="1" Grid.Column="2" Content="Target" />
+                        <TextBox x:Name="HotspotTargetTextBox" Grid.Row="1" Grid.Column="3" Margin="4" ToolTip="Button name, window type, or path name" />
+                        <ComboBox x:Name="HotspotSceneTargetComboBox" Grid.Row="1" Grid.Column="3" Margin="4" DisplayMemberPath="SceneName" SelectedValuePath="LayoutSceneId" IsTextSearchEnabled="True" Visibility="Collapsed" SelectionChanged="HotspotSceneTarget_SelectionChanged" />
+                        <ComboBox x:Name="HotspotViewTargetComboBox" Grid.Row="1" Grid.Column="3" Margin="4" DisplayMemberPath="ViewName" IsTextSearchEnabled="True" Visibility="Collapsed" SelectionChanged="HotspotViewTarget_SelectionChanged" />
+                        <Label Grid.Row="2" Grid.Column="0" Content="Image" />
+                        <DockPanel Grid.Row="2" Grid.Column="1" Margin="4">
+                            <Button Content="..." Width="28" DockPanel.Dock="Right" Click="BrowseHotspotImage_Click" x:Name="BrowseHotspotActionImageButton" />
+                            <TextBox x:Name="HotspotImageTextBox" TextChanged="HotspotImageTextBox_TextChanged" />
+                        </DockPanel>
+                        <Label Grid.Row="2" Grid.Column="2" Content="Title / Message" />
+                        <StackPanel Grid.Row="2" Grid.Column="3">
+                            <TextBox x:Name="HotspotTitleTextBox" Margin="4" />
+                            <TextBox x:Name="HotspotMessageTextBox" Margin="4" ToolTip="Message text or tooltip" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+        <Grid Grid.Row="1" Margin="12,6,12,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="DeleteButton" Grid.Column="0" Width="80" Content="Delete" Margin="5" HorizontalAlignment="Left" VerticalAlignment="Center" Background="DarkRed" Foreground="White" Click="DeleteButton_Click" />
+            <Button x:Name="CancelButton" Grid.Column="1" Width="70" Content="Cancel" Margin="5" VerticalAlignment="Center" Background="{DynamicResource ButtonBackground}" Foreground="{DynamicResource ButtonForeground}" Click="CancelButton_Click" />
+            <Button x:Name="OKButton" Grid.Column="2" Width="70" Content="OK" Margin="5" VerticalAlignment="Center" Background="{DynamicResource ButtonBackground}" Foreground="{DynamicResource ButtonForeground}" Click="OKButton_Click" />
+        </Grid>
+    </Grid>
+</Window>

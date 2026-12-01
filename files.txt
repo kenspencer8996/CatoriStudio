@@ -1,0 +1,23 @@
+ Volume in drive C is Windows
+ Volume Serial Number is EAC2-1E22
+
+ Directory of C:\Development\Gaming\Catori2026\ImageLayoutTool
+
+06/30/2026  01:07 PM    <DIR>          .
+06/23/2026  04:11 PM    <DIR>          ..
+06/22/2026  09:46 PM    <DIR>          .agents
+05/03/2026  03:10 PM             2,581 .gitattributes
+05/03/2026  03:10 PM             6,585 .gitignore
+05/02/2026  10:30 PM    <DIR>          AISpecs
+05/02/2026  10:30 PM               405 COdexPromptApp.txt
+06/30/2026  01:07 PM                 0 files.txt
+06/29/2026  09:16 PM    <DIR>          Catori.Studio.Dev.Data
+06/29/2026  07:45 PM            40,960 Catori.Studio.Dev.db
+06/28/2026  07:03 PM    <DIR>          Catori.Studio.Dev
+06/24/2026  11:59 AM             2,724 Catori.Studio.Dev.sln
+06/29/2026  09:05 PM    <DIR>          Catori.Studio.Dev.UserControls
+05/02/2026  10:31 PM               462 ModifyToolPrompt.txt
+05/03/2026  08:34 PM    <DIR>          SchemaProbe
+05/03/2026  03:28 PM    <DIR>          SQl
+               7 File(s)         53,717 bytes
+               9 Dir(s)  468,270,964,736 bytes free

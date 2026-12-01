@@ -1,0 +1,22 @@
+{
+  "ControlType": "PersonUC",
+  "ClrType": "CatoriUCLibrary.Views.PersonUC",
+  "Actions": [
+    {
+      "Id": "SetScale",
+      "Label": "Set Scale",
+      "Method": "SetScale",
+      "SupportsDuration": true,
+      "DefaultDurationSeconds": 2,
+      "ReturnsTask": false,
+      "Parameters": [
+        {
+          "Name": "scale",
+          "Type": "number",
+          "Default": 1,
+          "Minimum": 0.01
+        }
+      ]
+    }
+  ]
+}

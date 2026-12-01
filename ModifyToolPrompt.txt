@@ -1,0 +1,16 @@
+Follow the rules in /AI-Specs/Catori-Codex-Rules.md.
+
+I want to improve ViewDesignerTool, but do not rewrite it.
+
+Task:
+Review the current ViewDesignerTool code and propose cleanup only.
+
+Look for:
+- duplicate code
+- overbuilt classes
+- confusing names
+- UI logic mixed with data logic
+- places where a small shell/base pattern would simplify things
+
+Do not modify files yet.
+Give me a cleanup plan and list exact files you recommend touching.

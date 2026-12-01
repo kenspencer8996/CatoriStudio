@@ -1,0 +1,88 @@
+<Window x:Class="Catori.Studio.Dev.Views.VisualDesigners.OutfitBuilderWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Outfit Builder" Width="1200" Height="820" WindowState="Maximized" MinWidth="950" MinHeight="600" Background="#172431" WindowStartupLocation="CenterOwner">
+ <Window.Resources>
+  <BooleanToVisibilityConverter x:Key="OutfitSegmentVisibilityConverter"/>
+  <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#E3EDF2"/></Style>
+  <Style x:Key="OutfitToolButton" TargetType="Button"><Setter Property="Margin" Value="4"/><Setter Property="Padding" Value="8"/><Setter Property="Background" Value="#203846"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="OutfitToolButtonBorder" Background="{TemplateBinding Background}" BorderBrush="#68818C" BorderThickness="1" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="OutfitToolButtonBorder" Property="Background" Value="#365362"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <DockPanel Margin="16">
+  <StackPanel DockPanel.Dock="Top">
+   <TextBlock Text="OUTFIT BUILDER" FontSize="24" FontWeight="Bold" Foreground="#FFD67B"/>
+   <TextBlock Text="Load a template and a dressed image in the same pose. Align once, extract, clean up, then save a wardrobe package." TextWrapping="Wrap" Margin="0,5,0,10"/>
+   <StackPanel Orientation="Horizontal" Margin="4,0,0,8">
+    <TextBlock Text="Outfit / garment name" VerticalAlignment="Center" Margin="0,0,10,0"/>
+    <TextBox x:Name="OutfitPackageNameTextBox" Text="New outfit" Width="320" Padding="5" ToolTip="Enter the name shown in Clothes Tree, then Save package."/>
+   </StackPanel>
+   <WrapPanel>
+    <Button x:Name="LoadOutfitTemplateButton" Style="{StaticResource OutfitToolButton}" ToolTip="1. Load avatar template (.visualparts.json or avatar.json)" Click="LoadTemplate_Click"><StackPanel Orientation="Horizontal"><Image Source="/Catori.Studio.Dev;component/Images/LoadIcon.png" Width="30" Height="30"/><TextBlock Text="1. Template" VerticalAlignment="Center" Margin="7,0,0,0"/></StackPanel></Button>
+    <Button x:Name="LoadDressedImageButton" Style="{StaticResource OutfitToolButton}" ToolTip="2. Load dressed avatar image" Click="LoadImage_Click"><StackPanel Orientation="Horizontal"><Image Source="/Catori.Studio.Dev;component/Images/OpenFileIcon.png" Width="30" Height="30"/><TextBlock Text="2. Dressed image" VerticalAlignment="Center" Margin="7,0,0,0"/></StackPanel></Button>
+    <Button x:Name="ExtractClothingPartsButton" Style="{StaticResource OutfitToolButton}" ToolTip="3. Extract selected clothing parts" Click="Extract_Click" IsEnabled="False"><StackPanel Orientation="Horizontal"><Image Source="/Catori.Studio.Dev;component/Images/PartsToggleIcon.png" Width="30" Height="30"/><TextBlock Text="3. Extract" VerticalAlignment="Center" Margin="7,0,0,0"/></StackPanel></Button>
+    <Button x:Name="CleanupClothingPartsButton" Style="{StaticResource OutfitToolButton}" ToolTip="4. Open extracted parts in Visual Part Editor" Click="Cleanup_Click" IsEnabled="False"><StackPanel Orientation="Horizontal"><Image Source="/Catori.Studio.Dev;component/Images/RepairIcon.png" Width="30" Height="30"/><TextBlock Text="4. Cleanup" VerticalAlignment="Center" Margin="7,0,0,0"/></StackPanel></Button>
+    <Button x:Name="SaveWardrobePackageButton" Style="{StaticResource OutfitToolButton}" ToolTip="5. Save garment and outfit JSON with PNG parts" Click="Save_Click" IsEnabled="False"><StackPanel Orientation="Horizontal"><Image Source="/Catori.Studio.Dev;component/Images/SaveIcon.png" Width="30" Height="30"/><TextBlock Text="5. Save package" VerticalAlignment="Center" Margin="7,0,0,0"/></StackPanel></Button>
+   </WrapPanel>
+  </StackPanel>
+  <TextBlock x:Name="OutfitBuilderStatus" DockPanel.Dock="Bottom" Text="Start by loading an avatar template." TextWrapping="Wrap" Foreground="#FFD67B" Margin="0,12,0,0"/>
+  <Grid Margin="0,10,0,0">
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="310"/></Grid.ColumnDefinitions>
+   <Border Background="#263744" BorderBrush="#537180" BorderThickness="1" Margin="0,0,14,0" ClipToBounds="True">
+    <Viewbox Stretch="Uniform" Margin="12">
+     <Canvas x:Name="OutfitAlignmentCanvas" Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" Background="#0E1B26" ClipToBounds="True" MouseLeftButtonDown="Alignment_MouseDown" MouseMove="Alignment_MouseMove" MouseLeftButtonUp="Alignment_MouseUp" MouseWheel="Alignment_MouseWheel">
+      <Image Source="{Binding TemplatePreview}" Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" Opacity="{Binding Value, ElementName=TemplateGhostOpacitySlider}" IsHitTestVisible="False"/>
+      <Image x:Name="OutfitDressedImage" Source="{Binding DressedPreview}" Width="{Binding DressedWidth}" Height="{Binding DressedHeight}" Opacity="{Binding Value, ElementName=DressedOpacitySlider}" IsHitTestVisible="False">
+       <Image.RenderTransform><TransformGroup><ScaleTransform ScaleX="{Binding ImageScale}" ScaleY="{Binding ImageScale}"/><TranslateTransform X="{Binding ImageX}" Y="{Binding ImageY}"/></TransformGroup></Image.RenderTransform>
+      </Image>
+      <ItemsControl x:Name="OutfitRegionOverlay" ItemsSource="{Binding TemplateParts}" Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}">
+       <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+       <ItemsControl.ItemTemplate><DataTemplate><Path x:Name="OutfitCropRegionPath" Visibility="{Binding Included, Converter={StaticResource OutfitSegmentVisibilityConverter}}" Data="{Binding Boundary}" Stroke="{Binding DataContext.OutlineBrush, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" StrokeThickness="2" Fill="#0CFFBD55" Cursor="Hand" MouseLeftButtonDown="Region_MouseDown"/></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Path x:Name="SelectedOutfitCropRegionPath" Data="{Binding SelectedPart.Boundary}" Visibility="{Binding SelectedPart.IsClothingPart, Converter={StaticResource OutfitSegmentVisibilityConverter}}" Stroke="White" StrokeThickness="3" StrokeDashArray="3,2" IsHitTestVisible="False"/>
+      <ItemsControl x:Name="OutfitPolygonHandleOverlay" ItemsSource="{Binding SelectedPart.Vertices}" Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" Visibility="{Binding SelectedPart.IsClothingPart, Converter={StaticResource OutfitSegmentVisibilityConverter}}">
+       <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+       <ItemsControl.ItemContainerStyle><Style TargetType="ContentPresenter"><Setter Property="Canvas.Left" Value="{Binding X}"/><Setter Property="Canvas.Top" Value="{Binding Y}"/></Style></ItemsControl.ItemContainerStyle>
+       <ItemsControl.ItemTemplate><DataTemplate><Thumb x:Name="OutfitPolygonVertexThumb" Width="16" Height="16" Cursor="SizeAll" DragStarted="RegionVertex_DragStarted" DragDelta="RegionVertex_DragDelta"><Thumb.Template><ControlTemplate TargetType="Thumb"><Rectangle Fill="White" Stroke="{Binding DataContext.OutlineBrush, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" StrokeThickness="3"/></ControlTemplate></Thumb.Template></Thumb></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+     </Canvas>
+    </Viewbox>
+   </Border>
+   <ScrollViewer x:Name="OutfitOptionsScrollViewer" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel>
+     <TextBlock Text="ALIGNMENT" FontWeight="Bold" Foreground="#FFD67B"/>
+     <TextBlock Text="Click a crop region to select it. Drag its white handles to resize. Drag outside the regions to position the image. Mouse wheel changes scale." TextWrapping="Wrap" Margin="0,5,0,10"/>
+     <TextBlock Text="Scale"/><TextBox x:Name="OutfitImageScaleTextBox" Text="{Binding ImageScale, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+     <TextBlock Text="Horizontal position" Margin="0,8,0,0"/><TextBox x:Name="OutfitImageXTextBox" Text="{Binding ImageX, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+     <TextBlock Text="Vertical position" Margin="0,8,0,0"/><TextBox x:Name="OutfitImageYTextBox" Text="{Binding ImageY, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+     <Button x:Name="ResetOutfitAlignmentButton" Content="Fit image to template" Click="ResetAlignment_Click" Margin="0,10,0,8"/>
+     <TextBlock Text="Template visibility"/><Slider x:Name="TemplateGhostOpacitySlider" Minimum="0" Maximum="1" Value="0.35"/>
+     <TextBlock Text="Dressed image visibility"/><Slider x:Name="DressedOpacitySlider" Minimum="0" Maximum="1" Value="0.75"/>
+     <TextBlock Text="Part outline color" Margin="0,12,0,4"/>
+     <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="36"/></Grid.ColumnDefinitions>
+      <ComboBox x:Name="OutfitOutlineColorComboBox" IsEditable="True" ItemsSource="{Binding OutlineColors}" Text="{Binding OutlineColor, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" ToolTip="Choose a color or enter a color name or #RRGGBB value."/>
+      <Border Grid.Column="1" Background="{Binding OutlineBrush}" BorderBrush="#90ABB8" BorderThickness="1" Margin="6,0,0,0"/>
+     </Grid>
+     <TextBlock Text="CLOTHING PARTS" FontWeight="Bold" Foreground="#FFD67B" Margin="0,16,0,8"/>
+     <TextBlock Text="Head is excluded. Uncheck exposed skin and parts this garment does not cover." TextWrapping="Wrap" Margin="0,0,0,8"/>
+     <ListBox x:Name="OutfitPartSelectionList" ItemsSource="{Binding TemplateParts}" SelectedItem="{Binding SelectedPart}" Background="#172431" BorderThickness="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="0,3"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions><CheckBox x:Name="IncludeOutfitPartCheckBox" IsChecked="{Binding Included}" IsEnabled="{Binding IsClothingPart}" Foreground="White" Click="PartSelection_Click" ToolTip="Include or exclude this part" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="#E3EDF2" Margin="5,0,0,0"/></Grid><TextBlock Text="{Binding Details}" Foreground="#BCCCD8" FontSize="10" TextWrapping="Wrap" Margin="18,0,0,0"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+     </ListBox>
+     <StackPanel IsEnabled="{Binding SelectedPart.IsClothingPart}" Margin="0,10,0,0">
+      <TextBlock Text="SELECTED CROP REGION" FontWeight="Bold" Foreground="#FFD67B"/>
+      <TextBlock Text="Select a segment above. Drag its white handles to reshape it, or change the region size below." TextWrapping="Wrap" Margin="0,5,0,6"/>
+      <TextBlock Text="Region width"/><TextBox x:Name="OutfitRegionWidthTextBox" Text="{Binding SelectedPart.RegionWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+      <TextBlock Text="Region height" Margin="0,6,0,0"/><TextBox x:Name="OutfitRegionHeightTextBox" Text="{Binding SelectedPart.RegionHeight, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+      <WrapPanel Margin="0,8,0,0"><Button x:Name="ExcludeSelectedOutfitSegmentButton" Content="Remove segment" Click="ExcludeSelectedSegment_Click" Margin="0,0,5,5" Padding="6"/><Button x:Name="RestoreSelectedOutfitSegmentButton" Content="Restore segment" Click="RestoreSelectedSegment_Click" Margin="0,0,5,5" Padding="6"/><Button x:Name="ResetSelectedOutfitRegionButton" Content="Reset region" Click="ResetSelectedRegion_Click" Padding="6" Margin="0,0,0,5"/></WrapPanel>
+      <TextBlock Text="Uncheck segments to exclude them. Regions control the crop. Cleanup and export keep the full region. Clothing retains its size and offset relative to the original body part." TextWrapping="Wrap" Margin="0,5,0,0"/>
+     </StackPanel>
+     <TextBlock Text="Slot (same slot replaces existing garment)" TextWrapping="Wrap" Margin="0,8,0,4"/><TextBox x:Name="OutfitGarmentSlotTextBox" Text="Outfit"/>
+     <TextBlock Text="Save creates garment.json for Clothes Tree, outfit.json, part PNGs, and template geometry. Install the package in Wardrobe/Components, then Refresh the rack." TextWrapping="Wrap" Margin="0,12,0,0"/>
+    </StackPanel>
+   </ScrollViewer>
+  </Grid>
+ </DockPanel>
+</Window>
+
+
+
+

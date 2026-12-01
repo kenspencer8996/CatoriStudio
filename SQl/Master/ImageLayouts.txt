@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS ImageLayouts (
+    image_layout_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    layout_name TEXT NOT NULL,
+    background_image_path TEXT NULL,
+    canvas_width REAL NOT NULL,
+    canvas_height REAL NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

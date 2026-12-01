@@ -1,0 +1,45 @@
+# Catori Codex Rules
+
+## Project Context
+This is a WPF/C# game project named Catori City. The app uses WPF, SQLite, ViewModels, repositories, services, Canvas-based layouts, and game feature modules.
+
+## Core Rules
+- Do not change unrelated features.
+- Do not rename existing classes unless explicitly asked.
+- Match existing project naming and folder structure.
+- Prefer simple, readable code over clever abstractions.
+- Do not create duplicate models if one already exists.
+- Do not put database logic in views or viewmodels.
+- Do not put UI logic in repositories.
+- Keep WPF UI code separate from data/service code.
+- Build after changes and fix compile errors.
+- Summarize every file changed.
+
+## Architecture Preference
+Use this layering:
+
+View / UserControl  
+→ Controller or ViewModel  
+→ Service  
+→ Repository  
+→ SQLite
+
+## WPF Rules
+- Use fixed-size Canvas inside Viewbox for scalable coordinate systems.
+- Save coordinates in the fixed Canvas coordinate space.
+- Avoid WPF DragDrop unless explicitly requested.
+- Prefer simple mouse events for custom drag/drop.
+- Do not overuse commands unless the existing feature already uses them.
+
+## SQLite Rules
+- Keep schema simple.
+- Use integer IDs.
+- Use sequence/order columns for point lists.
+- Use double/real columns for X/Y/Width/Height/Rotation.
+- Generate clear SQL scripts when changing schema.
+
+## Before Coding
+Always:
+1. Inspect existing patterns.
+2. Propose files to modify/create.
+3. Wait for approval if the prompt says “plan first.”

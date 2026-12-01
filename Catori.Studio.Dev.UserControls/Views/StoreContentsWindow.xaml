@@ -1,0 +1,61 @@
+<Window x:Class="Catori.Studio.Dev.UserControls.Views.StoreContentsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Destination contents" Width="680" Height="650" MinWidth="560" MinHeight="520" Background="{DynamicResource MainGradient}" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/CatoriApp.Resources;component/CatoriAppResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <HierarchicalDataTemplate x:Key="SceneGeometryContainerTemplate" ItemsSource="{Binding Children}">
+                <TextBlock Text="{Binding Label}"/>
+            </HierarchicalDataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock x:Name="ContentsStatus" Foreground="#17324D" TextWrapping="Wrap" Margin="0,10"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="PreviewContentsButton" Content="Apply / Preview" Click="Preview_Click" Padding="12,6" Margin="4"/>
+                <Button x:Name="RerollContentsButton" Content="Reroll" Click="Reroll_Click" Padding="12,6" Margin="4"/>
+                <Button x:Name="SaveContentsButton" Content="Save &amp; close" Click="Save_Click" Padding="12,6" Margin="4"/>
+                <Button x:Name="CloseContentsButton" Content="Close" Click="Close_Click" Padding="12,6" Margin="4"/>
+            </StackPanel>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock x:Name="DestinationTitle" Text="" FontSize="18" Margin="0,0,0,10" Foreground="#7F1D1D"/>
+            <TextBlock Text="The selected rectangle is the placement region. Apply replaces only stock previously generated for this destination." Foreground="#17324D" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <WrapPanel>
+                <TextBlock Text="Destination" Foreground="#17324D" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="DestinationTypeSelector" Width="100" Margin="0,0,20,0"/>
+                <TextBlock Text="Mode" Foreground="#17324D" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="ContentsModeSelector" Width="120"/>
+            </WrapPanel>
+            <WrapPanel Margin="0,12">
+                <TextBlock Text="Min picks" Foreground="#17324D" VerticalAlignment="Center"/>
+                <TextBox x:Name="MinimumContentsCount" Width="55" Margin="8,0,16,0"/>
+                <TextBlock Text="Max picks" Foreground="#17324D" VerticalAlignment="Center"/>
+                <TextBox x:Name="MaximumContentsCount" Width="55" Margin="8,0,16,0"/>
+                <TextBlock Text="Seed" Foreground="#17324D" VerticalAlignment="Center"/>
+                <TextBox x:Name="ContentsSeed" Width="100" Margin="8,0"/>
+            </WrapPanel>
+            <CheckBox x:Name="AllowDuplicateContents" Content="Allow repeated picks of the same item in Random mode" Foreground="#17324D" Margin="0,0,0,12"/>
+            <TextBlock Text="Add source items already placed in this scene. Quantity sets copies per item in Fixed mode and copies per pick in Random mode. Min/max set random picks; weight controls selection chance. Maximum total: 100 copies." Foreground="#17324D" TextWrapping="Wrap"/>
+            <DockPanel Margin="0,8">
+                <Button x:Name="AddContentsSourceButton" DockPanel.Dock="Right" Content="Add to pool" Click="AddSource_Click" Padding="10,5" Margin="8,0,0,0"/>
+                <ComboBox x:Name="ContentsSourceSelector" DisplayMemberPath="ItemName"/>
+            </DockPanel>
+            <Button x:Name="RemoveContentsSourceButton" Content="Remove selected pool entry" Click="RemoveSource_Click" HorizontalAlignment="Left" Padding="10,5" Margin="0,0,0,8"/>
+        </StackPanel>
+        <DataGrid x:Name="ContentsPoolGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Item" Binding="{Binding ItemName}" IsReadOnly="True" Width="*"/>
+                <DataGridTextColumn Header="Tags" Binding="{Binding Tags}" Width="180"/>
+                <DataGridTextColumn Header="Quantity" Binding="{Binding Quantity, ValidatesOnExceptions=True}" Width="80"/>
+                <DataGridTextColumn Header="Order" Binding="{Binding PlacementOrder, ValidatesOnExceptions=True}" Width="70"/>
+                <DataGridTextColumn Header="Weight" Binding="{Binding Weight, ValidatesOnExceptions=True}" Width="80"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>
+
+

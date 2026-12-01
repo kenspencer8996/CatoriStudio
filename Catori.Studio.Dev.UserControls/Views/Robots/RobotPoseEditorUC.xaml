@@ -1,0 +1,80 @@
+﻿<UserControl x:Class="Catori.Studio.Dev.UserControls.Views.RobotPoseEditorUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Catori.Studio.Dev.UserControls.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="321.519" Background="#FFC6E7ED" Foreground="{x:Null}">
+    <Grid>
+        <Border Grid.Column="1" Background="Transparent" Padding="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <Label Content="Select Arm:" VerticalAlignment="Center" />
+                        <ComboBox x:Name="ArmSelectorComboBox" SelectionChanged="ArmSelectorComboBox_SelectionChanged" Margin="8,0,0,0">
+                            <ComboBoxItem Content="Blue" />
+                            <ComboBoxItem Content="Yellow" />
+                            <ComboBoxItem Content="Gray" />
+                        </ComboBox>
+                    </StackPanel>
+                    <UniformGrid Columns="2" Margin="0,0,0,8">
+                        <Button x:Name="InteractionModeButton" Content="Design Arm" Click="InteractionModeButton_Click" Margin="0,0,4,4" />
+                        <TextBlock x:Name="InteractionModeText" Text="Move mode" VerticalAlignment="Center" Margin="8,0,0,4" />
+                        <Label Content="Left"/>
+                        <TextBox x:Name="RobotPositionLeftTextBox" TextChanged="RobotPositionLeftTextBox_TextChanged"/>
+                        <Label Content="Top"/>
+                        <TextBox x:Name="RobotPositionTopTextBox" TextChanged="RobotPositionTopTextBox_TextChanged"/>
+                    </UniformGrid>
+                    <UniformGrid Columns="2" Margin="0,0,0,8">
+                        <Button Content="Add Pose" Click="AddPose_Click" Margin="0,0,4,4" />
+                        <Button Content="Delete Pose" Click="DeletePose_Click" Margin="4,0,0,4" />
+                        <Button Content="Move Pose Up" Click="MovePoseUp_Click" Margin="0,4,4,4" />
+                        <Button Content="Move Pose Down" Click="MovePoseDown_Click" Margin="4,4,0,4" />
+                    </UniformGrid>
+                </StackPanel>
+                <StackPanel Grid.Row="1">
+                    <ListView Grid.Row="1" MinHeight="200"
+                        ItemsSource="{Binding Poses}"
+                        SelectedItem="{Binding SelectedPose}"
+                        Margin="0,0,0,8">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="#" Width="34" DisplayMemberBinding="{Binding PoseIndex}" />
+                                <GridViewColumn Header="Name" Width="140">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBox Text="{Binding PoseName, UpdateSourceTrigger=PropertyChanged}"
+                                           BorderThickness="0"
+                                           Background="Transparent"
+                                           MinWidth="120" />
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="J1" Width="42" DisplayMemberBinding="{Binding Segments[0].Angle}" />
+                                <GridViewColumn Header="J2" Width="42" DisplayMemberBinding="{Binding Segments[1].Angle}" />
+                                <GridViewColumn Header="J3" Width="42" DisplayMemberBinding="{Binding Segments[2].Angle}" />
+                                <GridViewColumn Header="End" Width="52" DisplayMemberBinding="{Binding Segments[3].Angle}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView >
+                    <ListBox x:Name="StatusListbox" MinHeight="200" MouseDoubleClick="StatusListbox_MouseDoubleClick"/>
+
+                </StackPanel>
+                <StackPanel Grid.Row="2">
+                    <UniformGrid Columns="2">
+                        <Button Content="Save" x:Name="SaveButton" Click="SaveButton_Click" Margin="0,0,4,4" />
+                    </UniformGrid>
+                    <Button Content="Play Poses" Click="PlaySequence_Click" Margin="0,4,0,8" />
+                    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

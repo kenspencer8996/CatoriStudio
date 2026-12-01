@@ -1,0 +1,179 @@
+﻿<Window xmlns:controlViews="clr-namespace:CatoriUCLibrary.Views;assembly=CatoriUCLibrary" x:Class="ViewDesignerTool.Views.AvatarDesignerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:person="clr-namespace:CatoriUCLibrary.Views.Person;assembly=CatoriUCLibrary"
+        Title="Avatar Visual Designer" MinWidth="900" MinHeight="650"
+        WindowState="Maximized" WindowStartupLocation="CenterOwner"
+        Closing="WindowClosing">
+    <Window.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,7,0,2"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="AvatarToolbarButton" TargetType="Button"
+               BasedOn="{StaticResource ImageButtonStyle}">
+            <Setter Property="Width" Value="72"/>
+            <Setter Property="Height" Value="64"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+        <Style x:Key="AvatarToolbarImage" TargetType="Image">
+            <Setter Property="Width" Value="52"/>
+            <Setter Property="Height" Value="52"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="310"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="360"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0">
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Avatar"/>
+            <ComboBox x:Name="_avatars" SelectionChanged="AvatarChanged"/>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,12">
+                <Button x:Name="_newAvatarButton" ToolTip="New Avatar"
+                        Style="{StaticResource AvatarToolbarButton}" Click="NewClick">
+                    <Image Source="/Images/New3dIcon.png" Style="{StaticResource AvatarToolbarImage}"/>
+                </Button>
+                <Button x:Name="_saveAvatarButton" ToolTip="Save Avatar"
+                        Style="{StaticResource AvatarToolbarButton}" Click="SaveClick">
+                    <Image Source="/Images/SaveIcon.png" Style="{StaticResource AvatarToolbarImage}"/>
+                </Button>
+                <Button x:Name="_deleteAvatarButton" ToolTip="Delete Avatar"
+                        Style="{StaticResource AvatarToolbarButton}" Click="DeleteClick">
+                    <Image Source="/Images/Delete3DIcon.png" Style="{StaticResource AvatarToolbarImage}"/>
+                </Button>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Button x:Name="_openAvatarPartEditorButton" ToolTip="Open Avatar Part Editor"
+                        Style="{StaticResource AvatarToolbarButton}" Click="OpenPartEditorClick">
+                    <Image Source="/Images/AvatarBuilderIcon.png" Style="{StaticResource AvatarToolbarImage}"/>
+                </Button>
+                <Button x:Name="_loadExportedPartFolderButton" ToolTip="Load Exported Part Folder"
+                        Style="{StaticResource AvatarToolbarButton}" Click="ImportPartFolder">
+                    <Image Source="/Images/LoadIcon.png" Style="{StaticResource AvatarToolbarImage}"/>
+                </Button>
+                <Button x:Name="_publishAvatarButton" ToolTip="Publish Avatar to Layout Components"
+                        Style="{StaticResource AvatarToolbarButton}" Click="PublishAvatarClick">
+                    <Image Source="/Images/exportIcon.png" Style="{StaticResource AvatarToolbarImage}"/>
+                </Button>
+            </StackPanel>
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Name"/>
+            <TextBox x:Name="_name" TextChanged="NameTextChanged"
+                     ToolTip="Letters, numbers, and underscores only; names cannot begin with a number."/>
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Description"/>
+            <TextBox x:Name="_description" Height="80" AcceptsReturn="True" TextWrapping="Wrap"
+                     TextChanged="EditorTextChanged"/>
+            <TextBlock Margin="0,16,8,0" TextWrapping="Wrap"
+                       Text="Avatar is saved to Studio and copied to the selected game database on Save."/>
+            <ComboBox x:Name="_personRole" SelectionChanged="_personRole_SelectionChanged">
+                <ComboBoxItem Content="Avatar"/>
+                <ComboBoxItem Content="Pilot"/>
+                <ComboBoxItem Content="Passenger"/>
+                <ComboBoxItem Content="Commander"/>
+                <ComboBoxItem Content="Driver"/>
+            </ComboBox>
+        </StackPanel>
+        <DockPanel Grid.Column="1" HorizontalAlignment="Center">
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <TextBlock Text="Test activity" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
+                    <Button x:Name="_testIdleActivityButton" Tag="Idle" ToolTip="Test Idle"
+                            Style="{StaticResource AvatarToolbarButton}" Click="ActivityPreviewClick">
+                        <Image Source="/Images/IdleActivityIcon.png" Style="{StaticResource AvatarToolbarImage}"/>
+                    </Button>
+                    <Button x:Name="_testWalkActivityButton" Tag="Walk" ToolTip="Test Walk"
+                            Style="{StaticResource AvatarToolbarButton}" Click="ActivityPreviewClick">
+                        <Image Source="/Images/WalkActivityIcon.png" Style="{StaticResource AvatarToolbarImage}"/>
+                    </Button>
+                    <Button x:Name="_testSitActivityButton" Tag="Sit" ToolTip="Test Sit"
+                            Style="{StaticResource AvatarToolbarButton}" Click="ActivityPreviewClick">
+                        <Image Source="/Images/SitActivityIcon.png" Style="{StaticResource AvatarToolbarImage}"/>
+                    </Button>
+                    <Button x:Name="_testDigActivityButton" Tag="Dig" ToolTip="Test Dig"
+                            Style="{StaticResource AvatarToolbarButton}" Click="ActivityPreviewClick">
+                        <Image Source="/Images/DigActivityIcon.png" Style="{StaticResource AvatarToolbarImage}"/>
+                    </Button>
+                    <Button x:Name="_testWorkActivityButton" Tag="Work" ToolTip="Test Work"
+                            Style="{StaticResource AvatarToolbarButton}" Click="ActivityPreviewClick">
+                        <Image Source="/Images/WorkActivityIcon.png" Style="{StaticResource AvatarToolbarImage}"/>
+                    </Button>
+                    <Button x:Name="_stopActivityPreviewButton" ToolTip="Stop Activity Preview"
+                            Style="{StaticResource AvatarToolbarButton}" Click="StopActivityPreviewClick">
+                        <Image Source="/Images/StopActivityIcon.png" Style="{StaticResource AvatarToolbarImage}"/>
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
+                    <TextBlock Text="Run for" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBox x:Name="_activityPreviewSecondsTextBox" Width="58" Text="5"
+                             HorizontalContentAlignment="Right" VerticalContentAlignment="Center"
+                             ToolTip="Number of seconds the activity preview will run"/>
+                    <TextBlock Text="seconds" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    <TextBlock Text="Speed" VerticalAlignment="Center" Margin="18,0,6,0"/>
+                    <TextBox x:Name="_activityPreviewSpeedTextBox" Width="58" Text="1"
+                             HorizontalContentAlignment="Right" VerticalContentAlignment="Center"
+                             ToolTip="Animation speed multiplier: 2 is twice as fast; 0.5 is half speed"/>
+                    <TextBlock Text="×" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                </StackPanel>
+                <TextBlock x:Name="_activityPreviewStatusText" Text="Idle"
+                           HorizontalAlignment="Center" Margin="0,4,0,0"/>
+            </StackPanel>
+            <Border BorderBrush="Gray" BorderThickness="1" ClipToBounds="True"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ScrollViewer x:Name="_previewScroller" Width="520" Height="520"
+                              HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                              PreviewMouseWheel="PreviewZoomWheel" PreviewMouseDown="PreviewPanStart"
+                              PreviewMouseMove="PreviewPanMove" PreviewMouseUp="PreviewPanEnd">
+                    <Grid x:Name="_previewHost" Width="300" Height="400" Background="Transparent">
+                        <Grid.LayoutTransform><ScaleTransform x:Name="_previewScale" ScaleX="1" ScaleY="1"/></Grid.LayoutTransform>
+                        <controlViews:PersonUC x:Name="_preview" Width="300" Height="400"
+                                         IsDragEnabled="False" IsArmEditingEnabled="False"
+                                         IsPartEditingEnabled="True" PartSelected="PreviewPartSelected"
+                                         PartMoved="PreviewPartMoved"/>
+                    </Grid>
+                </ScrollViewer>
+            </Border>
+        </DockPanel>
+        <ScrollViewer Grid.Column="2" Margin="14,0,0,0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Part"/>
+                <ComboBox x:Name="_parts" SelectionChanged="PartChanged">
+                    <ComboBoxItem Content="Body"/><ComboBoxItem Content="Head"/>
+                    <ComboBoxItem Content="Left upper arm"/><ComboBoxItem Content="Left forearm"/>
+                    <ComboBoxItem Content="Right upper arm"/><ComboBoxItem Content="Right forearm"/>
+                    <ComboBoxItem Content="Left thigh"/><ComboBoxItem Content="Left lower leg"/>
+                    <ComboBoxItem Content="Right thigh"/><ComboBoxItem Content="Right lower leg"/>
+                </ComboBox>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Image"/>
+                <DockPanel>
+                    <Button x:Name="_browsePartImageButton" DockPanel.Dock="Right"
+                            Width="42" Height="36" Margin="5,0,0,0"
+                            Style="{StaticResource ImageButtonStyle}"
+                            ToolTip="Browse for Part Image" Click="BrowseClick">
+                        <Image Source="/Images/OpenFileIcon.png" Width="28" Height="28" Stretch="Uniform"/>
+                    </Button>
+                    <TextBox x:Name="_image" TextChanged="EditorTextChanged"/>
+                </DockPanel>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="X"/><TextBox x:Name="_x" TextChanged="EditorTextChanged"/>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Y"/><TextBox x:Name="_y" TextChanged="EditorTextChanged"/>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Width"/><TextBox x:Name="_width" TextChanged="EditorTextChanged"/>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Height"/><TextBox x:Name="_height" TextChanged="EditorTextChanged"/>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Pivot X (0-1)"/><TextBox x:Name="_pivotX" TextChanged="EditorTextChanged"/>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Pivot Y (0-1)"/><TextBox x:Name="_pivotY" TextChanged="EditorTextChanged"/>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Initial angle"/><TextBox x:Name="_angle" TextChanged="EditorTextChanged" LostFocus="PartAngleLostFocus"/>
+                <TextBlock x:Name="_currentPartAngle" Margin="0,6,0,0" Text="Current pose angle: 0°"/>
+                <Button x:Name="_useCurrentPartAngleButton" Content="Use current pose as initial angle"
+                        Margin="0,7,0,0" Padding="8,5" Click="UseCurrentPartAngleClick"/>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Part offset (- closes / + opens)"/><TextBox x:Name="_offset" TextChanged="EditorTextChanged" LostFocus="PartOffsetLostFocus"/>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Z order"/><TextBox x:Name="_z" TextChanged="EditorTextChanged"/>
+                <Button x:Name="_applyPartToPreviewButton" ToolTip="Apply Part to Preview"
+                        Margin="0,14,0,0" HorizontalAlignment="Left"
+                        Style="{StaticResource AvatarToolbarButton}" Click="ApplyPartClick">
+                    <Image Source="/Images/SetPivotIcon.png" Style="{StaticResource AvatarToolbarImage}"/>
+                </Button>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

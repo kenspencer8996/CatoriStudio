@@ -1,0 +1,10 @@
+ Volume in drive C is Windows
+ Volume Serial Number is EAC2-1E22
+
+ Directory of C:\Development\Gaming\Catori2026\Catori.Studio\Catori.Studio.Dev.UserControls\Images
+
+Saw.png               SawBlackHandle.png    SawBlade.png
+SawBlueHandle.png     SawChain.png          SawHandle.png
+SawPurpleHandle.png   
+               7 File(s)      3,852,965 bytes
+               0 Dir(s)  580,101,738,496 bytes free

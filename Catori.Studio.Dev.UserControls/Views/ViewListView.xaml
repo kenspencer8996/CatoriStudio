@@ -1,0 +1,147 @@
+﻿<UserControl x:Class="ViewDesignerUserControls.Views.ViewListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             Background="{DynamicResource MainGradient}">
+    <UserControl.Resources>
+        
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/CatoriApp.Resources;component/CatoriAppResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="PublishToolbarImageButton" TargetType="Button">
+                <Setter Property="Padding" Value="2"/>
+                <Setter Property="Background" Value="{x:Null}"/>
+                <Setter Property="BorderBrush" Value="{x:Null}"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+
+        </Grid.ColumnDefinitions>
+        <Image Grid.Row="0" Height="75" Source="/Catori.Studio.Dev.UserControls;component/Images/CatoriStudioDev.png" HorizontalAlignment="Left" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,20,0,10">
+            <Button x:Name="NewButton" Content="New" Width="80" Height="30" Margin="0,0,8,0" Click="NewButton_Click" Background="{DynamicResource ButtonBackground}" Foreground="{DynamicResource ButtonForeground}"/>
+            <Button x:Name="CustomImageButton" Content="Custom Image" Width="80" Height="30" Margin="0,0,8,0" Click="CustomImageButton_Click" Background="{DynamicResource ButtonBackground}" Foreground="{DynamicResource ButtonForeground}"/>
+            <Button x:Name="MasterGameConfigurationButton" Width="36" Height="30" Margin="0,0,8,0" ToolTip="Master game configuration" Click="MasterGameConfiguration_Click" Style="{StaticResource PublishToolbarImageButton}">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/SettingsButton.png" />
+            </Button>
+            <Button x:Name="GenerateCheckedButton" Content="Generate Checked" Width="130" Height="30" Margin="0,0,8,0" Click="GenerateCheckedButton_Click" Background="{DynamicResource ButtonBackground}" Foreground="{DynamicResource ButtonForeground}" ToolTip="Export and generate game code for each checked location"/>
+            <CheckBox x:Name="AutoBuildAndRunCheckBox" Content="Autobuild &amp; Run" VerticalAlignment="Center" Margin="0,0,12,0" IsChecked="False" ToolTip="Build and run the game once after all checked locations generate successfully"/>
+            <Button x:Name="PublishGameButton" Width="36" Height="30" Margin="0,0,8,0"
+                    Style="{StaticResource PublishToolbarImageButton}" Click="PublishGameButton_Click"
+                    ToolTip="Publish game (Release, Windows x64, self-contained) to C:\CatoriDeploy">
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/exportIcon.png" Width="24" Height="24"/>
+            </Button>
+            <TextBlock Text="Search:" VerticalAlignment="Center" Margin="8,0,6,0"/>
+            <TextBox x:Name="ViewSearchTextBox"
+                     Width="220"
+                     Height="30"
+                     VerticalContentAlignment="Center"
+                     TextChanged="ViewSearchTextBox_TextChanged"
+                     ToolTip="Type part of a location name to filter the list"/>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,20,0,10" Orientation="Horizontal" HorizontalAlignment="Right" >
+            <Button x:Name="SyncFromGameButton"  Width="80" Height="30" Click="SyncFromGameButton_Click" Background="{x:Null}" BorderBrush="{x:Null}" ToolTip="Sync locations from game">
+                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/SyncFromGame.png" Width="40"  />
+            </Button>
+            <Button x:Name="SyncToHameButton"  Width="80" Height="30" Click="SyncToHameButton_Click" Background="{x:Null}" BorderBrush="{x:Null}"  ToolTip="Sync locations to game" >
+                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/SnycToGame.png"  Width="40"  />
+            </Button>
+        </StackPanel>
+
+        <DataGrid Grid.Row="2" Grid.ColumnSpan="2"
+                  x:Name="ViewsDataGrid"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  IsReadOnly="True"
+                  MouseDoubleClick="ViewsDataGrid_MouseDoubleClick"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  Background="{x:Null}">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="75">
+                    <DataGridTemplateColumn.Header>
+                        <CheckBox x:Name="SelectAllGenerateCheckBox" Content="Generate"
+                                  Checked="SelectAllGenerateCheckBox_Changed"
+                                  Unchecked="SelectAllGenerateCheckBox_Changed"/>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      IsChecked="{Binding IsCodeGenerationSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="Edit" Width="70">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Edit" Padding="8,2" Click="EditRowButton_Click" Background="Red" Foreground="White"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Delete" Width="75">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Delete" Padding="8,2" Click="DeleteRowButton_Click" Background="DarkRed" Foreground="White"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Id" Binding="{Binding ViewId}" Width="70"/>
+                <DataGridTextColumn Header="Name" Binding="{Binding ViewName}" Width="180" />
+                <DataGridTextColumn Header="Business Id" Binding="{Binding BusinessId}" Width="100"/>
+                <DataGridTemplateColumn Header="Background" MinWidth="220">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+
+                            <StackPanel Orientation="Horizontal">
+
+                                <Image Width="70"
+                                   Height="40"
+                                   Margin="0,0,8,0"
+                                   Source="{Binding BackgroundImagePath}">
+
+                                    <Image.ToolTip>
+                                        <Border Background="White"
+                                            BorderBrush="Gray"
+                                            BorderThickness="1"
+                                            Padding="4">
+                                            <Image Width="500"
+                                   Source="{Binding BackgroundImagePath}"/>
+                                        </Border>
+                                    </Image.ToolTip>
+
+                                </Image>
+
+                                <TextBlock VerticalAlignment="Center"
+                           Text="{Binding BackgroundImageFilenameOnly}"/>
+
+                            </StackPanel>
+
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Created At" Binding="{Binding CreatedAt}" Width="150"/>
+                <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="3" x:Name="StatusTextBlock" Margin="0,10,0,0" Text="Ready"/>
+    </Grid>
+</UserControl>

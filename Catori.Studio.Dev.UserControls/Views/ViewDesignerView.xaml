@@ -1,0 +1,432 @@
+﻿<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:models="clr-namespace:ViewDesignerUserControls.Models" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:Catori.Studio.Dev.UserControls.Views" xmlns:views="clr-namespace:ViewDesignerUserControls.Views" xmlns:world="clr-namespace:ModelDesignerSharpDX.Views;assembly=ModelDesignerSharpDX" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:GenericLabels="clr-namespace:ViewDesignerUserControls.Views.GenericLabels" MinHeight="800" MinWidth="1280" mc:Ignorable="d" x:Class="ViewDesignerUserControls.Views.ViewDesignerView" Background="#20242A" Loaded="UserControl_Loaded" PreviewKeyDown="PathEditing_PreviewKeyDown">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <world:ModelWorldSharpDXUC x:Key="ViewWorldEditor" ShowToolButtons="False" />
+            <MenuItem x:Key="ShowKeyframePanelMenuItemResource" x:Shared="False" x:Name="ShowKeyframePanelMenuItem" Header="Show Keyframe Panel" Click="ShowKeyframePanel_Click" />
+            <MenuItem x:Key="AddPathKeyframeMenuItemResource" x:Shared="False" x:Name="AddPathKeyframeMenuItem" Header="Add Keyframe" Click="AddPathKeyframe_Click" />
+            <ResourceDictionary x:Key="StoreDisplayResources" x:Shared="False">
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Style>
+            </ResourceDictionary>
+            <MenuItem x:Key="LayoutItemPropertiesMenuResource" x:Shared="False" x:Name="LayoutItemPropertiesMenuItem" Header="Properties…" Click="LayoutItemProperties_Click" />
+            <ContextMenu x:Key="ComponentImageContextMenu" x:Shared="False" Opened="ComponentFacingMenu_Opened">
+                <MenuItem x:Name="AssignComponentMovementPathMenuItem" Header="Assign Movement Path…" Click="AssignComponentMovementPath_Click" />
+                <MenuItem x:Name="StartComponentMovementMenuItem" Header="Start" Click="StartComponentMovement_Click" />
+                <MenuItem x:Name="DisconnectComponentMovementMenuItem" Header="Disconnect Path" Click="DisconnectComponentMovement_Click" />
+                <MenuItem x:Name="ComponentPlaneFacingMenuItem" Header="Facing" Visibility="Collapsed">
+                    <MenuItem x:Name="ComponentPlaneFaceLeftMenuItem" Header="Left" IsCheckable="True" Click="ComponentPlaneFaceLeft_Click" />
+                    <MenuItem x:Name="ComponentPlaneFaceRightMenuItem" Header="Right" IsCheckable="True" Click="ComponentPlaneFaceRight_Click" />
+                </MenuItem>
+                <MenuItem x:Name="ComponentAirlinerSettingsMenuItem" Header="3D plane settings" Visibility="Collapsed">
+                    <MenuItem x:Name="AirlinerShowMomentArmsMenuItem" Header="Show Moment Arms" Tag="ShowRotationalAxis" IsCheckable="True" Click="AirlinerSetting_Click" />
+                    <MenuItem x:Name="AirlinerInitialGearRetractedMenuItem" Header="Landing gear retracted while still" Tag="InitialLandingGearRetracted" IsCheckable="True" Click="AirlinerSetting_Click" />
+                    <MenuItem x:Name="AirlinerAlignWithPathMenuItem" Header="Align nose with path" Tag="AlignWithPath" IsCheckable="True" Click="AirlinerSetting_Click" />
+                    <MenuItem x:Name="AirlinerPreserveSizeOnPathMenuItem" Header="Keep size on paths" Tag="PreserveSizeOnPath" IsCheckable="True" Click="AirlinerSetting_Click" />
+                </MenuItem>
+                <MenuItem x:Name="ComponentAirlinerBankMenuItem" Header="Bank" Visibility="Collapsed">
+                    <MenuItem x:Name="AirlinerBankLeft60MenuItem" Header="Left 60°" Tag="-60" IsCheckable="True" Click="AirlinerBank_Click" />
+                    <MenuItem x:Name="AirlinerBankLeft30MenuItem" Header="Left 30°" Tag="-30" IsCheckable="True" Click="AirlinerBank_Click" />
+                    <MenuItem x:Name="AirlinerBankLeft15MenuItem" Header="Left 15°" Tag="-15" IsCheckable="True" Click="AirlinerBank_Click" />
+                    <MenuItem x:Name="AirlinerBankLevelMenuItem" Header="Level wings (0°)" Tag="0" IsCheckable="True" Click="AirlinerBank_Click" />
+                    <MenuItem x:Name="AirlinerBankRight15MenuItem" Header="Right 15°" Tag="15" IsCheckable="True" Click="AirlinerBank_Click" />
+                    <MenuItem x:Name="AirlinerBankRight30MenuItem" Header="Right 30°" Tag="30" IsCheckable="True" Click="AirlinerBank_Click" />
+                    <MenuItem x:Name="AirlinerBankRight60MenuItem" Header="Right 60°" Tag="60" IsCheckable="True" Click="AirlinerBank_Click" />
+                </MenuItem>
+                <Separator />
+                <MenuItem x:Name="DeleteMovingComponentMenuItem" Header="Delete Component…" Click="DeleteMovingComponent_Click" />
+                <MenuItem x:Name="ComponentImagePropertiesMenuItem" Header="Properties…" Click="ComponentImageProperties_Click" />
+            </ContextMenu>
+            <Style x:Key="ToolbarImageButton" TargetType="Button">
+                <Setter Property="Height" Value="70" />
+                <Setter Property="MinWidth" Value="80" />
+                <Setter Property="Padding" Value="2" />
+                <Setter Property="Margin" Value="2,0,2,0" />
+                <Setter Property="Background" Value="{x:Null}" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="ToolbarTextButton" TargetType="Button">
+                <Setter Property="Height" Value="70" />
+                <Setter Property="Padding" Value="12,6" />
+                <Setter Property="Margin" Value="2,0,2,0" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="ToolbarImage" TargetType="Image">
+                <Setter Property="Width" Value="70" />
+                <Setter Property="Height" Value="60" />
+                <Setter Property="Stretch" Value="Uniform" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="#2C323A" Padding="8" BorderBrush="#434B55" BorderThickness="0,0,0,1">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="ChangeSceneImageButton" Click="ChangeSceneImageButton_Click" ToolTip="Change the selected scene background" Style="{StaticResource ToolbarImageButton}" Height="44" MinWidth="48">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/OpenFileIcon.png" Width="34" Height="34" />
+                    </Button>
+                </StackPanel>
+                <StackPanel>
+                    <TabControl x:Name="SceneTabs" FontSize="14" SelectedValuePath="LayoutSceneId" SelectionChanged="SceneTabs_SelectionChanged" Background="Transparent">
+                        <TabControl.Template>
+                            <ControlTemplate TargetType="TabControl">
+                                <ScrollViewer x:Name="SceneTabScrollViewer" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <TabPanel IsItemsHost="True" />
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </TabControl.Template>
+                        <TabControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="12,6">
+                                    <TextBlock Text="{Binding SceneName}" />
+                                    <TextBlock Text=" (inactive)" Foreground="#BD6A16">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsActive}" Value="False">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </TabControl.ItemTemplate>
+                    </TabControl>
+                    <StackPanel Orientation="Horizontal">
+                        <CheckBox x:Name="IncludeSceneInGenerationCheckBox" Content="Include scene in generation" Foreground="White" Margin="6,6,0,0" IsEnabled="False" ToolTip="Saved immediately. Inactive scenes remain editable but are excluded from generated code." Click="IncludeSceneInGenerationCheckBox_Click" />
+                        <CheckBox x:Name="ShowPathLabelsCheckBox" Content="Show path labels" IsChecked="True" Foreground="White" Margin="18,6,0,0" ToolTip="Show or hide path names and connection labels in the designer" Click="ShowPathLabelsCheckBox_Click"/>
+                        <CheckBox x:Name="ShowKeyframeMarkersCheckBox" Content="Show keyframes" IsChecked="True" Foreground="White" Margin="18,6,0,0" ToolTip="Show keyframe positions; right-click a marker to edit its properties" Click="ShowKeyframeMarkersCheckBox_Click"/>
+                        <CheckBox x:Name="ShowCurveTimingsCheckBox" Content="Show timings" Foreground="White" Margin="18,6,0,0" ToolTip="Estimate curve traversal times on the selected path using its duration" Click="ShowCurveTimings_Click" />
+                        <CheckBox x:Name="ShowPathPanelCheckBox" Content="Show path panel" IsChecked="True" Foreground="White" Margin="18,6,0,0" ToolTip="Show or hide the movable Paths panel" Click="ShowPathPanel_Click" />
+                        <TextBlock Text="Zoom" Foreground="White" VerticalAlignment="Center" Margin="18,6,6,0"/>
+                        <ComboBox x:Name="DesignerZoomSelector" Width="86" Margin="0,4,0,0" VerticalAlignment="Center" SelectionChanged="DesignerZoom_SelectionChanged" ToolTip="Fit the scene or choose a zoom percentage. Ctrl+wheel zooms in and out. Geometry remains in original scene coordinates."/>
+                        <Button x:Name="ScenePathReportButton" Click="ScenePathReport_Click" Margin="12,4,0,0" Padding="6,2" ToolTip="List every scene, path, and path setting in a copyable text report">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/SettingsIcon.png" Width="18" Height="18"/>
+                                <TextBlock Text="Scene/path report" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="4,6,0,0">
+                        <Button x:Name="PausePathPlaybackButton" Click="PausePathPlayback_Click" ToolTip="Pause path and airplane animations (Ctrl+S)" IsEnabled="False" Style="{StaticResource ToolbarImageButton}" Width="36" Height="32">
+                            <Image Source="/Catori.Studio.Dev.UserControls;component/Images/PlaybackPause.png" Width="24" Height="24" />
+                        </Button>
+                        <Button x:Name="StepPathPlaybackButton" AutomationProperties.HelpText="F11 steps paused playback by the entered distance." Click="StepPathPlayback_Click" ToolTip="Step forward by the configured path distance" IsEnabled="False" Style="{StaticResource ToolbarImageButton}" Width="36" Height="32">
+                            <Image Source="/Catori.Studio.Dev.UserControls;component/Images/PlaybackStep.png" Width="24" Height="24" />
+                        </Button>
+                        <Button x:Name="ResumePathPlaybackButton" Click="ResumePathPlayback_Click" ToolTip="Resume paused playback" IsEnabled="False" Style="{StaticResource ToolbarImageButton}" Width="36" Height="32">
+                            <Image Source="/Catori.Studio.Dev.UserControls;component/Images/PlaybackResume.png" Width="24" Height="24" />
+                        </Button>
+                        <TextBlock Text="Step distance" Foreground="White" VerticalAlignment="Center" Margin="12,0,6,0" />
+                        <TextBox x:Name="AnimationStepDistanceTextBox" Width="65" VerticalAlignment="Center" Text="{Binding AnimationStepDistance, RelativeSource={RelativeSource AncestorType=UserControl}, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" ToolTip="Distance in authored path units" />
+                        <Button x:Name="PlayCurrentButton" Click="PlayCurrentButton_Click" ToolTip="Play Selected Conveyor"
+                                Style="{StaticResource ToolbarImageButton}" Height="32" Margin="12,0,2,0">
+                            <Image Source="/Catori.Studio.Dev.UserControls;component/Images/PlayButtonImage.png" Style="{StaticResource ToolbarImage}" Height="24" />
+                        </Button>
+                        <Button x:Name="PlayCurrentAllButton" Click="PlayCurrentAllButton_Click" ToolTip="Play All Conveyors"
+                                Style="{StaticResource ToolbarImageButton}" Height="32" Margin="2,0,2,0">
+                            <Image Source="/Catori.Studio.Dev.UserControls;component/Images/PlayAll.png" Style="{StaticResource ToolbarImage}" Height="24" />
+                        </Button>
+                        <TextBlock x:Name="PlaybackDiagnosticText" Text="Path: —    Distance: 0.00 / 0.00    State: Stopped" Foreground="White" VerticalAlignment="Center" Margin="16,0,0,0" />
+                    </StackPanel>
+                    <TextBlock x:Name="KeyframePanelMessageText" Foreground="#FFE39A" Background="#3B3322"
+                               Padding="8,6" Margin="4,6,4,0" TextWrapping="Wrap" Visibility="Collapsed" />
+                    <DockPanel Margin="6,4,6,0">
+                        <TextBlock x:Name="KeyframeReloadStatusText" DockPanel.Dock="Right" Foreground="#BAC3D0" Margin="16,0,0,0" Text="Keyframes: waiting for updates" ToolTip="Shows successful reloads of changed keyframe file contents for this scene." AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock x:Name="SceneImagePathText" Foreground="#BAC3D0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                    </DockPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid x:Name="DesignerWorkspace" SizeChanged="PathRailWorkspace_SizeChanged">
+            <Border x:Name="ToolbarBorder" Background="#2C323A" Visibility="Visible" BorderBrush="#434B55" BorderThickness="0,1,0,0" Panel.ZIndex="1400" Padding="10,6" VerticalAlignment="Top">
+                <DockPanel LastChildFill="True">
+                    <StackPanel x:Name="GeometryToolbarPanel" DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Label Content="Geometry:" Foreground="White" VerticalAlignment="Center" />
+                        <Label x:Name="TotalLayoutItemsLabel" Foreground="White" VerticalAlignment="Center" />
+                        <Button x:Name="GeometryScenesButton" Click="GeometryScenesButton_Click" ToolTip="Geometry">
+                            <Image Source="/Catori.Studio.Dev.UserControls;component/Images/GeometryIttemsButton.png" Style="{StaticResource ToolbarImage}" />
+                        </Button>
+                        <!-- Retained as a hidden selection model for canvas/controller coordination. -->
+                        <ComboBox x:Name="LayoutItemsComboBox" Visibility="Collapsed" SelectionChanged="LayoutItemsComboBox_SelectionChanged" Width="150" IsEnabled="True" />
+                        <Grid Margin="10,0,12,0" VerticalAlignment="Center">
+                            <Border x:Name="ProductionEnumIndicator" Background="#3A424D" BorderBrush="#697583" BorderThickness="1" CornerRadius="4" Padding="12,6" MouseEnter="ProductionEnumIndicator_MouseEnter">
+                                <StackPanel>
+                                    <TextBlock Text="Geometry" Foreground="#AEB8C4" FontSize="10" />
+                                    <TextBlock x:Name="CurrentProductionEnumText" Text="No geometry selected" Foreground="White" FontSize="15" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+                            <Popup x:Name="ProductionEnumPopup" PlacementTarget="{Binding ElementName=ProductionEnumIndicator}" Placement="Bottom" StaysOpen="True" AllowsTransparency="True">
+                                <Border Background="#2C323A" BorderBrush="#697583" BorderThickness="1" CornerRadius="4" Padding="10" MouseLeave="ProductionEnumPanel_MouseLeave">
+                                    <StackPanel x:Name="ProductionEnumOptionsPanel" MinWidth="200" />
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                        <Button x:Name="DesignerOptionsButton" Click="DesignerOptionsButton_Click" ToolTip="Designer Options" Style="{StaticResource ToolbarImageButton}">
+                            <StackPanel>
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Layouts.png" Style="{StaticResource ToolbarImage}" Width="50" Height="40" />
+                                <TextBlock Text="Options" FontSize="14" Foreground="White" TextAlignment="Center" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Button>
+                        <Grid Margin="0,0,10,0" VerticalAlignment="Center">
+                            <Border x:Name="RouteFlyoutHotspot" Background="#3A424D" BorderBrush="#697583" BorderThickness="1" CornerRadius="4" Padding="12,8" MinWidth="120" MaxWidth="210" MouseEnter="RouteFlyoutHotspot_MouseEnter" MouseLeave="RouteFlyoutArea_MouseLeave">
+                                <StackPanel>
+                                    <TextBlock Text="Routes" Foreground="#AEB8C4" FontSize="12" />
+                                    <TextBlock x:Name="SelectedRouteNameText" Text="All scenes" Foreground="White" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Border>
+                            <Popup x:Name="RouteFlyoutPopup" PlacementTarget="{Binding ElementName=RouteFlyoutHotspot}" Placement="Bottom" StaysOpen="True" AllowsTransparency="True">
+                                <Border x:Name="RouteFlyoutPanel" Background="#2C323A" BorderBrush="#697583" BorderThickness="1" CornerRadius="4" Padding="12" Width="300" MouseEnter="RouteFlyoutPanel_MouseEnter" MouseLeave="RouteFlyoutArea_MouseLeave">
+                                    <StackPanel>
+                                        <TextBlock Text="Routes for this location" Foreground="White" FontWeight="Bold" Margin="0,0,0,10" />
+                                        <Button x:Name="ShowAllRouteScenesButton" Content="All scenes (selected)" Click="ShowAllRouteScenesButton_Click" Padding="8" Margin="0,0,0,8" />
+                                        <ListBox x:Name="RouteFlyoutListBox" MaxHeight="400" Background="Transparent" Foreground="White" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="RouteFlyoutListBox_SelectionChanged">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Margin="8,6">
+                                                        <TextBlock Text="{Binding RouteName}" TextWrapping="Wrap" />
+                                                        <TextBlock Text="Selected" FontSize="11" FontWeight="Bold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                        <TextBlock x:Name="NoRoutesText" Text="No routes for this location." Foreground="#BAC3D0" Margin="8" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <Button x:Name="DrawStartImageViewAreaButton" Click="DrawStartImageViewAreaButton_Click" ToolTip="Draw the location-button placement area" Style="{StaticResource ToolbarImageButton}" Visibility="Collapsed">
+                            <Image Source="/Catori.Studio.Dev.UserControls;component/Images/dropzone.png" Style="{StaticResource ToolbarImage}" />
+                        </Button>
+                        <Button x:Name="SaveLayoutButton" Style="{StaticResource ToolbarImageButton}" Click="SaveLayoutButton_Click" ToolTip="Save current scene (without code generation)">
+                            <StackPanel>
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/SaveLayoutDesign.png" Style="{StaticResource ToolbarImage}" Width="50" Height="40" />
+                                <TextBlock Text="Save" FontSize="14" Foreground="White" TextAlignment="Center" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel x:Name="StandardSceneToolsPanel" Orientation="Horizontal">
+                            <Button x:Name="OpenClothesSelectorButton" Click="OpenClothesSelector_Click" ToolTip="Clothes selector — drag garments onto the store layout" Style="{StaticResource ToolbarImageButton}">
+                                <Image Source="/CatoriUCLibrary;component/Images/ClothesTree.png" Style="{StaticResource ToolbarImage}" />
+                            </Button>
+                            <Button x:Name="OpenSceneContainersButton" Click="OpenSceneContainers_Click" ToolTip="Containers — draw shelf units and their child geometry" Style="{StaticResource ToolbarImageButton}">
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/GeometryIttemsButton.png" Style="{StaticResource ToolbarImage}" />
+                            </Button>
+                            <Button x:Name="OpenMasterItemPlacementButton" Click="OpenMasterItemPlacement_Click" ToolTip="Manage contents in scene" Style="{StaticResource ToolbarImageButton}" Background="#FF7F0A0A">
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/ContentsButton.png" Style="{StaticResource ToolbarImage}" />
+                            </Button>
+                            <StackPanel x:Name="ButonPanel2D" Orientation="Horizontal">
+                            <Button x:Name="ConfigureStoreContentsButton" Click="ConfigureStoreContents_Click" ToolTip="Contents — configure the selected shelf, table or rack rectangle" Style="{StaticResource ToolbarImageButton}">
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/ComponentsToolbarIcon.png" Style="{StaticResource ToolbarImage}" />
+                            </Button>
+                            <Button x:Name="OpenPersonItemCreatorButton" Click="OpenPersonItemCreator_Click" ToolTip="Create a carryable item or bag" Style="{StaticResource ToolbarImageButton}">
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/ComponentsToolbarIcon.png" Style="{StaticResource ToolbarImage}" />
+                            </Button>
+                            <Button x:Name="OpenPartSelectorButton" Click="ShowPartSelector_Click" ToolTip="Part Selector" FontSize="16">
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/PartSelector.png" Style="{StaticResource ToolbarImage}" />
+                            </Button>
+                            <Button x:Name="OpenLayoutComponentSelectorButton" Click="ShowLayoutComponentSelector_Click" ToolTip="Geometry Component Selector" Style="{StaticResource ToolbarTextButton}">
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/ComponentsToolbarIcon.png" />
+                            </Button>
+                            <Button x:Name="AddFactoryControlPanelButton" Click="AddFactoryControlPanel_Click" ToolTip="Add Factory Control Panel" Style="{StaticResource ToolbarTextButton}">
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/factoryControlIcon.png" />
+                            </Button>
+                            <Button x:Name="AddPersonControlButton" Click="AddPersonControl_Click" ToolTip="Add Person" Style="{StaticResource ToolbarTextButton}">
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/personcontrolicon.png" />
+                            </Button>
+                            <Button x:Name="RunProductionButton" Click="RunProductionButton_Click" ToolTip="Run All Conveyor Paths" Style="{StaticResource ToolbarImageButton}">
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/RunProduction.png" Style="{StaticResource ToolbarImage}" />
+                            </Button>
+                            </StackPanel>
+                        </StackPanel>
+                        <views:SceneWorldToolbarUC x:Name="SceneWorldToolbar" />
+                        <Button x:Name="Scene3DToolsButton" Visibility="Collapsed" Style="{StaticResource ToolbarImageButton}" MouseEnter="Scene3DTools_MouseEnter" Click="Scene3DTools_Click" ToolTip="3D scene tools" AutomationProperties.Name="3D scene tools">
+                            <StackPanel>
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DChild.png" Style="{StaticResource ToolbarImage}" Width="50" Height="40" />
+                                <TextBlock Text="3D tools" FontSize="14" Foreground="White" TextAlignment="Center" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Button>
+                        <Popup x:Name="Scene3DToolsPopup" PlacementTarget="{Binding ElementName=Scene3DToolsButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" Opened="Scene3DTools_Opened" Closed="Scene3DTools_Closed">
+                            <Border Background="#F020242A" BorderBrush="#526477" BorderThickness="1" Padding="8" Button.Click="Scene3DTool_Click" Selector.SelectionChanged="Scene3DTool_SelectionChanged" PreviewMouseLeftButtonUp="Scene3DSelection_MouseUp">
+                                <ScrollViewer x:Name="Scene3DToolsScrollViewer" Width="1000" MaxHeight="640" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                                    <views:Scene3DToolbarUC x:Name="Context3DToolbar" Visibility="Collapsed" />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <ScrollViewer x:Name="DesignerSceneScrollViewer" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" CanContentScroll="False" SizeChanged="DesignerZoom_SizeChanged" ScrollChanged="DesignerZoom_ScrollChanged" PreviewMouseWheel="DesignerZoom_MouseWheel">
+                <Viewbox x:Name="DesignerSceneViewbox" Stretch="Uniform" StretchDirection="Both">
+                    <Grid Width="{Binding Width, ElementName=DesignCanvas}" Height="{Binding Height, ElementName=DesignCanvas}">
+                        <Canvas x:Name="DesignCanvas" Focusable="True" Width="1920" Height="1080" Background="#11151B" PreviewMouseRightButtonDown="DesignCanvas_PreviewMouseRightButtonDown" PreviewMouseLeftButtonDown="OnDesignCanvasMouseLeftButtonDown" PreviewMouseMove="OnDesignCanvasMouseMove" MouseRightButtonDown="DesignCanvas_MouseRightButtonDown" PreviewMouseLeftButtonUp="OnDesignCanvasMouseLeftButtonUp" AllowDrop="True" DragOver="DesignCanvas_DragOver" DragLeave="DesignCanvas_DragLeave" Drop="DesignCanvas_Drop" Grid.ColumnSpan="5">
+                            <Canvas.ContextMenu>
+                                <ContextMenu x:Name="DesignerCanvasContextMenu" Opened="HotspotCanvasMenu_Opened">
+                                    <MenuItem x:Name="NewSceneHotspotMenuItem" Header="New hotspot (draw)" Click="NewSceneHotspot_Click" />
+                                    <MenuItem x:Name="SelectSceneHotspotMenuItem" Header="Select hotspot">
+                                        <MenuItem.ItemContainerStyle>
+                                            <Style TargetType="MenuItem">
+                                                <Setter Property="Header" Value="{Binding ItemName}" />
+                                                <EventSetter Event="Click" Handler="SelectSceneHotspot_Click" />
+                                            </Style>
+                                        </MenuItem.ItemContainerStyle>
+                                    </MenuItem>
+                                    <MenuItem x:Name="EditSceneHotspotMenuItem" Header="Edit selected hotspot..." Click="EditSceneHotspot_Click" />
+                                    <MenuItem x:Name="DeleteSceneHotspotMenuItem" Header="Delete selected hotspot..." Click="DeleteSceneHotspot_Click" />
+                                    <Separator />
+                                    <MenuItem x:Name="StartDrawingMenuItem" Header="Start Drawing" Click="MenuItem_Start_Click" />
+                                    <MenuItem x:Name="CompleteDrawingMenuItem" Header="Complete Drawing" Click="MenuItem_Complete_Click" />
+                                    <Separator />
+                                    <MenuItem x:Name="ShowPartLabelsMenuItem" Header="Show Assigned Part Labels" IsCheckable="True" IsChecked="True" Click="ShowPartLabelsMenuItem_Click" />
+                                    <MenuItem x:Name="RemovePartMenuItem" Header="Remove Part from Path" Click="RemovePartMenuItem_Click" />
+                                </ContextMenu>
+                            </Canvas.ContextMenu>
+                            <ItemsControl x:Name="PathCurveTimingsOverlay" Panel.ZIndex="2147483636" Width="{Binding Width, ElementName=DesignCanvas}" Height="{Binding Height, ElementName=DesignCanvas}" IsHitTestVisible="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <Canvas />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Canvas>
+                                            <Path Data="{Binding CurveGeometry}" Stroke="#FFAF3F" StrokeThickness="5" StrokeDashArray="3,2" />
+                                            <Ellipse Canvas.Left="{Binding StartX}" Canvas.Top="{Binding StartY}" Width="10" Height="10" Fill="#FFAF3F" Stroke="#20242A" StrokeThickness="2" />
+                                            <Ellipse Canvas.Left="{Binding EndX}" Canvas.Top="{Binding EndY}" Width="10" Height="10" Fill="#FFAF3F" Stroke="#20242A" StrokeThickness="2" />
+                                            <Line X1="{Binding AnchorX}" Y1="{Binding AnchorY}" X2="{Binding LabelX}" Y2="{Binding LabelY}" Stroke="#FFAF3F" StrokeThickness="1" Opacity="0.8" />
+                                            <Border Canvas.Left="{Binding LabelX}" Canvas.Top="{Binding LabelY}" Background="#EF20242A" BorderBrush="#FFAF3F" BorderThickness="1" Padding="6,3" CornerRadius="3">
+                                                <TextBlock Text="{Binding Caption}" Foreground="#FFD577" FontSize="15" FontWeight="SemiBold" />
+                                            </Border>
+                                        </Canvas>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ItemsControl x:Name="SceneContainerOverlays" Panel.ZIndex="3500" Width="{Binding Width, ElementName=DesignCanvas}" Height="{Binding Height, ElementName=DesignCanvas}" IsHitTestVisible="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <Canvas />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemContainerStyle>
+                                    <Style TargetType="ContentPresenter">
+                                        <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                        <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                                    </Style>
+                                </ItemsControl.ItemContainerStyle>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Width="{Binding Width}" Height="{Binding Height}" RenderTransformOrigin="0.5,0.5">
+                                            <Grid.RenderTransform>
+                                                <RotateTransform Angle="{Binding RotationDegrees}" />
+                                            </Grid.RenderTransform>
+                                            <Rectangle Stroke="#B190FF" StrokeThickness="2" StrokeDashArray="4,2" />
+                                            <TextBlock Text="{Binding Name}" Foreground="White" Background="#AA172431" VerticalAlignment="Top" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Rectangle x:Name="GeometryRectangleDrawingPreview" Stroke="Red" StrokeThickness="3" Fill="#30FF0000" Visibility="Collapsed" IsHitTestVisible="False" Panel.ZIndex="6000" />
+                            <Grid x:Name="SelectedSceneContainerHighlight" Visibility="Collapsed" Panel.ZIndex="4000">
+                                <Rectangle Fill="#1038B8D8" Stroke="#77DAFF" StrokeThickness="2" IsHitTestVisible="False"/>
+                                <Thumb x:Name="ContainerMoveHandle" Tag="Move" Width="32" Height="12" HorizontalAlignment="Center" VerticalAlignment="Top" Cursor="SizeAll" Background="#77DAFF" ToolTip="Move container and children" DragDelta="ContainerFrame_DragDelta" DragCompleted="ContainerFrame_DragCompleted"/>
+                                <Thumb x:Name="ContainerTopLeftHandle" Tag="TopLeft" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="SizeNWSE" Background="#77DAFF" ToolTip="Resize container" DragDelta="ContainerFrame_DragDelta" DragCompleted="ContainerFrame_DragCompleted"/>
+                                <Thumb x:Name="ContainerTopRightHandle" Tag="TopRight" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="SizeNESW" Background="#77DAFF" ToolTip="Resize container" DragDelta="ContainerFrame_DragDelta" DragCompleted="ContainerFrame_DragCompleted"/>
+                                <Thumb x:Name="ContainerBottomLeftHandle" Tag="BottomLeft" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="SizeNESW" Background="#77DAFF" ToolTip="Resize container" DragDelta="ContainerFrame_DragDelta" DragCompleted="ContainerFrame_DragCompleted"/>
+                                <Thumb x:Name="ContainerBottomRightHandle" Tag="BottomRight" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE" Background="#77DAFF" ToolTip="Resize container" DragDelta="ContainerFrame_DragDelta" DragCompleted="ContainerFrame_DragCompleted"/>
+                            </Grid>
+                            <Rectangle x:Name="ContainerDrawingPreview" Stroke="#B190FF" StrokeThickness="2" Fill="#157070FF" Visibility="Collapsed" IsHitTestVisible="False" Panel.ZIndex="5000" />
+                            <Image x:Name="BackgroundImage" Source="{Binding BackgroundImagePath}" Width="1920" Height="1080" Stretch="Fill" Opacity="0.9" IsHitTestVisible="False" />
+                            <Border x:Name="SceneUserControlPlaceholder" Width="1920" Height="1080" Background="#18232F" Visibility="Collapsed" IsHitTestVisible="False">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Text="User control scene" FontSize="32" Foreground="White" HorizontalAlignment="Center" />
+                                    <TextBlock x:Name="SceneUserControlSourceText" FontSize="18" Foreground="LightSkyBlue" TextWrapping="Wrap" MaxWidth="1000" Margin="0,16,0,0" />
+                                    <TextBlock Text="The user control runs full-screen in the generated application." Foreground="White" Margin="0,16,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Button x:Name="ShowToolbarButton" Width="60" Click="ShowToolbarButton_Click">
+                                <Image Source="/Catori.Studio.Dev.UserControls;component/Images/SettingsButton.png" />
+                            </Button>
+                        </Canvas>
+                        <views:Scene3DPreviewUC x:Name="Scene3DPreview" Visibility="Collapsed" Margin="0,120,0,0" />
+                        <ContentControl x:Name="World3DHost" Margin="0,120,0,0" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                    </Grid>
+                </Viewbox>
+            </ScrollViewer>
+            <views:PartSelector x:Name="PartSelectorControl" Width="300" Height="560" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12" Visibility="Collapsed" Panel.ZIndex="1500" />
+            <views:StudioViewComponentSelector x:Name="LayoutComponentSelectorControl" Width="340" Height="600" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12" Visibility="Collapsed" Panel.ZIndex="1501" />
+            <Border x:Name="PathRail" SizeChanged="PathRail_SizeChanged" Width="220" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,90,0,12" Padding="8" Background="#E62C323A" BorderBrush="#697583" BorderThickness="1" CornerRadius="5" Visibility="Collapsed" Panel.ZIndex="1502">
+                <DockPanel>
+                    <Button x:Name="DeleteEntirePathButton" DockPanel.Dock="Bottom" Margin="3,6,3,0" Click="DeleteEntirePath_Click" ToolTip="Delete the selected named path, its variants, and its connections (Delete)">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Closeicon.png" Width="18" Height="18" Margin="0,0,6,0" />
+                            <TextBlock Text="Delete path… (Delete)" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="UndoLastPathPointButton" DockPanel.Dock="Bottom" Margin="3,6,3,0" Click="DeleteLastPathPoint_Click" ToolTip="Remove the last drawn point (Backspace). Right-click ends the current preview so you can use the panel.">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Image Source="/Catori.Studio.Dev.UserControls;component/Images/UndoIcon.png" Width="18" Height="18" Margin="0,0,6,0" />
+                            <TextBlock Text="Undo last point (Backspace)" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Grid DockPanel.Dock="Top" Margin="2,0,2,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Thumb x:Name="PathRailDragHandle" Cursor="SizeAll" Focusable="False" DragStarted="PathRailDragStarted" DragDelta="PathRailDragDelta" ToolTip="Drag to move the Paths panel">
+                            <Thumb.Template>
+                                <ControlTemplate TargetType="Thumb">
+                                    <Border Background="Transparent" Padding="2,4">
+                                        <TextBlock Text="Paths" Foreground="White" FontSize="16" FontWeight="SemiBold" />
+                                    </Border>
+                                </ControlTemplate>
+                            </Thumb.Template>
+                        </Thumb>
+                        <Button x:Name="HidePathRailButton" Grid.Column="1" Width="24" Height="24" Padding="2" Background="Transparent" BorderThickness="0" Click="HidePathRail_Click" ToolTip="Hide Paths panel; reopen with Show path panel">
+                            <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Closeicon.png" Width="16" Height="16" />
+                        </Button>
+                    </Grid>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button x:Name="AddPathVariantButton" Content="+" ToolTip="Add path" Width="40" Margin="2" Click="AddPath_Click" />
+                        <Button x:Name="DuplicatePathVariantButton" Content="⧉" ToolTip="Duplicate path" Width="40" Margin="2" Click="DuplicatePath_Click" />
+                        <Button x:Name="RemovePathVariantButton" Content="−" ToolTip="Remove selected path variant (clear drawing if it is the last variant)" Width="40" Margin="2" Click="DeletePath_Click" />
+                    </StackPanel>
+                    <ComboBox x:Name="PathSelectionModeComboBox" DockPanel.Dock="Bottom" Margin="3,6" SelectionChanged="PathSelectionModeComboBox_SelectionChanged" />
+                    <ListBox x:Name="LayoutPathsList" Margin="3" SelectionChanged="LayoutPathsList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="2">
+                                    <TextBox Text="{Binding Name}" Tag="{Binding}" FontWeight="SemiBold" LostFocus="PathMetadata_LostFocus" />
+                                    <TextBox Text="{Binding PartName}" Tag="{Binding}" Margin="0,2,0,0" ToolTip="Optional part-name override" LostFocus="PathMetadata_LostFocus" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>
+

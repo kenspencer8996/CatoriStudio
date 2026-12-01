@@ -1,0 +1,137 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Controllers\ViewDesignerController.cs" />
+    <Compile Remove="Objects\CodeGenerators\CodeGeneratorOriginal.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Images\CatoriStudioDev.png" />
+    <None Remove="Images\Closeicon.png" />
+    <None Remove="Images\ComponentsToolbarIcon.png" />
+    <None Remove="Images\ContentsButton.png" />
+    <None Remove="Images\exportIcon.png" />
+    <None Remove="Images\factoryControlIcon.png" />
+    <None Remove="Images\GenerateCode.png" />
+    <None Remove="Images\GenerateCSHarp.png" />
+    <None Remove="Images\GeometryIttemsButton.png" />
+    <None Remove="Images\ViewDesignerIcon.png" />
+    <None Remove="Images\Layouts.png" />
+    <None Remove="Images\NewItemicion.png" />
+    <None Remove="Images\OpenFileIcon.png" />
+    <None Remove="Images\PartSelector.png" />
+    <None Remove="Images\PartsSelector.png" />
+    <None Remove="Images\personcontrolicon.png" />
+    <None Remove="Images\PlayAll.png" />
+    <None Remove="Images\PlayButtonImage.png" />
+    <None Remove="Images\RunProduction.png" />
+    <None Remove="Images\SaveIcon.png" />
+    <None Remove="Images\SaveLayoutDesign.png" />
+    <None Remove="Images\SaveProjectIcon.png" />
+    <None Remove="Images\ScenesButton.png" />
+    <None Remove="Images\SettingsButton.png" />
+    <None Remove="Images\SettingsIcon.png" />
+    <None Remove="Images\SnycToGame.png" />
+    <None Remove="Images\SyncFromGame.png" />
+    <None Remove="Images\UndoIcon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Catori_2026_v1\CatoriApp.Resources\CatoriApp.Resources.csproj" />
+    <ProjectReference Include="..\..\Catori_2026_v1\CatoriUCLibrary\CatoriUCLibrary.csproj" />
+    <ProjectReference Include="..\Catori.Studio.Dev.Data\Catori.Studio.Dev.Data.csproj" />
+    <ProjectReference Include="..\..\..\ModelTesterSharpDX\RoomDesignerSharpDX\RoomDesignerSharpDX.csproj" />
+    <ProjectReference Include="..\..\Catori_2026_v1\CatoriShared\CatoriShared.csproj" />
+    <ProjectReference Include="..\..\Catori_2026_v1\CatoriInterfaces\CatoriInterfaces.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\CatoriStudioDev.png" />
+    <Resource Include="Images\Scene3D*.png" />
+    <Resource Include="Images\Closeicon.png" />
+    <Resource Include="Images\ComponentsToolbarIcon.png" />
+    <Resource Include="Images\ContentsButton.png" />
+    <Resource Include="Images\dropzone.png" />
+    <Resource Include="Images\exportIcon.png" />
+    <Resource Include="Images\factoryControlIcon.png" />
+    <Resource Include="Images\GenerateCode.png" />
+    <Resource Include="Images\GenerateCSHarp.png" />
+    <Resource Include="Images\GeometryIttemsButton.png" />
+    <Resource Include="Images\ViewDesignerIcon.png" />
+    <Resource Include="Images\Layouts.png" />
+    <Resource Include="Images\NewItemicion.png" />
+    <Resource Include="Images\OpenFileIcon.png" />
+    <Resource Include="Images\PartSelector.png" />
+    <Resource Include="Images\personcontrolicon.png" />
+    <Resource Include="Images\pickupzone.png" />
+    <Resource Include="Images\PlayAll.png" />
+    <Resource Include="Images\PlayButtonImage.png" />
+    <Resource Include="Images\rbotzone.png" />
+    <Resource Include="Images\RunProduction.png" />
+    <Resource Include="Images\SaveIcon.png" />
+    <Resource Include="Images\SaveProjectIcon.png" />
+    <Resource Include="Images\SawBlade.png" />
+    <Resource Include="Images\SawBlackHandle.png" />
+    <Resource Include="Images\Saw.png" />
+    <Resource Include="Images\SawBlueHandle.png" />
+    <Resource Include="Images\SawChain.png" />
+    <Resource Include="Images\SawHandle.png" />
+    <Resource Include="Images\SawPurpleHandle.png" />
+    <Resource Include="Images\SaveLayoutDesign.png" />
+    <Resource Include="Images\ScenesButton.png" />
+    <Resource Include="Images\SettingsButton.png" />
+    <Resource Include="Images\PlaybackPause.png" />
+    <Resource Include="Images\PlaybackStep.png" />
+    <Resource Include="Images\PlaybackResume.png" />
+    <Resource Include="Images\SettingsIcon.png" />
+    <Resource Include="Images\SnycToGame.png" />
+    <Resource Include="Images\SyncFromGame.png" />
+    <Resource Include="Images\UndoIcon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Views\GenericLabels\" />
+    <Folder Include="Views\Store\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Services\ViewService.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="KeyframeActions\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="KeyframeRuntime\**\*.cs" />
+    <Page Remove="KeyframeRuntime\**\*.xaml" />
+    <Content Include="KeyframeRuntime\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 
+    <Content Include="..\..\..\ModelTesterSharpDX\ModelDesignerSharpDX\**\*" Exclude="..\..\..\ModelTesterSharpDX\ModelDesignerSharpDX\bin\**;..\..\..\ModelTesterSharpDX\ModelDesignerSharpDX\obj\**" Link="ModelRuntime\ModelDesignerSharpDX\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\..\ModelTesterSharpDX\RoomDesignerSharpDX\**\*" Exclude="..\..\..\ModelTesterSharpDX\RoomDesignerSharpDX\bin\**;..\..\..\ModelTesterSharpDX\RoomDesignerSharpDX\obj\**" Link="ModelRuntime\RoomDesignerSharpDX\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    -->
+    <Content Include="..\..\Catori_2026_v1\CatoriUCLibrary\Views\Room3D\**\*" Link="ModelRuntime\CatoriUCLibrary\Views\Room3D\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Remove="..\..\..\ModelTesterSharpDX\ModelDesignerSharpDX\Controls\DeliveryDrone3D.cs" />
+    <Content Remove="..\..\..\ModelTesterSharpDX\ModelDesignerSharpDX\Controls\DroneChargingBase3D.cs" />
+    <Content Remove="..\..\..\ModelTesterSharpDX\ModelDesignerSharpDX\Controls\DroneParts.cs" />
+    <Content Remove="..\..\..\ModelTesterSharpDX\ModelDesignerSharpDX\Views\ModelWorldSharpDXUC.Paths.cs" />
+  </ItemGroup>
+</Project>
+
+
+
+

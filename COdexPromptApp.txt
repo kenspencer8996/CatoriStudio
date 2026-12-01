@@ -1,0 +1,17 @@
+# Codex Shell Prompt
+
+Analyze the solution first.
+
+Follow the rules in:
+- /AI-Specs/Catori-Codex-Rules.md
+
+Task:
+[DESCRIBE TASK HERE]
+
+Important:
+- Do not modify unrelated features.
+- Reuse existing patterns.
+- Do not create duplicate models/services/repositories.
+- Keep the implementation simple.
+- Build and fix compile errors.
+- At the end, list changed files and explain what changed.

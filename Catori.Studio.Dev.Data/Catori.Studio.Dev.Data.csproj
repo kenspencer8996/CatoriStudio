@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Exporters\CSharpLayoutExporter.cs" />
+    <Compile Remove="Exporters\JsonLayoutExporter.cs" />
+    <Compile Remove="Exporters\LayoutExporters.cs" />
+    <Compile Remove="Exporters\SqlLayoutExporter.cs" />
+    <Compile Remove="Exporters\XamlPathLayoutExporter.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.9" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Catori_2026_v1\CatoriInterfaces\CatoriInterfaces.csproj" />
+    <ProjectReference Include="..\..\Catori_2026_v1\CatoriUCLibrary\CatoriUCLibrary.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Exporters\" />
+    <Folder Include="Services\" />
+  </ItemGroup>
+
+</Project>

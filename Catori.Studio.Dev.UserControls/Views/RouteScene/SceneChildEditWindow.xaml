@@ -1,0 +1,55 @@
+<Window x:Class="Catori.Studio.Dev.UserControls.Views.SceneChildEditWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Child feature" Width="510" SizeToContent="Height" MaxHeight="780" ResizeMode="CanResize" Background="{DynamicResource MainGradient}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/CatoriApp.Resources;component/CatoriAppResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="Button">
+                <Setter Property="Background" Value="{DynamicResource ButtonBackground}" />
+                <Setter Property="Foreground" Value="{DynamicResource ButtonForeground}" />
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+    <ScrollViewer x:Name="SceneChildEditWindowScroll" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20">
+            <DockPanel Margin="0,0,0,4">
+                <Button x:Name="ChildEditorNewButton" DockPanel.Dock="Right" Content="New" Click="NewFromEditor_Click" Padding="12,5" IsEnabled="False" />
+                <TextBlock Text="GEOMETRY ITEM" Foreground="#17324D" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Text="Child name" Foreground="#17324D" />
+            <TextBox x:Name="ContainerChildNameInput" Text="Shelf1" Margin="0,4,0,8" />
+            <TextBlock Text="Description" Foreground="#17324D" />
+            <TextBox x:Name="ChildDescriptionInput" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54" MaxHeight="120" VerticalScrollBarVisibility="Auto" Margin="0,4,0,8" />
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,8,0">
+                    <TextBlock Text="Major type" Foreground="#17324D" />
+                    <ComboBox x:Name="ContainerChildTypeSelector" Margin="0,4,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="Item type" Foreground="#17324D" />
+                    <ComboBox x:Name="ContainerChildItemTypeSelector" Margin="0,4,0,0" />
+                </StackPanel>
+            </Grid>
+            <WrapPanel Margin="0,0,0,8">
+                <TextBlock Text="Child rotation (degrees)" Foreground="#17324D" VerticalAlignment="Center" />
+                <TextBox x:Name="ChildRotationInput" LostKeyboardFocus="ChildRotationLostFocus" Text="0" Width="65" Margin="8,0" />
+                <Button x:Name="SaveChildRotationButton" Content="Rotate child and stock" Click="RotateChildClick" Padding="8,5" IsEnabled="False" />
+            </WrapPanel>
+            <Button x:Name="SaveChildPropertiesButton" Content="Save" ToolTip="Save properties without redrawing" Click="SaveChildProperties_Click" Padding="10,5" Margin="0,0,0,8" />
+            <TextBlock Text="Children of selected container" Foreground="#17324D" />
+            <ComboBox x:Name="ContainerExistingItemSelector" SelectionChanged="ChildSelectionChanged" DisplayMemberPath="ItemName" Margin="0,4,0,8" />
+            <TextBlock Text="Unassigned item to attach" Foreground="#17324D" />
+            <ComboBox x:Name="ContainerAttachItemSelector" DisplayMemberPath="ItemName" Margin="0,4,0,8" />
+            <WrapPanel>
+                <Button x:Name="AttachContainerChildButton" Content="Attach to container" Click="Attach_Click" Padding="8,5" Margin="0,0,8,0" />
+                <Button x:Name="DetachContainerChildButton" Content="Make standalone" Click="Detach_Click" Padding="8,5" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Text}" Foreground="#17324D" TextWrapping="Wrap" Margin="0,12" />
+            <Button x:Name="SceneChildEditWindowCloseButton" Content="Close" Click="CloseEditor_Click" HorizontalAlignment="Right" Padding="12,6" />
+        </StackPanel>
+    </ScrollViewer>
+</Window>
