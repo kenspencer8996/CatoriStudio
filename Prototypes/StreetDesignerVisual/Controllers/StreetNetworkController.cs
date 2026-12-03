@@ -7,14 +7,18 @@ using StreetDesignerVisual.Models;
 using StreetDesignerVisual.Services;
 using StreetDesignerVisual.Views;
 namespace StreetDesignerVisual.Controllers;
-public sealed class StreetNetworkController
+public sealed class StreetNetworkController : IDisposable
 {
     private const string DragFormat = "StreetDesignerVisual.Component";
     private readonly StreetNetworkWindow view;
     private Point dragStart;
+    public StreetComponentEditingController Editing { get; }
+    private readonly StreetComponentOwnership ownership;
     public StreetNetworkController(StreetNetworkWindow view)
     {
         this.view = view;
+        ownership = new StreetComponentOwnership(view.NetworkSurface);
+        Editing = new StreetComponentEditingController(view);
         view.StreetToolbox.ItemsSource = StreetToolboxCatalog.Items;
         view.Loaded += (_, _) => view.NetworkSurface.Designer.FitBounds(new Rect3D(-400, -400, 0, 800, 800, 20));
     }
@@ -75,5 +79,10 @@ public sealed class StreetNetworkController
         view.NetworkSurface.Models.Select(instance);
         view.NetworkStatus.Text = $"Placed {preset}. Drag to move. Right-click to edit properties or duplicate; Widgets provides rotation and Paths provides vehicle/pedestrian route editing.";
         return instance;
+    }
+    public void Dispose()
+    {
+        Editing.Dispose();
+        ownership.Dispose();
     }
 }

@@ -36,6 +36,22 @@ public static class PrototypeChecks
             Check(second.X == 400, "Moving one component leaves another unchanged", results);
             var intersection = view.Controller.Place("Intersection", new Point3D(-300, 200, 0));
             Check(StreetDocument.Read(intersection.ModelPath).Streets.Count == 4, "Intersection remains a single selectable component with four arms", results);
+            Check(view.InstanceProperties.DataContext == intersection && view.ComponentArmList.Items.Count == 4, "Selection displays component transform and arm properties", results);
+            view.ComponentArmList.SelectedIndex = 0;
+            var arm = (ModelDesignerSharpDX.Models.StreetDefinition)view.ComponentArmList.SelectedItem;
+            arm.ShoulderWidth = 4;
+            Check(view.Controller.Editing.Apply(), "Inline property changes apply through existing geometry engine", results);
+            Check(StreetDocument.Read(intersection.ModelPath).Streets[0].ShoulderWidth == 4, "Edited properties stored on selected component", results);
+            Check(StreetDocument.Read(second.ModelPath).Streets[0].ShoulderWidth != 4, "Property edits leave unrelated component unchanged", results);
+            var copy = view.Controller.Editing.Duplicate()!;
+            Check(copy.InstanceId != intersection.InstanceId, "Duplicate creates independent component", results);
+            var owned = view.NetworkSurface.Paths.Items.Where(p => p.StreetInstanceId == copy.InstanceId).Select(p => p.PathId).ToHashSet();
+            view.NetworkSurface.Paths.Items.First(p => owned.Contains(p.PathId)).Points[0].X += 1;
+            var unrelated = view.NetworkSurface.Paths.Items.Where(p => p.StreetInstanceId == second.InstanceId).Select(p => p.PathId).ToHashSet();
+            view.Controller.Editing.Delete();
+            Check(!view.NetworkSurface.Models.Items.Contains(copy), "Delete removes selected component", results);
+            Check(!view.NetworkSurface.Paths.Items.Any(p => owned.Contains(p.PathId)), "Delete removes all owned routes including edited paths", results);
+            Check(unrelated.All(id => view.NetworkSurface.Paths.Items.Any(p => p.PathId == id)), "Delete preserves unrelated component paths", results);
             results.Add("PASS: Initial toolbox and placement checks completed.");
             File.WriteAllLines("prototype-checks.log", results);
             return 0;
@@ -48,6 +64,7 @@ public static class PrototypeChecks
         }
         finally
         {
+            view?.Controller.Dispose();
             view?.NetworkSurface.Dispose();
         }
     }

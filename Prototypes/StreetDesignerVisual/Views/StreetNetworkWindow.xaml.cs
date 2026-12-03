@@ -28,6 +28,31 @@ public partial class StreetNetworkWindow : Window
     }
     private void Window_Closed(object? sender, EventArgs e)
     {
+        Controller.Dispose();
         NetworkSurface.Dispose();
+    }
+    private void Arm_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        ArmProperties.DataContext = ComponentArmList.SelectedItem;
+    }
+    private void Apply_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.Editing.Apply();
+    }
+    private void Duplicate_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.Editing.Duplicate();
+    }
+    private void Delete_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.Editing.Delete();
+    }
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Delete && Keyboard.FocusedElement is not System.Windows.Controls.Primitives.TextBoxBase && Keyboard.FocusedElement is not System.Windows.Controls.DataGridCell && !ComponentPointsGrid.IsKeyboardFocusWithin)
+        {
+            Controller.Editing.Delete();
+            e.Handled = true;
+        }
     }
 }
