@@ -1,0 +1,79 @@
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media.Media3D;
+using ModelDesignerSharpDX.Models;
+using ModelDesignerSharpDX.Services;
+using StreetDesignerVisual.Models;
+using StreetDesignerVisual.Services;
+using StreetDesignerVisual.Views;
+namespace StreetDesignerVisual.Controllers;
+public sealed class StreetNetworkController
+{
+    private const string DragFormat = "StreetDesignerVisual.Component";
+    private readonly StreetNetworkWindow view;
+    private Point dragStart;
+    public StreetNetworkController(StreetNetworkWindow view)
+    {
+        this.view = view;
+        view.StreetToolbox.ItemsSource = StreetToolboxCatalog.Items;
+        view.Loaded += (_, _) => view.NetworkSurface.Designer.FitBounds(new Rect3D(-400, -400, 0, 800, 800, 20));
+    }
+    public void BeginToolboxDrag(Point pointer)
+    {
+        dragStart = pointer;
+    }
+    public void DragToolbox(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || sender is not FrameworkElement element || element.DataContext is not StreetToolboxItem item)
+        {
+            return;
+        }
+        var delta = e.GetPosition(view) - dragStart;
+        if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance)
+        {
+            return;
+        }
+        DragDrop.DoDragDrop(element, new DataObject(DragFormat, item.Preset), DragDropEffects.Copy);
+        e.Handled = true;
+    }
+    private Point3D? Placement(DragEventArgs e)
+    {
+        var viewport = view.NetworkSurface.Designer.Viewport;
+        var pointer = e.GetPosition(viewport);
+        if (pointer.X < 0 || pointer.Y < 0 || pointer.X > viewport.ActualWidth || pointer.Y > viewport.ActualHeight)
+        {
+            return null;
+        }
+        return WorldPathDrawing.ProjectToHeight(viewport, pointer, 0);
+    }
+    public void DragOver(DragEventArgs e)
+    {
+        e.Effects = DragDropEffects.None;
+        if (e.Data.GetData(DragFormat) is string preset && Placement(e) is Point3D point)
+        {
+            e.Effects = DragDropEffects.Copy;
+            view.NetworkStatus.Text = $"Place {preset} at X {point.X:0.0}, Y {point.Y:0.0} ft";
+        }
+        e.Handled = true;
+    }
+    public void Drop(DragEventArgs e)
+    {
+        if (e.Data.GetData(DragFormat) is string preset && StreetToolboxCatalog.Items.Any(item => item.Preset == preset) && Placement(e) is Point3D point)
+        {
+            Place(preset, point);
+            e.Effects = DragDropEffects.Copy;
+        }
+        e.Handled = true;
+    }
+    public WorldModelInstance Place(string preset, Point3D point)
+    {
+        var definition = StreetPresets.Create(preset);
+        var instance = view.NetworkSurface.Streets.Add(definition);
+        instance.X = point.X;
+        instance.Y = point.Y;
+        instance.Z = point.Z;
+        view.NetworkSurface.Models.Select(instance);
+        view.NetworkStatus.Text = $"Placed {preset}. Drag to move. Right-click to edit properties or duplicate; Widgets provides rotation and Paths provides vehicle/pedestrian route editing.";
+        return instance;
+    }
+}

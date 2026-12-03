@@ -1,0 +1,27 @@
+<Window x:Class="StreetDesignerVisual.Views.StreetNetworkWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:world="clr-namespace:ModelDesignerSharpDX.Views;assembly=ModelDesignerSharpDX" Title="Street Designer — Visual Prototype" Width="1500" Height="950" Background="#E8EDF2" WindowStartupLocation="CenterScreen" Closed="Window_Closed">
+ <Window.Resources>
+  <Style x:Key="ToolboxButtonStyle" TargetType="Button">
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Margin" Value="4"/>
+   <Setter Property="Padding" Value="5"/>
+  </Style>
+ </Window.Resources>
+ <DockPanel Margin="8">
+  <TextBlock x:Name="NetworkStatus" DockPanel.Dock="Bottom" Margin="8" TextWrapping="Wrap" Text="Drag street components onto the surface. Select and drag to move; use the existing Widgets controls to rotate. Right-click to edit properties or duplicate."/>
+  <Border DockPanel.Dock="Left" Width="180" Background="#F4F7FA" BorderBrush="#BCC9D5" BorderThickness="1" Padding="6">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Top"><TextBlock Text="Street components" FontWeight="Bold" Margin="4"/><TextBlock Text="Drag a picture to place it" TextWrapping="Wrap" Margin="4"/></StackPanel>
+    <ItemsControl x:Name="StreetToolbox">
+     <ItemsControl.ItemTemplate>
+      <DataTemplate>
+       <Button x:Name="StreetComponentToolboxButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="{Binding ToolTip}" PreviewMouseLeftButtonDown="Toolbox_MouseDown" PreviewMouseMove="Toolbox_MouseMove">
+        <StackPanel><Image Source="{Binding Icon}" Width="96" Height="70"/><TextBlock Text="{Binding Label}" HorizontalAlignment="Center"/></StackPanel>
+       </Button>
+      </DataTemplate>
+     </ItemsControl.ItemTemplate>
+    </ItemsControl>
+   </DockPanel>
+  </Border>
+  <world:ModelWorldSharpDXUC x:Name="NetworkSurface" IsEditing="True" AllowDrop="True" DragOver="Surface_DragOver" Drop="Surface_Drop"/>
+ </DockPanel>
+</Window>
