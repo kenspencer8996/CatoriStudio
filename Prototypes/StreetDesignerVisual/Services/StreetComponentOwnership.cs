@@ -6,6 +6,7 @@ public sealed class StreetComponentOwnership : IDisposable
 {
     private readonly ModelWorldSharpDXUC world;
     private readonly Dictionary<Guid, Guid> pathOwners = new();
+    private readonly Dictionary<Guid, Guid> accessoryOwners = new();
     private bool updating;
     public StreetComponentOwnership(ModelWorldSharpDXUC world)
     {
@@ -35,6 +36,22 @@ public sealed class StreetComponentOwnership : IDisposable
         try
         {
             var instances = world.Models.Items.Select(m => m.InstanceId).ToHashSet();
+            foreach (var accessory in world.Models.Items.ToArray())
+            {
+                if (accessoryOwners.TryGetValue(accessory.InstanceId, out var owner) && !instances.Contains(owner))
+                {
+                    world.Models.Remove(accessory.InstanceId);
+                    accessoryOwners.Remove(accessory.InstanceId);
+                }
+                else if (accessory.ParentInstanceId != Guid.Empty && world.Models.Items.Any(m => m.InstanceId == accessory.ParentInstanceId && ModelDesignerSharpDX.Services.StreetDocument.IsStreet(m.ModelPath)))
+                {
+                    accessoryOwners[accessory.InstanceId] = accessory.ParentInstanceId;
+                }
+            }
+            foreach (var id in accessoryOwners.Keys.Where(id => !world.Models.Items.Any(m => m.InstanceId == id)).ToArray())
+            {
+                accessoryOwners.Remove(id);
+            }
             foreach (var path in world.Paths.Items.ToArray())
             {
                 if (pathOwners.TryGetValue(path.PathId, out var owner) && !instances.Contains(owner))

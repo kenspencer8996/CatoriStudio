@@ -83,4 +83,32 @@ public partial class StreetNetworkWindow : Window
             Dispatcher.BeginInvoke(() => Controller.SnapSelected());
         }
     }
+    private void Save_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.Files.Save(false);
+    }
+    private void SaveAs_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.Files.Save(true);
+    }
+    private void Open_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.Files.Open();
+    }
+    private void AddAccessory_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new Microsoft.Win32.OpenFileDialog { Filter = "Accessory models|*.glb;*.obj" };
+        if (picker.ShowDialog(this) != true)
+        {
+            return;
+        }
+        try
+        {
+            Controller.Editing.AddAccessory(picker.FileName);
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or System.IO.IOException)
+        {
+            NetworkStatus.Text = error.Message;
+        }
+    }
 }

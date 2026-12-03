@@ -8,6 +8,12 @@
   </Style>
  </Window.Resources>
  <DockPanel Margin="8">
+  <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+   <Button x:Name="OpenNetworkButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Open street network or import an existing street definition" Click="Open_Click"><Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28"/></Button>
+   <Button x:Name="SaveNetworkButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Save complete street network" Click="Save_Click"><Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="28" Height="28"/></Button>
+   <Button x:Name="SaveNetworkAsButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Save street network as a new file" Click="SaveAs_Click"><Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28"/></Button>
+   <TextBlock Text="Visual street network — drag components, then arrange and connect" VerticalAlignment="Center" Margin="8,0"/>
+  </WrapPanel>
   <TextBlock x:Name="NetworkStatus" DockPanel.Dock="Bottom" Margin="8" TextWrapping="Wrap" Text="Drag street components onto the surface. Select and drag to move; use the existing Widgets controls to rotate. Right-click to edit properties or duplicate."/>
   <Border DockPanel.Dock="Right" Width="260" Background="#F4F7FA" BorderBrush="#BCC9D5" BorderThickness="1" Padding="8">
    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
@@ -35,6 +41,7 @@
     <Button x:Name="ApplyComponentButton" Content="Apply dimensions and points" Click="Apply_Click" Margin="0,6"/>
     <Button x:Name="DuplicateComponentButton" Content="Duplicate component" Click="Duplicate_Click" Margin="0,3"/>
     <Button x:Name="DeleteComponentButton" Content="Delete component" Click="Delete_Click" Margin="0,3"/>
+    <Button x:Name="AddAccessoryButton" Content="Add accessory at a street anchor…" Click="AddAccessory_Click" Margin="0,3"/>
     <CheckBox x:Name="EnableSnappingCheckBox" Content="Snap compatible endpoints" IsChecked="True" Checked="Snapping_Changed" Unchecked="Snapping_Changed" Margin="0,12,0,4"/>
     <Button x:Name="SnapComponentButton" Content="Snap selected component now" Click="Snap_Click" Margin="0,3"/>
     <Button x:Name="DisconnectComponentButton" Content="Disconnect selected component" Click="Disconnect_Click" Margin="0,3"/>

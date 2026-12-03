@@ -12,6 +12,7 @@ public sealed class StreetNetworkConnectionController : IDisposable
     private bool updating;
     public ObservableCollection<StreetNetworkConnection> Connections { get; } = new();
     public bool Enabled { get; set; } = true;
+    public bool Suspended { get; set; }
     public const double SnapDistance = 35;
     public StreetNetworkConnectionController(ModelWorldSharpDXUC world)
     {
@@ -127,7 +128,7 @@ public sealed class StreetNetworkConnectionController : IDisposable
     }
     private void ValidateConnections()
     {
-        if (updating || Connections.Count == 0)
+        if (updating || Suspended || Connections.Count == 0)
         {
             return;
         }
@@ -140,6 +141,23 @@ public sealed class StreetNetworkConnectionController : IDisposable
             {
                 Remove(link);
             }
+        }
+    }
+    public void Restore(IEnumerable<StreetNetworkConnection> connections)
+    {
+        Connections.Clear();
+        foreach (var link in connections)
+        {
+            Connections.Add(link);
+        }
+        int count = Connections.Count;
+        bool suspended = Suspended;
+        Suspended = false;
+        ValidateConnections();
+        Suspended = suspended;
+        if (Connections.Count != count)
+        {
+            throw new ArgumentException("Saved connection endpoints are not aligned or compatible.");
         }
     }
     public void Dispose()

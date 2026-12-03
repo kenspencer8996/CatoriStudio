@@ -64,7 +64,11 @@ public sealed class StreetComponentEditingController : IDisposable
         {
             return null;
         }
-        return view.NetworkSurface.Streets.Copy(selected);
+        string clipboard = WorldObjectClipboard.Copy(view.NetworkSurface, new[] { selected.InstanceId });
+        var copies = WorldObjectClipboard.Paste(view.NetworkSurface, clipboard);
+        var copy = copies.First(m => m.ParentInstanceId == Guid.Empty && StreetDocument.IsStreet(m.ModelPath));
+        view.NetworkSurface.Models.Select(copy);
+        return copy;
     }
     public void Delete()
     {
@@ -77,5 +81,24 @@ public sealed class StreetComponentEditingController : IDisposable
     public void Dispose()
     {
         view.NetworkSurface.Models.SelectionChanged -= Select;
+    }
+    public WorldModelInstance AddAccessory(string assetPath)
+    {
+        var selected = view.NetworkSurface.Models.Selected ?? throw new InvalidOperationException("Select a street component first.");
+        var block = StreetDocument.Read(selected.ModelPath);
+        var anchor = StreetLayout.Information(block).Accessories.FirstOrDefault() ?? throw new InvalidOperationException("No accessory anchor is available on this component.");
+        var accessory = new WorldModelInstance
+        {
+            Name = System.IO.Path.GetFileNameWithoutExtension(assetPath),
+            ModelPath = assetPath,
+            ParentInstanceId = selected.InstanceId,
+            X = anchor.X,
+            Y = anchor.Y,
+            Z = anchor.Z,
+            RotationZ = anchor.RotationZ
+        };
+        view.NetworkSurface.Models.Add(accessory);
+        view.NetworkSurface.Models.Select(selected);
+        return accessory;
     }
 }

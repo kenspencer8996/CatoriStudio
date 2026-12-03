@@ -78,6 +78,62 @@ public static class PrototypeChecks
             view.NetworkSurface.Models.Select(approach);
             view.Controller.Editing.Delete();
             Check(view.Controller.Connections.Connections.Count == 0, "Deleting a connected component removes references", results);
+            var curve = view.Controller.Place("Curved street", new Point3D(7000, 2000, 0));
+            // Match elevations for the curve's elevated midpoint without changing the endpoint elevation.
+            var freeTarget = StreetEndpointGeometry.Read(view.NetworkSurface, junction).OrderByDescending(p => p.Position.Y).First();
+            var curveStart = StreetEndpointGeometry.Read(view.NetworkSurface, curve).First();
+            var curveOffset = freeTarget.Position - curveStart.Position + freeTarget.Outward * 15;
+            curve.X += curveOffset.X;
+            curve.Y += curveOffset.Y;
+            curve.RotationZ += 25;
+            // Rotation uses the existing native origin pivot; position the start near its target again.
+            curveStart = StreetEndpointGeometry.Read(view.NetworkSurface, curve).First();
+            curveOffset = freeTarget.Position - curveStart.Position + freeTarget.Outward * 15;
+            curve.X += curveOffset.X;
+            curve.Y += curveOffset.Y;
+            Check(view.Controller.Connections.Snap(curve.InstanceId), "Rotated curved street connects to intersection", results);
+            var curvePath = view.NetworkSurface.Paths.Items.First(p => p.StreetInstanceId == curve.InstanceId);
+            curvePath.Keyframes.Add(new ModelDesignerSharpDX.Models.WorldPathKeyframe { PositionPercent = 40, Duration = 2 });
+            view.NetworkSurface.Models.Select(curve);
+            var accessory = view.Controller.Editing.AddAccessory(ModelDesignerSharpDX.Controls.SceneComponentControl.SimpleCarAssetReference);
+            var accessoryBefore = view.NetworkSurface.Models.GetControl(accessory.InstanceId).WorldBounds;
+            var curvePathBefore = curvePath.Points[0].Position;
+            curve.X += 50;
+            Check(Math.Abs(view.NetworkSurface.Models.GetControl(accessory.InstanceId).WorldBounds.X - accessoryBefore.X - 50) < 0.001, "Associated accessory follows parent movement", results);
+            Check(Math.Abs(curvePath.Points[0].X - curvePathBefore.X - 50) < 0.001 && curvePath.Keyframes.Count == 1, "Keyframed route follows parent movement", results);
+            curve.X -= 50;
+            Check(view.Controller.Connections.Snap(curve.InstanceId), "Moved component reconnects without affecting other streets", results);
+            string saved = view.Controller.Files.Capture();
+            int modelCount = view.NetworkSurface.Models.Items.Count;
+            int routeCount = view.NetworkSurface.Paths.Items.Count;
+            int connectionCount = view.Controller.Connections.Connections.Count;
+            view.Controller.Files.Restore(saved);
+            Check(view.NetworkSurface.Models.Items.Count == modelCount && view.NetworkSurface.Paths.Items.Count == routeCount, "Save/reopen restores all instances and associated paths", results);
+            Check(view.Controller.Connections.Connections.Count == connectionCount && connectionCount > 0, "Save/reopen restores network connections", results);
+            Check(view.NetworkSurface.Paths.Items.Single(p => p.PathId == curvePath.PathId).Keyframes.Count == 1, "Save/reopen restores path IDs and keyframes", results);
+            Check(view.NetworkSurface.Models.Items.Single(m => m.InstanceId == accessory.InstanceId).ParentInstanceId == curve.InstanceId, "Save/reopen restores accessory ownership", results);
+            var corrupt = System.Text.Json.Nodes.JsonNode.Parse(saved)!.AsObject();
+            corrupt[StreetNetworkDocument.MetadataKey]!["Connections"]![0]!["FromInstanceId"] = Guid.NewGuid().ToString();
+            bool rejected = false;
+            try
+            {
+                view.Controller.Files.Restore(corrupt.ToJsonString());
+            }
+            catch (System.IO.InvalidDataException)
+            {
+                rejected = true;
+            }
+            Check(rejected && view.NetworkSurface.Models.Items.Count == modelCount, "Invalid connection references rejected without replacing arrangement", results);
+            var restoredCurve = view.NetworkSurface.Models.Items.Single(m => m.InstanceId == curve.InstanceId);
+            view.NetworkSurface.Models.Select(restoredCurve);
+            var duplicateWithAccessory = view.Controller.Editing.Duplicate()!;
+            Check(view.NetworkSurface.Models.Items.Any(m => m.ParentInstanceId == duplicateWithAccessory.InstanceId), "Duplicate includes independently owned accessories", results);
+            view.Controller.Editing.Delete();
+            Check(!view.NetworkSurface.Models.Items.Any(m => m.ParentInstanceId == duplicateWithAccessory.InstanceId), "Deleting duplicate removes its accessories", results);
+            view.NetworkSurface.Models.Select(restoredCurve);
+            view.Controller.Editing.Delete();
+            Check(!view.NetworkSurface.Models.Items.Any(m => m.InstanceId == accessory.InstanceId), "Deleting street removes owned accessory", results);
+            Check(view.Controller.Connections.Connections.Count == 0, "Deleting street removes its saved connection", results);
             results.Add("PASS: Initial toolbox and placement checks completed.");
             File.WriteAllLines("prototype-checks.log", results);
             return 0;

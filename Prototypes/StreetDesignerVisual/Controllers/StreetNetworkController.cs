@@ -16,6 +16,7 @@ public sealed class StreetNetworkController : IDisposable
     public StreetComponentEditingController Editing { get; }
     public StreetNetworkConnectionController Connections { get; }
     public StreetNetworkHints Hints { get; }
+    public StreetNetworkFileController Files { get; }
     private readonly StreetComponentOwnership ownership;
     public StreetNetworkController(StreetNetworkWindow view)
     {
@@ -24,6 +25,7 @@ public sealed class StreetNetworkController : IDisposable
         Editing = new StreetComponentEditingController(view);
         Connections = new StreetNetworkConnectionController(view.NetworkSurface);
         Hints = new StreetNetworkHints(view, Connections);
+        Files = new StreetNetworkFileController(view, Connections);
         view.StreetToolbox.ItemsSource = StreetToolboxCatalog.Items;
         view.Loaded += (_, _) => view.NetworkSurface.Designer.FitBounds(new Rect3D(-400, -400, 0, 800, 800, 20));
     }
