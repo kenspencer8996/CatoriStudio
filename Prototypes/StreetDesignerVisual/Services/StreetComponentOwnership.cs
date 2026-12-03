@@ -19,7 +19,7 @@ public sealed class StreetComponentOwnership : IDisposable
         // after ModelWorld finishes changing its collections, avoiding reentrancy.
         foreach (var path in world.Paths.Items)
         {
-            if (path.StreetInstanceId is Guid owner)
+            if (path.StreetInstanceId is Guid owner && world.Models.Items.Any(m => m.InstanceId == owner))
             {
                 pathOwners[path.PathId] = owner;
             }

@@ -55,4 +55,32 @@ public partial class StreetNetworkWindow : Window
             e.Handled = true;
         }
     }
+    private void Snapping_Changed(object sender, RoutedEventArgs e)
+    {
+        if (Controller is not null)
+        {
+            Controller.Connections.Enabled = EnableSnappingCheckBox.IsChecked == true;
+            Controller.Hints.Refresh();
+        }
+    }
+    private void Snap_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.SnapSelected();
+    }
+    private void Disconnect_Click(object sender, RoutedEventArgs e)
+    {
+        if (NetworkSurface.Models.Selected is { } selected)
+        {
+            Controller.Connections.Disconnect(selected.InstanceId);
+            Controller.Hints.Refresh();
+            NetworkStatus.Text = "Component disconnected. Its geometry and paths remain editable.";
+        }
+    }
+    private void Surface_MouseUp(object sender, MouseButtonEventArgs e)
+    {
+        if (NetworkSurface.Interaction.IsDragging && NetworkSurface.Interaction.HasMoved)
+        {
+            Dispatcher.BeginInvoke(() => Controller.SnapSelected());
+        }
+    }
 }

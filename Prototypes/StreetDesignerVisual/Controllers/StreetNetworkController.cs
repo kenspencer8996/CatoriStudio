@@ -12,13 +12,18 @@ public sealed class StreetNetworkController : IDisposable
     private const string DragFormat = "StreetDesignerVisual.Component";
     private readonly StreetNetworkWindow view;
     private Point dragStart;
+    private bool disposed;
     public StreetComponentEditingController Editing { get; }
+    public StreetNetworkConnectionController Connections { get; }
+    public StreetNetworkHints Hints { get; }
     private readonly StreetComponentOwnership ownership;
     public StreetNetworkController(StreetNetworkWindow view)
     {
         this.view = view;
         ownership = new StreetComponentOwnership(view.NetworkSurface);
         Editing = new StreetComponentEditingController(view);
+        Connections = new StreetNetworkConnectionController(view.NetworkSurface);
+        Hints = new StreetNetworkHints(view, Connections);
         view.StreetToolbox.ItemsSource = StreetToolboxCatalog.Items;
         view.Loaded += (_, _) => view.NetworkSurface.Designer.FitBounds(new Rect3D(-400, -400, 0, 800, 800, 20));
     }
@@ -77,12 +82,28 @@ public sealed class StreetNetworkController : IDisposable
         instance.Y = point.Y;
         instance.Z = point.Z;
         view.NetworkSurface.Models.Select(instance);
+        Connections.Snap(instance.InstanceId);
+        Hints.Refresh();
         view.NetworkStatus.Text = $"Placed {preset}. Drag to move. Right-click to edit properties or duplicate; Widgets provides rotation and Paths provides vehicle/pedestrian route editing.";
         return instance;
     }
+    public bool SnapSelected()
+    {
+        bool snapped = view.NetworkSurface.Models.Selected is { } selected && Connections.Snap(selected.InstanceId);
+        Hints.Refresh();
+        view.NetworkStatus.Text = snapped ? "Endpoints aligned and connected." : "No compatible free endpoint within 35 ft. Match road/sidewalk dimensions and elevation; snapping supports unscaled, level, two-way streets.";
+        return snapped;
+    }
     public void Dispose()
     {
+        if (disposed)
+        {
+            return;
+        }
+        disposed = true;
         Editing.Dispose();
+        Hints.Dispose();
+        Connections.Dispose();
         ownership.Dispose();
     }
 }
