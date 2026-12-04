@@ -11,8 +11,16 @@ public sealed class StreetNetworkConnectionController : IDisposable
     private readonly ModelWorldSharpDXUC world;
     private bool updating;
     public ObservableCollection<StreetNetworkConnection> Connections { get; } = new();
-    public bool Enabled { get; set; } = true;
-    public bool Suspended { get; set; }
+    public bool Enabled
+    {
+        get;
+        set;
+    } = true;
+    public bool Suspended
+    {
+        get;
+        set;
+    }
     public const double SnapDistance = 35;
     public StreetNetworkConnectionController(ModelWorldSharpDXUC world)
     {
@@ -87,6 +95,7 @@ public sealed class StreetNetworkConnectionController : IDisposable
         finally
         {
             updating = false;
+            ValidateConnections();
         }
     }
     private StreetDefinition WorldStreet(Guid instanceId, Guid streetId)

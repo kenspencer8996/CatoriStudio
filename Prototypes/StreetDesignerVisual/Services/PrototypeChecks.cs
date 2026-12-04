@@ -115,6 +115,13 @@ public static class PrototypeChecks
             Check(view.NetworkSurface.Models.Items.Count == modelCount && view.NetworkSurface.Paths.Items.Count == routeCount, "Save/reopen restores all instances and associated paths", results);
             Check(view.Controller.Connections.Connections.Count == connectionCount && connectionCount > 0, "Save/reopen restores network connections", results);
             Check(view.NetworkSurface.Paths.Items.Single(p => p.PathId == curvePath.PathId).Keyframes.Count == 1, "Save/reopen restores path IDs and keyframes", results);
+            var reloadedPath = view.NetworkSurface.Paths.Items.Single(p => p.PathId == curvePath.PathId);
+            var firstReloadedPoint = reloadedPath.Points[0].Position;
+            var reloadedModel = view.NetworkSurface.Models.Items.Single(m => m.InstanceId == curve.InstanceId);
+            reloadedModel.X += 5;
+            Check(Math.Abs(reloadedPath.Points[0].X - firstReloadedPoint.X - 5) < 0.001, "First move after reopen carries keyframed routes with component", results);
+            reloadedModel.X -= 5;
+            Check(view.Controller.Connections.Snap(reloadedModel.InstanceId), "Reopened component can reconnect after moving", results);
             Check(view.NetworkSurface.Models.Items.Single(m => m.InstanceId == accessory.InstanceId).ParentInstanceId == curve.InstanceId, "Save/reopen restores accessory ownership", results);
             var corrupt = System.Text.Json.Nodes.JsonNode.Parse(saved)!.AsObject();
             corrupt[StreetNetworkDocument.MetadataKey]!["Connections"]![0]!["FromInstanceId"] = Guid.NewGuid().ToString();
@@ -138,6 +145,31 @@ public static class PrototypeChecks
             view.Controller.Editing.Delete();
             Check(!view.NetworkSurface.Models.Items.Any(m => m.InstanceId == accessory.InstanceId), "Deleting street removes owned accessory", results);
             Check(view.Controller.Connections.Connections.Count == 0, "Deleting street removes its saved connection", results);
+            string legacyFile = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".streetblock.json");
+            try
+            {
+                StreetDocument.Save(legacyFile, StreetPresets.Create("T-intersection"));
+                string legacy = StreetNetworkDocument.Import(legacyFile);
+                view.Controller.Files.Restore(legacy);
+                Check(view.NetworkSurface.Models.Items.Count == 1 && StreetDocument.Read(view.NetworkSurface.Models.Items[0].ModelPath).Streets.Count == 3, "Existing street block definitions import as an independent component", results);
+                Check(view.NetworkSurface.Paths.Items.Count > 0, "Legacy definition import generates ordinary Studio paths", results);
+            }
+            finally
+            {
+                File.Delete(legacyFile);
+            }
+            var chainA = view.Controller.Place("Straight street", new Point3D(10000, 0, 0));
+            var chainB = view.Controller.Place("Straight street", new Point3D(10320, 0, 0));
+            var oldConnection = view.Controller.Connections.Connections.Single();
+            view.Controller.Connections.Enabled = false;
+            var chainC = view.Controller.Place("Straight street", new Point3D(15000, 2000, 0));
+            chainC.RotationZ = 90;
+            chainC.X = chainB.X + 320;
+            chainC.Y = 0;
+            view.Controller.Connections.Enabled = true;
+            Check(view.Controller.Connections.Snap(chainB.InstanceId), "Component with an existing connection can snap its free end", results);
+            Check(view.Controller.Connections.Connections.Count == 1 && view.Controller.Connections.Connections.All(c => c.Id != oldConnection.Id), "Realigning a component removes any prior connection that no longer meets", results);
+            Check(!view.NetworkSurface.Paths.Items.Any(p => p.StreetInstanceId == oldConnection.Id), "Invalidated connection routes are removed", results);
             results.Add("PASS: Initial toolbox and placement checks completed.");
             File.WriteAllLines("prototype-checks.log", results);
             return 0;

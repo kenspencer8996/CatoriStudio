@@ -47,7 +47,7 @@ public sealed class StreetNetworkInputController
         }
         bool moved = view.NetworkSurface.Interaction.HasMoved;
         Cancel();
-        if (moved && controller.Connections.Enabled)
+        if (moved && controller.Connections.Enabled && view.NetworkSurface.Interaction.Mode == "Move")
         {
             controller.SnapSelected();
         }
