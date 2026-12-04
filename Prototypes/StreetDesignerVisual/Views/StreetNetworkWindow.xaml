@@ -1,4 +1,4 @@
-<Window x:Class="StreetDesignerVisual.Views.StreetNetworkWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:h="http://helix-toolkit.org/wpf/SharpDX" xmlns:world="clr-namespace:ModelDesignerSharpDX.Views;assembly=ModelDesignerSharpDX" Title="Street Designer — Visual Prototype" Width="1500" Height="950" Background="#E8EDF2" WindowStartupLocation="CenterScreen" Closed="Window_Closed" PreviewKeyDown="Window_PreviewKeyDown">
+<Window x:Class="StreetDesignerVisual.Views.StreetNetworkWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:h="http://helix-toolkit.org/wpf/SharpDX" xmlns:world="clr-namespace:ModelDesignerSharpDX.Views;assembly=ModelDesignerSharpDX" Title="Street Designer — Visual Prototype" Width="1500" Height="950" Background="#E8EDF2" WindowStartupLocation="CenterScreen" Closed="Window_Closed" PreviewKeyDown="Window_PreviewKeyDown" PreviewMouseLeftButtonDown="Window_MouseDown" PreviewMouseMove="Window_MouseMove" PreviewMouseLeftButtonUp="Window_MouseUp" LostMouseCapture="Window_LostMouseCapture">
  <Window.Resources>
   <h:GroupModel3D x:Key="NetworkSnapVisuals"><h:PointGeometryModel3D Color="Cyan" Size="12,12" IsHitTestVisible="False"/><h:LineGeometryModel3D Color="Lime" Thickness="4" IsHitTestVisible="False"/></h:GroupModel3D>
   <Style x:Key="ToolboxButtonStyle" TargetType="Button">
@@ -52,7 +52,7 @@
   <Border DockPanel.Dock="Left" Width="180" Background="#F4F7FA" BorderBrush="#BCC9D5" BorderThickness="1" Padding="6">
    <DockPanel>
     <StackPanel DockPanel.Dock="Top"><TextBlock Text="Street components" FontWeight="Bold" Margin="4"/><TextBlock Text="Drag a picture to place it" TextWrapping="Wrap" Margin="4"/></StackPanel>
-    <ItemsControl x:Name="StreetToolbox">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsControl x:Name="StreetToolbox">
      <ItemsControl.ItemTemplate>
       <DataTemplate>
        <Button x:Name="StreetComponentToolboxButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="{Binding ToolTip}" PreviewMouseLeftButtonDown="Toolbox_MouseDown" PreviewMouseMove="Toolbox_MouseMove">
@@ -60,9 +60,12 @@
        </Button>
       </DataTemplate>
      </ItemsControl.ItemTemplate>
-    </ItemsControl>
+    </ItemsControl></ScrollViewer>
    </DockPanel>
   </Border>
-  <world:ModelWorldSharpDXUC x:Name="NetworkSurface" IsEditing="True" AllowDrop="True" DragOver="Surface_DragOver" Drop="Surface_Drop" PreviewMouseLeftButtonUp="Surface_MouseUp"/>
+  <Grid x:Name="SurfaceLayout" DragLeave="Surface_DragLeave">
+   <world:ModelWorldSharpDXUC x:Name="NetworkSurface" IsEditing="True" AllowDrop="True" DragOver="Surface_DragOver" Drop="Surface_Drop"/>
+   <Canvas x:Name="PlacementOverlay" IsHitTestVisible="False"><Image x:Name="PlacementPreviewImage" Width="96" Height="70" Opacity="0.7" Visibility="Collapsed"/></Canvas>
+  </Grid>
  </DockPanel>
 </Window>

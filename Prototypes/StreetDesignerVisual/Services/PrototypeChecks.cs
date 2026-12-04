@@ -20,6 +20,10 @@ public static class PrototypeChecks
                 Check(block.Streets.Count > 0, "Supported preset: " + item.Preset, results);
             }
             view = new StreetNetworkWindow();
+            Check(view.Controller.Input.CanTransform, "Native component transforms take priority with Paths panel closed", results);
+            view.NetworkSurface.TogglePathsPanel();
+            Check(!view.Controller.Input.CanTransform, "Explicit Paths panel keeps native path/keyframe editing available", results);
+            view.NetworkSurface.TogglePathsPanel();
             var first = view.Controller.Place("Straight street", new Point3D(10, 20, 0));
             var second = view.Controller.Place("Straight street", new Point3D(400, 20, 0));
             Check(first.InstanceId != second.InstanceId, "Repeated placements have independent instance IDs", results);

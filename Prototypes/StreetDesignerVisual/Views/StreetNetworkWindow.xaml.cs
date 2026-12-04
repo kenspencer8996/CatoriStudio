@@ -76,12 +76,25 @@ public partial class StreetNetworkWindow : Window
             NetworkStatus.Text = "Component disconnected. Its geometry and paths remain editable.";
         }
     }
-    private void Surface_MouseUp(object sender, MouseButtonEventArgs e)
+    private void Window_MouseDown(object sender, MouseButtonEventArgs e)
     {
-        if (NetworkSurface.Interaction.IsDragging && NetworkSurface.Interaction.HasMoved)
-        {
-            Dispatcher.BeginInvoke(() => Controller.SnapSelected());
-        }
+        Controller.Input.Begin(e);
+    }
+    private void Window_MouseMove(object sender, MouseEventArgs e)
+    {
+        Controller.Input.Move(e);
+    }
+    private void Window_MouseUp(object sender, MouseButtonEventArgs e)
+    {
+        Controller.Input.End(e);
+    }
+    private void Window_LostMouseCapture(object sender, MouseEventArgs e)
+    {
+        Controller?.Input.Cancel();
+    }
+    private void Surface_DragLeave(object sender, DragEventArgs e)
+    {
+        PlacementPreviewImage.Visibility = Visibility.Collapsed;
     }
     private void Save_Click(object sender, RoutedEventArgs e)
     {

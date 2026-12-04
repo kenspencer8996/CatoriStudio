@@ -81,7 +81,7 @@ public sealed class StreetNetworkFileController
             FilePath = picker.FileName.EndsWith(".streetnetwork.json", StringComparison.OrdinalIgnoreCase) ? picker.FileName : "";
             view.NetworkStatus.Text = "Restored components, connections, paths and keyframes.";
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Text.Json.JsonException)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or FormatException or KeyNotFoundException or System.Text.Json.JsonException)
         {
             view.NetworkStatus.Text = error.Message;
         }

@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Media3D;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 using ModelDesignerSharpDX.Models;
 using ModelDesignerSharpDX.Services;
 using StreetDesignerVisual.Models;
@@ -17,6 +19,7 @@ public sealed class StreetNetworkController : IDisposable
     public StreetNetworkConnectionController Connections { get; }
     public StreetNetworkHints Hints { get; }
     public StreetNetworkFileController Files { get; }
+    public StreetNetworkInputController Input { get; }
     private readonly StreetComponentOwnership ownership;
     public StreetNetworkController(StreetNetworkWindow view)
     {
@@ -26,6 +29,7 @@ public sealed class StreetNetworkController : IDisposable
         Connections = new StreetNetworkConnectionController(view.NetworkSurface);
         Hints = new StreetNetworkHints(view, Connections);
         Files = new StreetNetworkFileController(view, Connections);
+        Input = new StreetNetworkInputController(view, this);
         view.StreetToolbox.ItemsSource = StreetToolboxCatalog.Items;
         view.Loaded += (_, _) => view.NetworkSurface.Designer.FitBounds(new Rect3D(-400, -400, 0, 800, 800, 20));
     }
@@ -45,6 +49,7 @@ public sealed class StreetNetworkController : IDisposable
             return;
         }
         DragDrop.DoDragDrop(element, new DataObject(DragFormat, item.Preset), DragDropEffects.Copy);
+        view.PlacementPreviewImage.Visibility = Visibility.Collapsed;
         e.Handled = true;
     }
     private Point3D? Placement(DragEventArgs e)
@@ -64,11 +69,21 @@ public sealed class StreetNetworkController : IDisposable
         {
             e.Effects = DragDropEffects.Copy;
             view.NetworkStatus.Text = $"Place {preset} at X {point.X:0.0}, Y {point.Y:0.0} ft";
+            var item = StreetToolboxCatalog.Items.FirstOrDefault(item => item.Preset == preset);
+            if (item is not null)
+            {
+                view.PlacementPreviewImage.Source = new BitmapImage(new Uri("pack://application:,,,/StreetDesignerVisual;component" + item.Icon));
+                var pointer = e.GetPosition(view.PlacementOverlay);
+                Canvas.SetLeft(view.PlacementPreviewImage, pointer.X + 12);
+                Canvas.SetTop(view.PlacementPreviewImage, pointer.Y + 12);
+                view.PlacementPreviewImage.Visibility = Visibility.Visible;
+            }
         }
         e.Handled = true;
     }
     public void Drop(DragEventArgs e)
     {
+        view.PlacementPreviewImage.Visibility = Visibility.Collapsed;
         if (e.Data.GetData(DragFormat) is string preset && StreetToolboxCatalog.Items.Any(item => item.Preset == preset) && Placement(e) is Point3D point)
         {
             Place(preset, point);
@@ -103,6 +118,7 @@ public sealed class StreetNetworkController : IDisposable
             return;
         }
         disposed = true;
+        Input.Cancel();
         Editing.Dispose();
         Hints.Dispose();
         Connections.Dispose();
