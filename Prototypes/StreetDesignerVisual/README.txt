@@ -1,25 +1,51 @@
 Visual Street Designer prototype
 
-This standalone prototype references the existing Studio ModelDesignerSharpDX binary.
-It does not modify Studio source or replace the street geometry engine.
-Build Studio's ModelDesignerSharpDX first, then build this project. Override StudioRoot
-with an MSBuild property if the source checkout is elsewhere.
+Location: CatoriStudio/Prototypes/StreetDesignerVisual
+Branch: codex/visual-street-designer
+This standalone prototype reuses the current Studio ModelDesignerSharpDX binary.
+No production Studio source is changed by this prototype.
 
-Enhancement 1: visual component toolbox and independent placement
-- Seven PNG overhead icons, including all existing geometry presets.
-- Extensible StreetToolboxCatalog; add a preset entry and PNG for future components.
-- Drag a component to the SharpDX viewport; Studio's WorldPathDrawing projects to Z=0.
-- Fresh StreetPresets definitions and world instance IDs on every drop.
-- Existing world selection, transformations, street property editing, duplication,
-  path generation, path transformation and keyframes are reused.
-- Coordinates are displayed during dragging. No geometry preview yet.
+Build and run
+1. Build ModelDesignerSharpDX/ModelDesignerSharpDX.csproj in your existing Studio checkout.
+2. dotnet build Prototypes/StreetDesignerVisual/StreetDesignerVisual.csproj
+3. Run Prototypes/StreetDesignerVisual/bin/Debug/net10.0-windows10.0.19041.0/StreetDesignerVisual.exe
+The default StudioRoot is the repository root. Override it with -p:StudioRoot=... when needed.
+The prototype requires the existing ModelDesignerSharpDX and CatoriInterfaces build outputs.
+It intentionally does not commit or modify those shared projects.
 
-Run the executable with --check for automated initial enhancement checks.
-These checks do not replace interactive drag/drop and visual acceptance testing.
+Designing
+- Drag any of seven overhead PNG icons to the surface. Every drop creates a new independent component.
+- An icon preview and world coordinates appear while dragging.
+- Click a component and drag to move it. Properties appear in the right-hand panel.
+- Change X/Y/Z or Rotation Z and leave the input to apply the transform.
+- Choose an intersection arm to edit its dimensions and centerline coordinates; click Apply dimensions and points.
+- Duplicate component includes its routes, keyframes and attached accessories, with fresh identities.
+- Delete removes the selected component and all its owned routes, accessories and connection references.
+- Existing right-click actions and Widgets transformation tools remain available.
+- Open Paths to edit native Studio paths and keyframes. Close Paths to resume component-first dragging.
+- Save/Open stores the complete arrangement as .streetnetwork.json, including native paths, keyframes and camera.
+- Open also imports existing .street.json/.streetblock.json definitions and native scene JSON.
 
-Pending enhancements: in-place property controls, snapping and disconnect,
-network persistence including cross-component connections, owned-path deletion,
-and the full requested interactive acceptance demonstration.
+Connections
+- Cyan markers show free compatible endpoints. A green line previews a nearby candidate.
+- Move within 35 feet and release, or click Snap selected component now, to align and connect.
+- Disable Snap compatible endpoints to place freely.
+- Disconnect selected component removes its external connections without removing its geometry.
+- Moving away or editing incompatible dimensions disconnects affected endpoints.
+- Snapping currently supports level, unscaled, two-way streets with matching road/lane/shoulder/sidewalk dimensions and elevations.
+- Internal intersection junctions stay inside their component; only outer mouths can snap.
+- Connections reuse Studio's existing street validation and path generation; no second geometry engine exists.
 
-Each enhancement must be built, tested, committed and pushed before work on the next.
-Repository: CatoriStudio. Prototype development only; Studio integration requires separate authorization.
+Extending
+Add an entry to Services/StreetToolboxCatalog.cs and a PNG to Images for another existing geometry preset.
+The toolbox scrolls when additional components are added.
+Controllers coordinate interaction; Services handle ownership, endpoint geometry and document persistence.
+All window UI and interactive controls are declared in XAML. No extra partial-class fragments or reflection are used.
+
+Verification
+Run StreetDesignerVisual.exe --check from the prototype folder.
+64 automated checks cover independent placement, properties, duplicate/delete ownership, vehicle and pedestrian
+movement/rotation, snapping/disconnect/realignment, accessory attachment, legacy imports, and persistence of IDs/paths/keyframes.
+Acceptance/ contains the interactive acceptance report, saved arrangements and screenshots.
+
+Integration into the production Street Designer remains a separate step requiring explicit authorization.

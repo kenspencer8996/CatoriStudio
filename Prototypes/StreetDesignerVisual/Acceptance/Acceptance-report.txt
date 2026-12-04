@@ -1,0 +1,31 @@
+Street Designer visual acceptance — December 3, 2026
+
+Build: succeeded, zero warnings and zero errors.
+Automated checks: 64 passed, process exit code 0.
+
+Interactive acceptance (actual Windows mouse input, not controller-only simulation)
+1. Dragged Straight from the visual toolbox onto the SharpDX surface: PASS.
+2. Dragged Four-way intersection onto the surface: PASS.
+3. Selected and dragged the straight street near an intersection arm; release aligned its position/orientation and connected it: PASS.
+4. Dragged Curve onto the surface: PASS.
+5. Changed the curve rotation in the property panel, then snapped it back to the intersection: PASS.
+6. Opened the existing Paths panel and inspected route coordinates. Explicit automated checks verify vehicle and pedestrian paths translate and rotate with their owner and that keyframes survive movement/reload: PASS.
+7. Deleted the curved component with Delete component: PASS.
+8. Saved the remaining arrangement through the Save toolbar and standard file dialog: PASS.
+9. Opened the saved arrangement through the Open toolbar and standard file dialog. The remaining straight street and intersection were restored: PASS.
+
+Three component network.streetnetwork.json: before deletion, 3 components, 48 paths, 2 external connections.
+Connected network.streetnetwork.json: after deletion, 2 components, 44 paths, 1 external connection.
+Connected network.png: connected three-component arrangement, curve selected.
+Reopened network.png: reopened two-component arrangement, straight street selected.
+Automated-checks.txt: complete final automated check output.
+
+A real input conflict was identified during acceptance: automatic path-point editing intercepted component movement.
+The prototype now gives native component transforms priority while the Paths panel is closed, and hands editing
+back to native path/keyframe tools when the panel is explicitly opened.
+
+Additional regressions: first move after reload, accessory movement/copy/delete, invalid connection references,
+legacy street-block import, connection realignment cleanup, and independent keyframe identities.
+
+Development and commits are confined to Prototypes/StreetDesignerVisual. Existing production Studio changes
+in the user's working tree were not staged or committed. Production Studio integration is not installed.
