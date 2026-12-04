@@ -1,0 +1,8 @@
+Community Designer rename complete.
+Build: passed, zero warnings/errors on final build.
+Regression and compatibility checks passed: 76.
+Naming audit: application assembly, namespaces, entry point, windows, controllers, models, services, XAML/resource/control names renamed.
+Old metadata names remain only in legacy-file compatibility code and fixtures.
+New saves: .community.json with CommunityDesigner metadata.
+Studio integration files were left unchanged as requested.
+See RENAME-MAP.json for every source-file/type rename.

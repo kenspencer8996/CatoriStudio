@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="HelixToolkit.Wpf.SharpDX" Version="3.1.2" />
+    <PackageReference Include="HelixToolkit.SharpDX.Assimp" Version="3.1.2" />
+  </ItemGroup>
+  <ItemGroup><Resource Include="Images\*.png" /></ItemGroup>
+  <ItemGroup>
+    <Content Include="BuildingCatalog\BuildingTypes.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Views\ActionZone\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CatoriInterfaces\CatoriInterfaces.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,110 @@
+Create Community — implementation and integration notes
+
+Scope
+This is the standalone CommunityDesigner prototype. No Studio/game source or
+configuration was modified. Develop/build/test CommunityDesigner.sln here.
+All solution source dependencies live inside this directory tree.
+
+Use
+Click the new PNG toolbar button (tooltip: Create Community).
+Defaults: New Community, 2 cross streets, 2 edge streets, 1 industrial lot.
+Cross streets run east–west; edge streets run north–south. Roads continue past
+crossings, so the existing four-way intersection preset is used at each meeting.
+Apply replaces an isolated preview. OK prompts for a .community.json file, saves,
+accepts the layout and closes. Cancel/close leaves the open design unchanged.
+OK replaces the open design; this is explained in the dialog before accepting.
+Counts support 0–8 roads per direction and 0–100 lots. Lots require a street.
+
+Geometry and editing
+Every generated street/intersection is an ordinary WorldModelInstance carrying
+the existing StreetBlockDefinition, with ordinary generated lane/sidewalk paths.
+Logical roads are split into independently editable segments at intersections.
+Existing connection metadata joins matching component endpoints. There is no new
+generated street type. CommunityPlannedStreet exists only while planning.
+Road widths, lanes, sidewalks, lot frontage width and lot depth reuse native defaults.
+Grid spacing leaves room for lots; tails grow for larger frontage requirements.
+Lot placement checks all street footprints and earlier lots. Touching road mouths
+are allowed; positive-area overlap is rejected. These checks apply at generation;
+subsequent manual edits are unrestricted, just like other designer edits.
+Industrial lots are embedded lot assets on ordinary WorldModelInstance objects.
+Select a lot to edit dimensions/color or its normal name/position/rotation controls.
+Street selection and property editing continue through the existing controllers.
+Metadata adds an optional Name field; old community/network JSON remains readable.
+
+New application files and responsibilities
+Views/CreateCommunityDialog.xaml: form, native scene preview and Apply/OK/Cancel.
+Views/CreateCommunityDialog.xaml.cs: initialization and forwarding event handlers.
+Controllers/CreateCommunityController.cs: validation, isolated preview, acceptance/save.
+Controllers/CommunityLotEditingController.cs: individual lot property buffer/apply.
+Models/CommunityGenerationOptions.cs: request defaults and bounds validation.
+Models/CommunityGenerationPlan.cs: transient plan and ordinary scene serialization.
+Models/CommunityPlannedStreet.cs: transient street placement/footprint information.
+Services/CommunityLayoutGenerator.cs: coordinates focused generation services.
+Services/CommunityStreetGenerator.cs: native road segments/intersections and routes.
+Services/CommunityConnectionGenerator.cs: connects matching native endpoints.
+Services/CommunityConnectionRoutes.cs: shared existing native route engine adapter.
+Services/CommunityLotGenerator.cs: frontage placement and overlap checks.
+Services/CommunitySceneFraming.cs: shared whole-scene camera framing.
+Services/CommunityGenerationChecks.cs: generation and UI-backed acceptance checks.
+Images/create-community.png: toolbar PNG using the existing block icon artwork.
+
+Modified application files and methods
+Views/CommunityDesignerWindow.xaml: new toolbar button, street/lot property panels.
+Views/CommunityDesignerWindow.xaml.cs: CreateCommunity_Click and ApplyLot_Click forwarding.
+Controllers/CommunityDesignerController.cs: initialize/dispose LotEditing; CreateCommunity.
+Controllers/CommunityComponentEditingController.cs: Select toggles street properties.
+Controllers/CommunityConnectionController.cs: Snap reuses CommunityConnectionRoutes;
+  removes duplicated ConnectionBlock implementation. Existing snap behavior preserved.
+Controllers/CommunityCameraController.cs: FrameAll reuses CommunitySceneFraming.
+Controllers/CommunityFileController.cs: Capture/Restore preserve community name;
+  Commit saves before accepting and records the path; failed saves preserve source.
+Services/CommunityEndpointGeometry.cs: pure Read overload shared by generation/editing.
+Services/CommunityDocument.cs: Write/Read optional community name, legacy-compatible.
+Models/CommunityMetadata.cs: optional Name with legacy default.
+Services/CommunityDesignerChecks.cs: invokes new generation checks in --check suite.
+
+Copied shared-library changes (prototype only)
+New Models/IndustrialLotDefinition.cs: parcel dimensions/color/frontage data.
+New Services/IndustrialLotDocument.cs: validated embedded lot serialization.
+New Controls/IndustrialLot3D.cs: native mesh with normal model bounds/selection.
+Services/ModelJsonContext.cs: source-generated lot serialization (no reflection).
+Services/ModelBackground.cs: Load/ValidatePath support embedded lot assets.
+No new package dependencies; existing HelixToolkit and WPF APIs are reused.
+
+Verification
+dotnet build CommunityDesigner.sln
+CommunityDesigner/bin/Debug/net10.0-windows10.0.19041.0/CommunityDesigner.exe --check
+Run checks with the prototype root as working directory; results go to the ignored
+community-designer-checks.log. The suite covers existing placement/snap/path behavior,
+default/varied/dense/empty layouts, counts, native lane continuity, no overlaps,
+frontage, invalid input, preview replacement/cancel, failed save isolation, acceptance,
+name/identity/path persistence, camera fitting, editing/deletion and manual extensions.
+Final verification: build succeeded with 0 errors; all 114 checks passed.
+Full dependency compilation currently reports 30 existing nullable warnings in copied
+Building3D, conveyor, robot/drone and WorldModelActions sources; no new-file warnings.
+Visual check: default preview, change lots from 1 to 6, Apply, Cancel back to unchanged
+main scene. Form labels, default values, PNG toolbar button and full layout visible.
+
+Architect-controlled Studio promotion
+Do not add Studio references/links to this prototype. Copy the application files
+above into the eventual Community Designer project and merge the five shared-library
+additions/changes into Studio's owned ModelDesignerSharpDX source. Wire the Studio
+launcher to CommunityDesignerWindow and retain ordinary scene paths/metadata APIs.
+Review the existing rename map for previous Street Designer name changes. Keep the
+new PNG as a Resource. Include lot source-generated JSON metadata in the shared build.
+Rebuild and rerun checks inside Studio after architect-authorized promotion. Generated
+game/runtime lot support is a separate architect integration step; no game files were
+changed or runtime support claimed by this prototype task.
+
+Documentation files
+README.txt links feature documentation; CREATE-COMMUNITY.txt inventories all feature
+files and integration steps; .gitignore excludes build/cache/log output. Prior rename
+reports/map are retained from the existing standalone prototype.
+
+Version control
+The complete standalone prototype is committed under Prototypes/CommunityDesigner
+on codex/create-community in the existing CatoriStudio remote. A separate linked
+worktree preserves all unrelated changes in the original Studio working directory.
+Build outputs, caches and transient logs are excluded. Dependencies are included as
+source so the committed solution is self-contained. The older StreetDesignerVisual
+prototype remains untouched for later architect-directed migration.

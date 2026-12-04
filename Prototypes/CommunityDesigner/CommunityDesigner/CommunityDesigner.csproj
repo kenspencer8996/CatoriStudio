@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>CommunityDesigner</AssemblyName>
+    <RootNamespace>CommunityDesigner</RootNamespace>
+    <Product>Community Designer</Product>
+    <Title>Community Designer</Title>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="CommunityDesignerApp.xaml" />
+    <Page Remove="CommunityDesignerApp.xaml" />
+<ProjectReference Include="..\ModelDesignerSharpDX\ModelDesignerSharpDX.csproj" />
+    <ProjectReference Include="..\CatoriInterfaces\CatoriInterfaces.csproj" />
+    <PackageReference Include="HelixToolkit.Wpf.SharpDX" Version="3.1.2" />
+    <PackageReference Include="HelixToolkit.SharpDX.Assimp" Version="3.1.2" />
+    <Resource Include="Images\*.png" />
+    <Content Include="Acceptance\User-saved-network.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

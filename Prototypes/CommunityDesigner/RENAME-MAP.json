@@ -1,0 +1,167 @@
+{
+  "types": {
+    "StreetDesignerVisual": "CommunityDesigner",
+    "StreetNetworkWindow": "CommunityDesignerWindow",
+    "StreetNetworkCameraController": "CommunityCameraController",
+    "StreetNetworkConnectionController": "CommunityConnectionController",
+    "StreetNetworkInputController": "CommunityInputController",
+    "StreetNetworkFileController": "CommunityFileController",
+    "StreetNetworkController": "CommunityDesignerController",
+    "StreetComponentEditingController": "CommunityComponentEditingController",
+    "StreetComponentOwnership": "CommunityComponentOwnership",
+    "StreetNetworkHints": "CommunityHints",
+    "StreetNetworkDocument": "CommunityDocument",
+    "StreetEndpointGeometry": "CommunityEndpointGeometry",
+    "StreetToolboxPlacement": "CommunityToolboxPlacement",
+    "StreetToolboxCatalog": "CommunityToolboxCatalog",
+    "StreetToolboxItem": "CommunityToolboxItem",
+    "StreetSnapCandidate": "CommunitySnapCandidate",
+    "StreetNetworkMetadata": "CommunityMetadata",
+    "StreetNetworkConnection": "CommunityConnection",
+    "StreetEndpoint": "CommunityEndpoint",
+    "PrototypeChecks": "CommunityDesignerChecks",
+    "App": "CommunityDesignerApp"
+  },
+  "files": [
+    {
+      "from": "App.xaml",
+      "to": "CommunityDesignerApp.xaml"
+    },
+    {
+      "from": "App.xaml.cs",
+      "to": "CommunityDesignerApp.xaml.cs"
+    },
+    {
+      "from": "StreetDesignerVisual.csproj",
+      "to": "CommunityDesigner.csproj"
+    },
+    {
+      "from": "Acceptance/Connected network.png",
+      "to": "Acceptance/Connected network.png"
+    },
+    {
+      "from": "Acceptance/Connected network.streetnetwork.json",
+      "to": "Acceptance/Connected network.streetnetwork.json"
+    },
+    {
+      "from": "Acceptance/Reopened network.png",
+      "to": "Acceptance/Reopened network.png"
+    },
+    {
+      "from": "Acceptance/Three component network.streetnetwork.json",
+      "to": "Acceptance/Three component network.streetnetwork.json"
+    },
+    {
+      "from": "Acceptance/User-saved-network.json",
+      "to": "Acceptance/User-saved-network.json"
+    },
+    {
+      "from": "Controllers/StreetComponentEditingController.cs",
+      "to": "Controllers/CommunityComponentEditingController.cs"
+    },
+    {
+      "from": "Controllers/StreetNetworkCameraController.cs",
+      "to": "Controllers/CommunityCameraController.cs"
+    },
+    {
+      "from": "Controllers/StreetNetworkConnectionController.cs",
+      "to": "Controllers/CommunityConnectionController.cs"
+    },
+    {
+      "from": "Controllers/StreetNetworkController.cs",
+      "to": "Controllers/CommunityDesignerController.cs"
+    },
+    {
+      "from": "Controllers/StreetNetworkFileController.cs",
+      "to": "Controllers/CommunityFileController.cs"
+    },
+    {
+      "from": "Controllers/StreetNetworkInputController.cs",
+      "to": "Controllers/CommunityInputController.cs"
+    },
+    {
+      "from": "Images/block.png",
+      "to": "Images/block.png"
+    },
+    {
+      "from": "Images/cul-de-sac.png",
+      "to": "Images/cul-de-sac.png"
+    },
+    {
+      "from": "Images/curve.png",
+      "to": "Images/curve.png"
+    },
+    {
+      "from": "Images/dead-end.png",
+      "to": "Images/dead-end.png"
+    },
+    {
+      "from": "Images/intersection.png",
+      "to": "Images/intersection.png"
+    },
+    {
+      "from": "Images/straight.png",
+      "to": "Images/straight.png"
+    },
+    {
+      "from": "Images/t-junction.png",
+      "to": "Images/t-junction.png"
+    },
+    {
+      "from": "Models/StreetEndpoint.cs",
+      "to": "Models/CommunityEndpoint.cs"
+    },
+    {
+      "from": "Models/StreetNetworkConnection.cs",
+      "to": "Models/CommunityConnection.cs"
+    },
+    {
+      "from": "Models/StreetNetworkMetadata.cs",
+      "to": "Models/CommunityMetadata.cs"
+    },
+    {
+      "from": "Models/StreetSnapCandidate.cs",
+      "to": "Models/CommunitySnapCandidate.cs"
+    },
+    {
+      "from": "Models/StreetToolboxItem.cs",
+      "to": "Models/CommunityToolboxItem.cs"
+    },
+    {
+      "from": "Services/PrototypeChecks.cs",
+      "to": "Services/CommunityDesignerChecks.cs"
+    },
+    {
+      "from": "Services/StreetComponentOwnership.cs",
+      "to": "Services/CommunityComponentOwnership.cs"
+    },
+    {
+      "from": "Services/StreetEndpointGeometry.cs",
+      "to": "Services/CommunityEndpointGeometry.cs"
+    },
+    {
+      "from": "Services/StreetNetworkDocument.cs",
+      "to": "Services/CommunityDocument.cs"
+    },
+    {
+      "from": "Services/StreetNetworkHints.cs",
+      "to": "Services/CommunityHints.cs"
+    },
+    {
+      "from": "Services/StreetToolboxCatalog.cs",
+      "to": "Services/CommunityToolboxCatalog.cs"
+    },
+    {
+      "from": "Services/StreetToolboxPlacement.cs",
+      "to": "Services/CommunityToolboxPlacement.cs"
+    },
+    {
+      "from": "Views/StreetNetworkWindow.xaml",
+      "to": "Views/CommunityDesignerWindow.xaml"
+    },
+    {
+      "from": "Views/StreetNetworkWindow.xaml.cs",
+      "to": "Views/CommunityDesignerWindow.xaml.cs"
+    }
+  ]
+}

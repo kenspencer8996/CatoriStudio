@@ -1,0 +1,112 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:h="http://helix-toolkit.org/wpf/SharpDX" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ModelDesignerSharpDX.Controls.AirlinerResources" xmlns:geometry="clr-namespace:ModelDesignerSharpDX.Geometry">
+    <h:PhongMaterial x:Key="FuselageMaterial" DiffuseColor="0.55,0.8,0.92,1" />
+    <h:PhongMaterial x:Key="BodyMaterial" DiffuseColor="0.95,0.96,0.93,1" />
+    <h:PhongMaterial x:Key="BlueMaterial" DiffuseColor="0.08,0.47,0.63,1" />
+    <h:PhongMaterial x:Key="GlassMaterial" DiffuseColor="0.09,0.23,0.32,1" />
+    <h:PhongMaterial x:Key="MetalMaterial" DiffuseColor="0.45,0.53,0.6,1" />
+    <h:PhongMaterial x:Key="TireMaterial" DiffuseColor="0.09,0.14,0.17,1" />
+    <h:PhongMaterial x:Key="PropMaterial" DiffuseColor="0.15,0.21,0.25,1" />
+    <h:PhongMaterial x:Key="FlapMaterial" DiffuseColor="0.95,0.65,0.17,1" />
+    <h:GroupModel3D x:Name="AircraftModel" x:Key="AirlinerModel">
+        <h:MeshGeometryModel3D x:Name="FuselageModel" Material="{StaticResource FuselageMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.Fuselage}" CullMode="None" />
+        <h:MeshGeometryModel3D x:Name="CockpitModel" Material="{StaticResource GlassMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.Cockpit}" CullMode="None" />
+        <h:MeshGeometryModel3D x:Name="PassengerWindowsModel" Material="{StaticResource GlassMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.PassengerWindows}" CullMode="None" />
+        <h:MeshGeometryModel3D x:Name="WingsModel" Material="{StaticResource BodyMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.Wings}" CullMode="None" />
+        <h:MeshGeometryModel3D x:Name="LeftFlapModel" Material="{StaticResource FlapMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.LeftFlap}" CullMode="None">
+            <h:MeshGeometryModel3D.Transform>
+                <RotateTransform3D CenterX="-4.813559322" CenterY="12" CenterZ="1.9">
+                    <RotateTransform3D.Rotation>
+                        <AxisAngleRotation3D x:Name="LeftFlapRotation" Axis="-0.1355932203,1,0" />
+                    </RotateTransform3D.Rotation>
+                </RotateTransform3D>
+            </h:MeshGeometryModel3D.Transform>
+        </h:MeshGeometryModel3D>
+        <h:MeshGeometryModel3D x:Name="RightFlapModel" Material="{StaticResource FlapMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.RightFlap}" CullMode="None">
+            <h:MeshGeometryModel3D.Transform>
+                <RotateTransform3D CenterX="-4.813559322" CenterY="-12" CenterZ="1.9">
+                    <RotateTransform3D.Rotation>
+                        <AxisAngleRotation3D x:Name="RightFlapRotation" Axis="-0.1355932203,-1,0" />
+                    </RotateTransform3D.Rotation>
+                </RotateTransform3D>
+            </h:MeshGeometryModel3D.Transform>
+        </h:MeshGeometryModel3D>
+        <h:MeshGeometryModel3D x:Name="TailModel" Material="{StaticResource BodyMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.Tail}" CullMode="None">
+            <h:MeshGeometryModel3D.Transform>
+                <RotateTransform3D CenterX="-55" CenterY="0" CenterZ="3">
+                    <RotateTransform3D.Rotation>
+                        <AxisAngleRotation3D x:Name="ElevatorRotation" Axis="0,1,0" Angle="0" />
+                    </RotateTransform3D.Rotation>
+                </RotateTransform3D>
+            </h:MeshGeometryModel3D.Transform>
+        </h:MeshGeometryModel3D>
+        <h:MeshGeometryModel3D x:Name="FinModel" Material="{StaticResource BlueMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.Fin}" CullMode="None" />
+        <h:MeshGeometryModel3D x:Name="RudderModel" Material="{StaticResource BlueMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.Rudder}" CullMode="None">
+            <h:MeshGeometryModel3D.Transform>
+                <RotateTransform3D CenterX="-60.2" CenterY="0" CenterZ="3">
+                    <RotateTransform3D.Rotation>
+                        <AxisAngleRotation3D x:Name="RudderRotation" Axis="-5.2,0,22" Angle="0" />
+                    </RotateTransform3D.Rotation>
+                </RotateTransform3D>
+            </h:MeshGeometryModel3D.Transform>
+        </h:MeshGeometryModel3D>
+        <h:MeshGeometryModel3D x:Name="EnginesModel" Material="{StaticResource BlueMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.Engines}" CullMode="None" />
+        <h:GroupModel3D>
+            <h:GroupModel3D.Transform>
+                <RotateTransform3D CenterX="-7" CenterY="-18" CenterZ="-3">
+                    <RotateTransform3D.Rotation>
+                        <AxisAngleRotation3D x:Name="LeftMainGearRotation" Axis="1,0,0" Angle="0" />
+                    </RotateTransform3D.Rotation>
+                </RotateTransform3D>
+            </h:GroupModel3D.Transform>
+            <h:MeshGeometryModel3D x:Name="LeftMainGearModel" Material="{StaticResource MetalMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.LeftMainGear}" CullMode="None" />
+            <h:MeshGeometryModel3D x:Name="LeftMainWheelModel" Material="{StaticResource TireMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.LeftMainWheel}" CullMode="None" />
+        </h:GroupModel3D>
+        <h:GroupModel3D>
+            <h:GroupModel3D.Transform>
+                <RotateTransform3D CenterX="-7" CenterY="18" CenterZ="-3">
+                    <RotateTransform3D.Rotation>
+                        <AxisAngleRotation3D x:Name="RightMainGearRotation" Axis="1,0,0" Angle="0" />
+                    </RotateTransform3D.Rotation>
+                </RotateTransform3D>
+            </h:GroupModel3D.Transform>
+            <h:MeshGeometryModel3D x:Name="RightMainGearModel" Material="{StaticResource MetalMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.RightMainGear}" CullMode="None" />
+            <h:MeshGeometryModel3D x:Name="RightMainWheelModel" Material="{StaticResource TireMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.RightMainWheel}" CullMode="None" />
+        </h:GroupModel3D>
+        <h:GroupModel3D>
+            <h:GroupModel3D.Transform>
+                <RotateTransform3D CenterX="45" CenterY="0" CenterZ="-3">
+                    <RotateTransform3D.Rotation>
+                        <AxisAngleRotation3D x:Name="NoseGearRotation" Axis="0,1,0" Angle="0" />
+                    </RotateTransform3D.Rotation>
+                </RotateTransform3D>
+            </h:GroupModel3D.Transform>
+            <h:MeshGeometryModel3D x:Name="NoseGearModel" Material="{StaticResource MetalMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.NoseGear}" CullMode="None" />
+            <h:MeshGeometryModel3D x:Name="NoseWheelModel" Material="{StaticResource TireMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.NoseWheel}" CullMode="None" />
+        </h:GroupModel3D>
+        <h:MeshGeometryModel3D x:Name="SpinnersModel" Material="{StaticResource MetalMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.Spinners}" CullMode="None" />
+        <h:MeshGeometryModel3D x:Name="LeftPropellerModel" Material="{StaticResource PropMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.Propeller}" CullMode="None">
+            <h:MeshGeometryModel3D.Transform>
+                <Transform3DGroup>
+                    <RotateTransform3D>
+                        <RotateTransform3D.Rotation>
+                            <AxisAngleRotation3D x:Name="LeftPropellerRotation" Axis="1,0,0" />
+                        </RotateTransform3D.Rotation>
+                    </RotateTransform3D>
+                    <TranslateTransform3D OffsetX="33" OffsetY="31" OffsetZ="-2" />
+                </Transform3DGroup>
+            </h:MeshGeometryModel3D.Transform>
+        </h:MeshGeometryModel3D>
+        <h:MeshGeometryModel3D x:Name="RightPropellerModel" Material="{StaticResource PropMaterial}" Geometry="{x:Static geometry:AirlinerGeometry.Propeller}" CullMode="None">
+            <h:MeshGeometryModel3D.Transform>
+                <Transform3DGroup>
+                    <RotateTransform3D>
+                        <RotateTransform3D.Rotation>
+                            <AxisAngleRotation3D x:Name="RightPropellerRotation" Axis="1,0,0" />
+                        </RotateTransform3D.Rotation>
+                    </RotateTransform3D>
+                    <TranslateTransform3D OffsetX="33" OffsetY="-31" OffsetZ="-2" />
+                </Transform3DGroup>
+            </h:MeshGeometryModel3D.Transform>
+        </h:MeshGeometryModel3D>
+    </h:GroupModel3D>
+</ResourceDictionary>
