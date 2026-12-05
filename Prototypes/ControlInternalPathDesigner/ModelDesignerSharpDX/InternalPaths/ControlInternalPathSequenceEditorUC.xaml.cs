@@ -13,6 +13,10 @@ public partial class ControlInternalPathSequenceEditorUC : UserControl
     {
         Controller?.Select();
     }
+    private void Step_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        Controller?.RefreshActions();
+    }
     private void AddSequence_Click(object sender, RoutedEventArgs e)
     {
         Controller.Run(Controller.AddSequence);

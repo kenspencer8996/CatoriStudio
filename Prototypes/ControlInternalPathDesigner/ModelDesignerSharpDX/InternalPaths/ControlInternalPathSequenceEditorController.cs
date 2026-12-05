@@ -23,6 +23,11 @@ public sealed class ControlInternalPathSequenceEditorController
     {
         view.InternalSequenceNameInput.DataContext = Selected;
         view.InternalSequenceStepsGrid.ItemsSource = Selected?.Steps;
+        RefreshActions();
+    }
+    public void RefreshActions()
+    {
+        view.InternalActionEditor.Controller.Bind(Selected, view.InternalSequenceStepsGrid.SelectedItem as ControlInternalPathStep, editor?.GetActions() ?? Array.Empty<string>());
     }
     public void RefreshPaths()
     {
@@ -86,6 +91,7 @@ public sealed class ControlInternalPathSequenceEditorController
     }
     public void Commit()
     {
+        view.InternalActionEditor.Controller.Commit();
         view.InternalSequenceStepsGrid.CommitEdit(DataGridEditingUnit.Cell, true);
         view.InternalSequenceStepsGrid.CommitEdit(DataGridEditingUnit.Row, true);
         view.InternalSequenceNameInput.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();

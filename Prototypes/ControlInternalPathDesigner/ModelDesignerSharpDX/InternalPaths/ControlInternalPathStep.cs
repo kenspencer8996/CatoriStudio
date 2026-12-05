@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+using ModelDesignerSharpDX.Models;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 namespace ModelDesignerSharpDX.InternalPaths;
@@ -9,6 +11,14 @@ public sealed class ControlInternalPathStep : INotifyPropertyChanged
         get;
         set;
     } = Guid.NewGuid();
+    public ObservableCollection<ControlInternalPathEventBinding> Events {
+        get;
+        set;
+    } = new();
+    public ObservableCollection<WorldPathKeyframe> Keyframes {
+        get;
+        set;
+    } = new();
     private string name = "Movement";
     private ControlInternalPathStepKind kind;
     private Guid pathId;

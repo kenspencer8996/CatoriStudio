@@ -1,0 +1,40 @@
+<UserControl x:Class="ModelDesignerSharpDX.InternalPaths.ControlInternalPathActionEditorUC" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="Events and keyframes" FontWeight="Bold" Margin="0,10,0,4" />
+    <CheckBox x:Name="SequenceEventScopeCheck" Content="Edit sequence events (otherwise selected step)" IsChecked="True" Checked="Scope_Changed" Unchecked="Scope_Changed" />
+    <DataGrid x:Name="InternalEventBindingsGrid" Height="135" AutoGenerateColumns="False" CanUserAddRows="False" SelectionMode="Single" Margin="0,5">
+      <DataGrid.Columns>
+        <DataGridComboBoxColumn x:Name="InternalEventKindColumn" Header="Event" SelectedItemBinding="{Binding Kind}" Width="130" />
+        <DataGridTextColumn Header="Action / JSON" Binding="{Binding ActionJson, ValidatesOnExceptions=True}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+    <ComboBox x:Name="InternalBindingActionSelector" ToolTip="Actions provided by the selected control" />
+    <WrapPanel>
+      <Button x:Name="AddInternalEventBindingButton" Click="AddEvent_Click" ToolTip="Bind the chosen action to an event" Margin="2" Padding="4">
+        <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="24" Height="24" />
+      </Button>
+      <Button x:Name="DeleteInternalEventBindingButton" Click="DeleteEvent_Click" ToolTip="Delete the selected event binding" Margin="2" Padding="4">
+        <Image Source="/ModelDesignerSharpDX;component/Images/world-delete.png" Width="24" Height="24" />
+      </Button>
+    </WrapPanel>
+    <TextBlock Text="Selected step keyframes (% of movement or pause duration)" TextWrapping="Wrap" />
+    <DataGrid x:Name="InternalStepKeyframesGrid" Height="135" AutoGenerateColumns="False" CanUserAddRows="False" SelectionMode="Single" Margin="0,5">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="%" Binding="{Binding PositionPercent, ValidatesOnExceptions=True}" Width="45" />
+        <DataGridComboBoxColumn x:Name="InternalFrameActionColumn" Header="Action" SelectedItemBinding="{Binding Action}" Width="130" />
+        <DataGridTextColumn Header="Angle" Binding="{Binding Angle, ValidatesOnExceptions=True}" Width="55" />
+        <DataGridTextColumn Header="Duration" Binding="{Binding Duration, ValidatesOnExceptions=True}" Width="65" />
+        <DataGridTextColumn Header="Parameters JSON" Binding="{Binding ParametersJson, ValidatesOnExceptions=True}" Width="140" />
+      </DataGrid.Columns>
+    </DataGrid>
+    <WrapPanel>
+      <Button x:Name="AddInternalStepKeyframeButton" Click="AddFrame_Click" ToolTip="Add chosen control action at 50% of selected step" Margin="2" Padding="4">
+        <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="24" Height="24" />
+      </Button>
+      <Button x:Name="DeleteInternalStepKeyframeButton" Click="DeleteFrame_Click" ToolTip="Delete selected step keyframe" Margin="2" Padding="4">
+        <Image Source="/ModelDesignerSharpDX;component/Images/world-delete.png" Width="24" Height="24" />
+      </Button>
+    </WrapPanel>
+    <TextBlock x:Name="InternalActionEditorStatus" TextWrapping="Wrap" />
+  </StackPanel>
+</UserControl>

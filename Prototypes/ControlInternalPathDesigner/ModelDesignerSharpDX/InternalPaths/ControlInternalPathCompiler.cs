@@ -17,12 +17,14 @@ public static class ControlInternalPathCompiler
         {
             throw new ArgumentException("A sequence requires one or more uniquely identified steps.");
         }
+        ControlInternalPathActions.Validate(sequence.Events, null);
         var result = new List<ControlInternalPathStepPlan>();
         Point3D? previous = null;
         var direction = new Vector3D(1, 0, 0);
         double elapsed = 0;
         foreach (var step in sequence.Steps)
         {
+            ControlInternalPathActions.Validate(step.Events, step);
             var route = new WorldPathDefinition { Name = step.Name, OwnerInstanceId = ownerId, TargetInstanceId = travelerId, Seconds = step.Seconds };
             if (step.Kind == ControlInternalPathStepKind.Movement)
             {
@@ -59,6 +61,10 @@ public static class ControlInternalPathCompiler
             else
             {
                 throw new ArgumentException("Unknown internal step type.");
+            }
+            foreach (var frame in step.Keyframes)
+            {
+                route.Keyframes.Add(ControlInternalPathActions.Copy(frame, ownerId));
             }
             result.Add(new ControlInternalPathStepPlan(step.StepId, step.Name, step.Kind, elapsed, route));
             elapsed += route.Seconds;

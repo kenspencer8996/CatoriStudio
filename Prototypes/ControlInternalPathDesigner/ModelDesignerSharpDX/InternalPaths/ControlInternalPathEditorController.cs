@@ -146,6 +146,10 @@ public sealed class ControlInternalPathEditorController : IDisposable
         }).ToList();
         return captured;
     }
+    public IReadOnlyList<string> GetActions()
+    {
+        return Owner is null ? Array.Empty<string>() : view.PreviewWorld.Models.GetControl(Owner.InstanceId).GetActions();
+    }
     public void ChooseAction()
     {
         if (view.InternalControlActionSelector.SelectedItem is string action)
@@ -172,7 +176,7 @@ public sealed class ControlInternalPathEditorController : IDisposable
     }
     public static ControlInternalPathDefinition Clone(ControlInternalPathDefinition source)
     {
-        return JsonSerializer.Deserialize(JsonSerializer.Serialize(source, ControlInternalPathJsonContext.Default.ControlInternalPathDefinition), ControlInternalPathJsonContext.Default.ControlInternalPathDefinition)!;
+        return ControlInternalPathDocument.Clone(source);
     }
     public void Dispose()
     {

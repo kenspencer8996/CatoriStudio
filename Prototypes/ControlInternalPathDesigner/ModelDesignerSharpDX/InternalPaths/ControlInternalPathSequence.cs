@@ -9,6 +9,10 @@ public sealed class ControlInternalPathSequence : INotifyPropertyChanged
         get;
         set;
     } = Guid.NewGuid();
+    public ObservableCollection<ControlInternalPathEventBinding> Events {
+        get;
+        set;
+    } = new();
     private string name = "Internal sequence";
     public string Name
     {

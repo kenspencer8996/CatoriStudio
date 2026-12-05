@@ -11,7 +11,7 @@
       </Button>
     </WrapPanel>
     <TextBox x:Name="InternalSequenceNameInput" Text="{Binding Name, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" ToolTip="Sequence name" />
-    <DataGrid x:Name="InternalSequenceStepsGrid" Height="190" AutoGenerateColumns="False" CanUserAddRows="False" SelectionMode="Single" Margin="0,6">
+    <DataGrid x:Name="InternalSequenceStepsGrid" SelectionChanged="Step_Changed" Height="190" AutoGenerateColumns="False" CanUserAddRows="False" SelectionMode="Single" Margin="0,6">
       <DataGrid.Columns>
         <DataGridTextColumn Header="Step" Binding="{Binding Name, ValidatesOnExceptions=True}" Width="100" />
         <DataGridComboBoxColumn Header="Type" ItemsSource="{x:Static local:ControlInternalPathStep.AvailableKinds}" SelectedItemBinding="{Binding Kind}" Width="90" />
@@ -48,6 +48,7 @@
       </Button>
     </WrapPanel>
     <TextBlock Text="Movement steps must meet at their endpoints. Pauses inherit the preceding position. Add as many movement and pause steps as needed." TextWrapping="Wrap" Margin="0,6" />
+    <local:ControlInternalPathActionEditorUC x:Name="InternalActionEditor" />
     <TextBlock x:Name="InternalSequenceStatus" TextWrapping="Wrap" Foreground="#22567D" />
   </StackPanel>
 </UserControl>
