@@ -1,0 +1,26 @@
+Control Internal Path Designer
+
+Phase 1 completed: reusable ModelDesignerSharpDX.InternalPaths.ControlInternalPathEditorUC, dedicated controller, live native/OBJ/GLB control preview, existing camera and path editor, named/identified internal paths, control-owned action testing, local-coordinate capture and attached paths following translation/rotation/nonuniform scale. Local coordinates are feet at the definition's authored reference size; the reference scales retain consistent reuse across differently sized instances.
+
+Build: dotnet build ControlInternalPathDesigner.sln
+Checks: ControlInternalPathDesigner.exe --check, working directory solution root.
+Phase 1 result: build succeeded; 13 checks passed. The native renderer's existing nullable warnings remain.
+
+Implementation inventory
+ModelDesignerSharpDX/InternalPaths/ControlInternalPath.cs and ControlInternalPathDefinition.cs: stable reusable path identities, local points, selected control and reference-size metadata.
+ControlInternalPathCoordinates.cs: conversion between control-relative feet and the existing preview transform.
+ControlInternalPathJsonContext.cs: source-generated serialization metadata for isolated definition cloning.
+ControlInternalPathEditorUC.xaml and .xaml.cs: reusable XAML surface and minimal forwarding handlers.
+ControlInternalPathEditorController.cs: preview/control setup, owned-path editing, local capture, stable local/runtime identity mapping and interface-based action tests.
+ControlInternalPathDesigner/App.xaml, App.xaml.cs, MainWindow.xaml, MainWindow.xaml.cs, MainWindowController.cs and ControlPreviewAssetChoice.cs: thin standalone host and preview asset picker. The picker identifies assets only; processing contains no control-specific dispatch.
+ControlInternalPathDesigner/InternalPathChecks.cs: real-control actions, local feet, transform following, point editing/deletion, stable identifiers and independent editor instances.
+The ModelDesignerSharpDX, CatoriInterfaces and CatoriShared source projects are solution-owned copies of the verified existing libraries. All project references stay inside this solution; no Studio/project links were created.
+
+Remaining requested phases (not yet complete)
+2. Ordered connected movement/pause steps and step editing. Extend the existing WorldPathPlayer to support an explicitly stationary duration and owner-local coordinates; use its existing WPF keyframe animation clock, not a new animation engine. Add a sequence orchestrator which compiles each generic step into existing path playback.
+3. Generic step/sequence/pause events with control, sequence, step and traveler IDs. Event bindings and path/pause keyframes call IKeyframeAnimatable.ExecuteKeyframe; editor choices use GetActions. Use the existing shared path keyframe runner.
+4. Test object, play/pause/stop/restart/time step, current step and timing, execution log, JSON save/open/modify, validation and independent runtime state.
+5. Generic local entrance/exit connection declarations, projection/splitting of authored external paths, insertion of internal movement/pause steps, resumed external travel, Studio context/editor integration and matching generated-runtime output. Preserve old paths/definitions and do not edit generated code as implementation.
+
+Development branch: codex/control-internal-path-designer.
+A local commit is created after each built and tested phase. Remote pushes are pending confirmation of the configured GitHub destination after automatic approval review rejected code egress to an unconfirmed remote.

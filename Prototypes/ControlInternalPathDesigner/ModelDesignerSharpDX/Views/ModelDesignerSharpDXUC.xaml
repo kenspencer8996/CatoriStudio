@@ -1,0 +1,26 @@
+<UserControl x:Class="ModelDesignerSharpDX.Views.ModelDesignerSharpDXUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:h="http://helix-toolkit.org/wpf/SharpDX">
+    <Grid>
+        <h:Viewport3DX x:Name="SceneViewport" ModelUpDirection="0,0,1"
+                      BackgroundColor="#CCD7E3" ShowCoordinateSystem="True"
+                      ShowViewCube="True" EnableSwapChainRendering="False"
+                      IsInertiaEnabled="False">
+            <h:Viewport3DX.InputBindings>
+                <MouseBinding Command="{x:Static h:ViewportCommands.Rotate}" MouseAction="RightClick" />
+                <MouseBinding Command="{x:Static h:ViewportCommands.Pan}" Gesture="Shift+RightClick" />
+                <MouseBinding Command="{x:Static h:ViewportCommands.Pan}" MouseAction="MiddleClick" />
+            </h:Viewport3DX.InputBindings>
+            <h:Viewport3DX.Camera>
+                <h:PerspectiveCamera x:Name="SceneCamera" Position="9,-12,8"
+                                     LookDirection="-9,12,-6.5" UpDirection="0,0,1"
+                                     FieldOfView="45" NearPlaneDistance="0.05" FarPlaneDistance="1000" />
+            </h:Viewport3DX.Camera>
+            <h:AmbientLight3D Color="#656565" />
+            <h:DirectionalLight3D Color="White" Direction="-1,2,-3" />
+            <h:DirectionalLight3D Color="#A0B8D0" Direction="1,-1,-2" />
+            <h:GroupModel3D x:Name="SceneRoot" />
+        </h:Viewport3DX>
+    </Grid>
+</UserControl>

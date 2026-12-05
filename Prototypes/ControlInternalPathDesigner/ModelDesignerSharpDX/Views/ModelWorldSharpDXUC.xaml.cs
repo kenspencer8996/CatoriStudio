@@ -1,0 +1,645 @@
+using HelixToolkit.Maths;
+using HelixToolkit.SharpDX;
+using HelixToolkit.Wpf.SharpDX;
+using Microsoft.Win32;
+using ModelDesignerSharpDX.Controls;
+using ModelDesignerSharpDX.Models;
+using ModelDesignerSharpDX.Services;
+using System.Globalization;
+using System.IO;
+using System.Numerics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+//using System.Windows.Forms;
+using System.Windows.Input;
+using System.Windows.Media.Media3D;
+namespace ModelDesignerSharpDX.Views;
+
+public partial class ModelWorldSharpDXUC : UserControl, IDisposable
+{
+    public WorldPathCollection Paths { get; } = new();
+    public bool AllowModelManipulation
+    {
+        get;
+        set;
+    } = true;
+    public WorldPathPlayback Playback { get; private set; } = null!;
+    private WorldPathDefinition? SelectedPath => WorldPathSelector.SelectedItem as WorldPathDefinition;
+    public WorldPathDefinition? SelectedWorldPath => SelectedPath ?? Paths.Items.FirstOrDefault();
+    private bool drawingPath;
+    private LineGeometryModel3D pathLine = null!;
+    private PointGeometryModel3D pathDots = null!;
+    private WorldPathDrag wholePathDrag = null!;
+
+    private readonly GroupModel3D handles;
+    private bool selecting;
+    private bool isEditing;
+    private bool hasFramedWorld;
+    private void World_Loaded(object sender, RoutedEventArgs e)
+    {
+        System.Windows.Media.CompositionTarget.Rendering -= PathCamera_Rendering;
+        System.Windows.Media.CompositionTarget.Rendering += PathCamera_Rendering;
+        if (!hasFramedWorld && Models.Items.Count > 0)
+        {
+            FitWorld();
+            hasFramedWorld = true;
+        }
+        UpdateAutoPathMode();
+    }
+    public ModelWorld Models { get; private set; } = null!;
+    public ModelWorldInteraction Interaction { get; private set; } = null!;
+    public ModelDesignerSharpDXUC Designer => EditorViewer;
+    public bool IsEditing
+    {
+        get => isEditing;
+        set
+        {
+            isEditing = value;
+            if (ActionZones is not null)
+            {
+                ActionZones.IsEditing = value;
+            }
+            WorldPathsButton.Visibility = ShowToolButtons && (value || Paths.Items.Count > 0) ? Visibility.Visible : Visibility.Collapsed;
+            WorldToolsButton.Visibility = value && ShowToolButtons ? Visibility.Visible : Visibility.Collapsed;
+            if (!value)
+            {
+                WorldToolsPopup.IsOpen = false;
+                WorldPathsPanel.Visibility = Visibility.Collapsed;
+                drawingPath = false;
+                EditorViewer.Viewport.Cursor = null;
+                EndPathPointDrag();
+                Interaction.End();
+            }
+            WorldNewPathButton.IsEnabled = value;
+            WorldDeletePathButton.IsEnabled = value;
+            WorldDrawPathButton.IsEnabled = value;
+            WorldFinishPathButton.IsEnabled = value;
+            WorldPathDetails.IsEnabled = value && SelectedPath is not null;
+            UpdateHandles();
+            RefreshPathVisuals();
+            UpdateAutoPathMode();
+        }
+    }
+    public ModelWorldSharpDXUC()
+    {
+        InitializeComponent();
+        EditorViewer = WorldViewer;
+        Models = new ModelWorld(EditorViewer);
+        Interaction = new ModelWorldInteraction(EditorViewer.Viewport, Models);
+        handles = (GroupModel3D)FindResource("WorldHandles");
+        EditorViewer.AddObject(handles);
+        Interaction.Handles = handles;
+        WorldModelsGrid.ItemsSource = Models.Items;
+        InitializePaths();
+        InitializeInspection();
+        Buildings = new ModelDesignerSharpDX.Controllers.WorldBuildingController(this);
+        Streets = new ModelDesignerSharpDX.Controllers.WorldStreetController(this);
+        ObjectSelection = new ModelDesignerSharpDX.Controllers.WorldObjectSelectionController(this);
+        Arrangement = new ModelDesignerSharpDX.Controllers.WorldArrangementController(this);
+        OwnedPaths = new ModelDesignerSharpDX.Controllers.WorldOwnedPathController(this);
+        PathInteractions = new ModelDesignerSharpDX.Controllers.WorldPathInteractionController(this);
+        InitializeActionZones(null);
+        EditorViewer.Viewport.CameraChanged += PathCamera_Changed;
+        EditorViewer.Viewport.PreviewMouseDown += Viewport_PreviewMouseDown;
+        Models.SelectionChanged += SelectionChanged;
+        Models.TransformChanged += UpdateHandles;
+        IsEditing = false;
+        Unloaded += (_, _) =>
+        {
+            System.Windows.Media.CompositionTarget.Rendering -= PathCamera_Rendering;
+            EndPathPointDrag();
+            Interaction.End();
+            Playback.Stop();
+        };
+    }
+
+
+
+    private void SelectionChanged()
+    {
+        selecting = true;
+        if (Models.Selected is null)
+        {
+            WorldModelsGrid.SelectedItems.Clear();
+        }
+        else if (!WorldModelsGrid.SelectedItems.Contains(Models.Selected))
+        {
+            if ((Keyboard.Modifiers & ModifierKeys.Control) == 0)
+            {
+                WorldModelsGrid.SelectedItems.Clear();
+            }
+            WorldModelsGrid.SelectedItems.Add(Models.Selected);
+        }
+        selecting = false;
+        UpdateHandles();
+    }
+    private void UpdateHandles()
+    {
+        if (Models.Selected is not { IsVisible: true } selected || !IsEditing || !AllowModelManipulation)
+        {
+            handles.Visibility = Visibility.Collapsed;
+            UpdateSizeDisplay(Rect3D.Empty);
+            return;
+        }
+        handles.Visibility = Visibility.Visible;
+        var bounds = Models.GetControl(selected.InstanceId).WorldBounds;
+        double size = Math.Max(0.02, Math.Max(bounds.SizeX, Math.Max(bounds.SizeY, bounds.SizeZ)) * 0.025);
+        var center = Models.GetControl(selected.InstanceId).Transform.Transform(Models.GetControl(selected.InstanceId).Pivot);
+        size = WorldTransformHandlePicking.Size(EditorViewer.Viewport, center, size);
+        for (int index = 0; index < handles.Children.Count; index++)
+        {
+            var transform = new Transform3DGroup();
+            transform.Children.Add(new ScaleTransform3D(size, size, size));
+            transform.Children.Add(new TranslateTransform3D(index is 0 or 2 ? bounds.X + bounds.SizeX + size * 1.5 : center.X,
+                index is 1 or 2 ? bounds.Y - size * 1.5 : center.Y,
+                bounds.Z + bounds.SizeZ + size * (index == 2 ? 4 : 2)));
+            handles.Children[index].Transform = transform;
+        }
+        UpdateSizeDisplay(bounds);
+        WorldStatusText.Text = selected.Name;
+    }
+    private void WorldModel_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!selecting)
+        {
+            Models.Select(e.AddedItems.OfType<WorldModelInstance>().LastOrDefault() ?? WorldModelsGrid.SelectedItems.OfType<WorldModelInstance>().FirstOrDefault());
+        }
+    }
+    private void WorldTools_MouseEnter(object sender, MouseEventArgs e)
+    {
+        WorldToolsPopup.IsOpen = IsEditing;
+    }
+
+    private void WorldTools_Click(object sender, RoutedEventArgs e)
+    {
+        WorldToolsPopup.IsOpen = IsEditing;
+    }
+    private void AddWorldModel_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new OpenFileDialog { Filter = "3D models (*.glb;*.obj)|*.glb;*.obj", CheckFileExists = true, Title = "Add a model to this View's world" };
+        if (picker.ShowDialog(Window.GetWindow(this)) == true)
+        {
+            try
+            {
+                new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance { Name = Path.GetFileNameWithoutExtension(picker.FileName), ModelPath = StudioModelLibrary.Import(picker.FileName), SourceYUp = WorldImportYUpCheckBox.IsChecked == true }, 20);
+                WorldToolsPopup.IsOpen = false;
+            }
+            catch (Exception exception)
+            {
+                WorldStatusText.Text = exception.Message;
+            }
+        }
+    }
+    private void DeleteWorldModel_Click(object sender, RoutedEventArgs e)
+    {
+        Interaction.End();
+        ObjectSelection.Delete();
+    }
+    public void FitWorld()
+    {
+        var bounds = Rect3D.Empty;
+        foreach (var model in Models.Items.Where(model => model.IsVisible))
+        {
+            bounds.Union(Models.GetControl(model.InstanceId).WorldBounds);
+        }
+        if (!ReferenceEquals(EditorViewer, WorldViewer))
+        {
+            bounds.Union(EditorViewer.Viewport.FindBounds3D());
+        }
+        EditorViewer.FitBounds(bounds);
+    }
+    private void FitWorld_Click(object sender, RoutedEventArgs e)
+    {
+        FitWorld();
+        WorldToolsPopup.IsOpen = false;
+    }
+    private void World_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (IsEditing)
+        {
+            EditorViewer.Viewport.Focus();
+        }
+        WorldPathJointToolTip.IsOpen = false;
+        if (!IsEditing && Models.ActivateKiosk(EditorViewer.Viewport.FindHits(e.GetPosition(EditorViewer.Viewport)).OrderBy(hit => hit.Distance).FirstOrDefault()?.ModelHit))
+        {
+            e.Handled = true;
+            return;
+        }
+        if (IsEditing && drawingPath && TryBeginPathEdit(e.GetPosition(EditorViewer.Viewport), false))
+        {
+            e.Handled = true;
+            return;
+        }
+        if (ActionZones.Click(e.GetPosition(EditorViewer.Viewport)))
+        {
+            e.Handled = true;
+            return;
+        }
+        if (InspectionMouseDown(e))
+        {
+            return;
+        }
+        if (!IsEditing)
+        {
+            return;
+        }
+        if (Interaction.BeginHandle(e.GetPosition(EditorViewer.Viewport), WorldAxisComboBox.SelectedValue as string ?? "XY"))
+        {
+            Playback.Stop();
+            EditorViewer.CaptureMouse();
+            e.Handled = true;
+            return;
+        }
+        if (TryBeginPathEdit(e.GetPosition(EditorViewer.Viewport), (Keyboard.Modifiers & ModifierKeys.Control) != 0))
+        {
+            e.Handled = true;
+            return;
+        }
+        if (IsEditing && AllowModelManipulation && Interaction.Begin(e.GetPosition(EditorViewer.Viewport), WorldGestureComboBox.SelectedValue as string ?? "Move", WorldAxisComboBox.SelectedValue as string ?? "XY"))
+        {
+            Playback.Stop();
+            EditorViewer.CaptureMouse();
+            e.Handled = true;
+        }
+    }
+
+    private void World_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (ActionZones.IsDrawing)
+        {
+            ActionZones.Move(e.GetPosition(EditorViewer.Viewport));
+            e.Handled = true;
+            return;
+        }
+        if (InspectionMouseMove(e))
+        {
+            return;
+        }
+        UpdatePathJointToolTip(e);
+        if (IsEditing && e.LeftButton == MouseButtonState.Pressed && (keyframeEditing.Move(e.GetPosition(EditorViewer.Viewport)) || MovePathPoint(e.GetPosition(EditorViewer.Viewport), true)))
+        {
+            e.Handled = true;
+            return;
+        }
+        if (IsEditing && AllowModelManipulation && e.LeftButton == MouseButtonState.Pressed)
+        {
+            Interaction.Move(e.GetPosition(EditorViewer.Viewport));
+        }
+    }
+    private void World_MouseUp(object sender, MouseButtonEventArgs e)
+    {
+        if (e is not null && IsEditing && Interaction.IsDragging && Interaction.HasMoved && Interaction.Mode == "Move")
+        {
+            Buildings.DropComponent(e.GetPosition(EditorViewer.Viewport));
+        }
+        inspection.EndPan();
+        keyframeEditing.End();
+        wholePathDrag.End();
+        EndPathPointDrag();
+        Interaction.End();
+        EditorViewer.ReleaseMouseCapture();
+    }
+    private void World_LostCapture(object sender, MouseEventArgs e)
+    {
+        inspection.EndPan();
+        keyframeEditing.End();
+        wholePathDrag.End();
+        EndPathPointDrag();
+        Interaction.End();
+    }
+    public void Dispose()
+    {
+        if (worldDisposed)
+        {
+            return;
+        }
+        worldDisposed = true;
+        PathInteractions.Dispose();
+        OwnedPaths.Dispose();
+        System.Windows.Media.CompositionTarget.Rendering -= PathCamera_Rendering;
+        DetachEditorContext();
+        Paths.Dispose();
+        WorldViewer.Dispose();
+    }
+
+    private void WorldPathsPanel_DragDelta(object sender, DragDeltaEventArgs e)
+    {
+        WorldPathsPanelOffset.X = Math.Clamp(WorldPathsPanelOffset.X + e.HorizontalChange, -Math.Max(0, ActualWidth - WorldPathsPanel.ActualWidth - 24), 0);
+        WorldPathsPanelOffset.Y = Math.Clamp(WorldPathsPanelOffset.Y + e.VerticalChange, 0, Math.Max(0, ActualHeight - WorldPathsPanel.ActualHeight - 24));
+    }
+    private void InitializePaths()
+    {
+        Playback = new WorldPathPlayback(Models);
+        wholePathDrag = new WorldPathDrag(EditorViewer.Viewport);
+        pointDrag = new WorldPathPointDrag(EditorViewer.Viewport);
+        keyframeEditing = new WorldKeyframeMarkerEditing(EditorViewer.Viewport);
+        var visual = (GroupModel3D)FindResource("WorldPathVisuals");
+        pathLine = (LineGeometryModel3D)visual.Children[0];
+        pathDots = (PointGeometryModel3D)visual.Children[1];
+        keyframeDots = (PointGeometryModel3D)visual.Children[2];
+        EditorViewer.AddObject(visual);
+        WorldPathSelector.ItemsSource = Paths.Items;
+        WorldPathTargetSelector.ItemsSource = Models.Items;
+        Paths.Changed += PathsChanged;
+        Models.Changed += StopForModelEdit;
+    }
+    public void LoadPaths(string json)
+    {
+        var paths = WorldPathSerialization.Read(json);
+        EndPathPointDrag();
+        Playback.Stop();
+        Paths.Load(paths);
+        if (ownsActionZones)
+        {
+            ActionZones.Load(ActionZoneDocument.Read(json));
+            var avatars = ActionZoneDocument.ReadAvatarIds(json);
+            foreach (var model in Models.Items)
+            {
+                model.IsAvatar = avatars.Contains(model.InstanceId);
+            }
+        }
+        ActionZones.ResetAvatars();
+        WorldPathSelector.SelectedItem = Paths.Items.FirstOrDefault();
+        RefreshPathVisuals();
+    }
+    public void ExecutePathAction(Guid modelId, string action, double angle, double seconds)
+    {
+        Models.GetControl(modelId).Actions.Execute(action, angle, seconds);
+    }
+    public void ExecuteKeyframeAction(Guid modelId, string json)
+    {
+        CatoriInterfaces.IKeyframeAnimatable target = Models.GetControl(modelId);
+        target.ExecuteKeyframe(json);
+    }
+    private void PathsChanged()
+    {
+        RefreshActionChoices();
+        if (!startingPlayback)
+        {
+            Playback.Stop();
+        }
+        WorldPathSelector.SelectedItem ??= Paths.Items.FirstOrDefault();
+        RefreshPathVisuals();
+    }
+    private void RefreshPathVisuals()
+    {
+        WorldPathsButton.Visibility = ShowToolButtons && (IsEditing || Paths.Items.Count > 0) ? Visibility.Visible : Visibility.Collapsed;
+        pathLine.Visibility = IsEditing ? Visibility.Visible : Visibility.Collapsed;
+        pathDots.Visibility = IsEditing ? Visibility.Visible : Visibility.Collapsed;
+        var positions = SelectedPath?.Points.Select(point => new Vector3((float)point.X, (float)point.Y, (float)point.Z)).ToArray() ?? Array.Empty<Vector3>();
+        var lines = new LineBuilder();
+        for (int index = 1; index < positions.Length; index++)
+        {
+            lines.AddLine(positions[index - 1], positions[index]);
+        }
+        pathLine.Color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(SelectedPath?.Color ?? "DeepSkyBlue");
+        pathLine.Geometry = lines.ToLineGeometry3D();
+        pathDots.Geometry = new PointGeometry3D { Positions = new(positions) };
+        RefreshKeyframeMarkers();
+    }
+    private void WorldPaths_Click(object sender, RoutedEventArgs e)
+    {
+        TogglePathsPanel();
+    }
+    private void AddWorldAirliner_Click(object sender, RoutedEventArgs e)
+    {
+        new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+        {
+            Name = "Airliner",
+            ModelPath = AirlinerModel3D.AssetReference,
+            SourceYUp = false
+        }, 144);
+    }
+    private void AddWorldConveyor_Click(object sender, RoutedEventArgs e)
+    {
+        new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).AddConveyor();
+    }
+    private void AddRolling3dRobot_Click(object sender, RoutedEventArgs e)
+    {
+        new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+        {
+            Name = "Rolling robot",
+            ModelPath = RollingRobot3D.AssetReference,
+            SourceYUp = false
+        }, 3);
+    }
+    private void WorldDeleteModel_Click(object sender, RoutedEventArgs e)
+    {
+        if (Models.Selected is { } model)
+        {
+            Playback.Stop();
+            //
+            //Models.Remove(model);
+        }
+    }
+    private void AddWorkTable3D_Click(object sender, RoutedEventArgs e)
+    {
+        new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+        {
+            Name = "Work table",
+            ModelPath = WorkTable3D.AssetReference,
+            SourceYUp = false
+        }, 6);
+    }
+    private void AddRobotButton_Click(object sender, RoutedEventArgs e)
+    {
+        new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+        {
+            Name = "Robot arm",
+            ModelPath = Robot3D.AssetReference,
+            SourceYUp = false
+        }, 6);
+    }
+    private void AddPaintBoothButton_Click(object sender, RoutedEventArgs e)
+    {
+        new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+        {
+            Name = "Paint booth",
+            ModelPath = PaintMachine3D.AssetReference,
+            SourceYUp = false
+        }, 12);
+    }
+    private void AddAssemblyMachineButton_Click(object sender, RoutedEventArgs e)
+    {
+        new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+        {
+            Name = "Assembly machine",
+            ModelPath = AssemblyMachine3D.AssetReference,
+            SourceYUp = false
+        }, 10);
+    }
+    private void AddDeliveryDroneButton_Click(object sender, RoutedEventArgs e)
+    {
+        new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+        {
+            Name = "Delivery drone",
+            ModelPath = DeliveryDrone3D.AssetReference,
+            SourceYUp = false
+        }, 6);
+    }
+    private void WorldNewPath_Click(object sender, RoutedEventArgs e)
+    {
+        var path = new WorldPathDefinition { Name = "Path " + (Paths.Items.Count + 1), TargetInstanceId = Models.Selected?.InstanceId ?? Guid.Empty };
+        Paths.Items.Add(path);
+        WorldPathSelector.SelectedItem = path;
+    }
+    private void WorldDeletePath_Click(object sender, RoutedEventArgs e)
+    {
+        drawingPath = false;
+        EditorViewer.Viewport.Cursor = null;
+        if (SelectedPath is { } path)
+        {
+            Playback.Stop();
+            Paths.Items.Remove(path);
+        }
+    }
+    private void WorldPath_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!ReferenceEquals(e.Source, WorldPathSelector))
+        {
+            return;
+        }
+        drawingPath = false;
+        EditorViewer.Viewport.Cursor = null;
+        EndPathPointDrag();
+        keyframeEditing.End();
+        KeyframeMarkerMenu.IsOpen = false;
+        WorldPathJointToolTip.IsOpen = false;
+        WorldPathDetails.DataContext = SelectedPath;
+        WorldPathDetails.IsEnabled = IsEditing && SelectedPath is not null;
+        WorldPathPointsGrid.ItemsSource = SelectedPath?.Points;
+        WorldPathKeyframesGrid.ItemsSource = SelectedPath?.Keyframes;
+        RefreshActionChoices();
+        RefreshPathVisuals();
+        UpdateAutoPathMode();
+    }
+    private void WorldDrawPath_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (SelectedPath is null)
+            {
+                WorldNewPath_Click(sender, e);
+            }
+            _ = DrawingHeight();
+            Playback.Stop();
+            inspection.EndPan();
+            inspectionMode = "";
+            WorldGestureComboBox.SelectedValue = "Move";
+            drawingPath = true;
+            EditorViewer.Viewport.Cursor = Cursors.Cross;
+            UpdateDrawingStatus(true);
+        }
+        catch (Exception exception)
+        {
+            WorldStatusText.Text = exception.Message;
+        }
+    }
+    private double DrawingHeight()
+    {
+        if (!double.TryParse(WorldPathHeightTextBox.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out double value) || !double.IsFinite(value))
+        {
+            throw new ArgumentException("Enter a finite drawing height.");
+        }
+        return value;
+    }
+    private void WorldFinishPath_Click(object sender, RoutedEventArgs e)
+    {
+        drawingPath = false;
+        EditorViewer.Viewport.Cursor = null;
+        WorldStatusText.Text = "Path finished. Edit point altitude, assign a model and press Play.";
+    }
+    private void WorldPlayPath_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            drawingPath = false;
+            EditorViewer.Viewport.Cursor = null;
+            WorldPathPointsGrid.CommitEdit(DataGridEditingUnit.Row, true);
+            WorldPathKeyframesGrid.CommitEdit(DataGridEditingUnit.Row, true);
+            if (SelectedPath is not { } path)
+            {
+                throw new InvalidOperationException("Select a path first.");
+            }
+            startingPlayback = true;
+            try
+            {
+                WorldPathDetails.Focus();
+                Playback.Play(path);
+            }
+            finally
+            {
+                startingPlayback = false;
+            }
+            WorldStatusText.Text = "Playing " + path.Name;
+        }
+        catch (Exception exception)
+        {
+            WorldStatusText.Text = exception.Message;
+        }
+    }
+    private void WorldPausePath_Click(object sender, RoutedEventArgs e)
+    {
+        Playback.Pause();
+    }
+    private void WorldResumePath_Click(object sender, RoutedEventArgs e)
+    {
+        Playback.Resume();
+    }
+    private void WorldStopPath_Click(object sender, RoutedEventArgs e)
+    {
+        Playback.Stop();
+    }
+    private void WorldDeletePoint_Click(object sender, RoutedEventArgs e)
+    {
+        if (WorldPathPointsGrid.SelectedItem is WorldPathPoint point)
+        {
+            SelectedPath?.Points.Remove(point);
+        }
+    }
+    private void WorldPointUp_Click(object sender, RoutedEventArgs e)
+    {
+        int index = WorldPathPointsGrid.SelectedIndex;
+        if (index > 0)
+        {
+            SelectedPath?.Points.Move(index, index - 1);
+        }
+    }
+    private void WorldPathPoint_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (WorldPathPointsGrid.SelectedItem is WorldPathPoint point)
+        {
+            WorldStatusText.Text = $"Point: {point.X:0.##}, {point.Y:0.##}, altitude {point.Z:0.##}";
+            UpdateAutoPathMode();
+        }
+    }
+    private void WorldAddKeyframe_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedPath is { } path)
+        {
+            var model = Models.Items.FirstOrDefault(item => item.InstanceId == path.TargetInstanceId);
+            var actions = WorldModelActionCatalog.Actions(model is null ? null : Models.GetControl(model.InstanceId));
+            if (actions.Count == 0)
+            {
+                WorldStatusText.Text = "Assign an animatable target before adding keyframes.";
+                return;
+            }
+            path.Keyframes.Add(new WorldPathKeyframe { Action = actions[0] });
+        }
+    }
+    private void WorldDeleteKeyframe_Click(object sender, RoutedEventArgs e)
+    {
+        if (WorldPathKeyframesGrid.SelectedItem is WorldPathKeyframe frame)
+        {
+            SelectedPath?.Keyframes.Remove(frame);
+        }
+    }
+
+    private void UserControl_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+    }
+    private void Viewport_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+    }
+}
