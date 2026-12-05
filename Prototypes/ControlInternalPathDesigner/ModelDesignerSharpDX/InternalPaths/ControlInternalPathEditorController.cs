@@ -78,6 +78,7 @@ public sealed class ControlInternalPathEditorController : IDisposable
             changing = false;
         }
         PathsChanged();
+        view.InternalSequenceEditor.Controller.Bind(definition, this);
     }
     public WorldPathDefinition AddPath()
     {
@@ -120,6 +121,7 @@ public sealed class ControlInternalPathEditorController : IDisposable
         {
             changing = false;
         }
+        view.InternalSequenceEditor.Controller.RefreshPaths();
     }
     public ControlInternalPathDefinition Capture()
     {

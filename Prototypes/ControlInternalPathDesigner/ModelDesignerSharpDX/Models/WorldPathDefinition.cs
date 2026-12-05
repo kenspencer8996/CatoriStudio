@@ -28,6 +28,26 @@ public sealed class WorldPathDefinition : INotifyPropertyChanged
         get;
         set;
     } = "";
+    public bool IsPause
+    {
+        get;
+        set;
+    }
+    public double PauseDirectionX
+    {
+        get;
+        set;
+    } = 1;
+    public double PauseDirectionY
+    {
+        get;
+        set;
+    }
+    public double PauseDirectionZ
+    {
+        get;
+        set;
+    }
     private string name = "3D path";
     private string color = "DeepSkyBlue";
     private Guid targetInstanceId;

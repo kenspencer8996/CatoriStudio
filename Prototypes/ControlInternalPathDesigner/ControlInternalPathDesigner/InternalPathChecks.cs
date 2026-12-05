@@ -65,6 +65,7 @@ public static class InternalPathChecks
             {
                 other.Dispose();
             }
+            InternalPathSequenceChecks.Run(editor, Check);
             File.WriteAllLines("internal-path-checks.log", results);
             return 0;
         }

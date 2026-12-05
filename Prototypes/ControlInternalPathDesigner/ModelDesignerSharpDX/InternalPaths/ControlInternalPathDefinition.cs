@@ -37,6 +37,11 @@ public sealed class ControlInternalPathDefinition
         get;
         set;
     } = 1;
+    public System.Collections.ObjectModel.ObservableCollection<ControlInternalPathSequence> Sequences
+    {
+        get;
+        set;
+    } = new();
     public List<ControlInternalPath> Paths
     {
         get;

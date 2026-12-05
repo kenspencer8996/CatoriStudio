@@ -6,6 +6,7 @@ public partial class ControlInternalPathEditorUC : UserControl, IDisposable
 {
     public ControlInternalPathEditorController Controller { get; }
     public ModelWorldSharpDXUC PreviewWorld => PreviewSurface;
+    public ControlInternalPathSequenceEditorUC SequenceEditor => InternalSequenceEditor;
     public ControlInternalPathEditorUC()
     {
         InitializeComponent();
