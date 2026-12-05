@@ -4,6 +4,7 @@ namespace ModelDesignerSharpDX.InternalPaths;
 public sealed class ControlInternalPathSequence : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
+    [System.Text.Json.Serialization.JsonRequired]
     public Guid SequenceId
     {
         get;

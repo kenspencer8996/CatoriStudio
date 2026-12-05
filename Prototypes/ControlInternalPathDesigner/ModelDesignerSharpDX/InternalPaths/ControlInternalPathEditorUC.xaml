@@ -2,13 +2,24 @@
   <Grid>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*" />
-      <ColumnDefinition Width="290" />
+      <ColumnDefinition Width="440" />
     </Grid.ColumnDefinitions>
     <world:ModelWorldSharpDXUC x:Name="PreviewSurface" IsEditing="True" />
     <Border Grid.Column="1" Padding="12" Background="#F4F7FA">
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
           <TextBlock Text="Control internal paths" FontSize="19" FontWeight="Bold" Margin="0,0,0,12" />
+          <WrapPanel>
+            <Button x:Name="OpenInternalDefinitionButton" Click="OpenDefinition_Click" ToolTip="Open an existing internal path definition" Padding="4" Margin="2">
+              <Image Source="/ModelDesignerSharpDX;component/Images/world-open.png" Width="24" Height="24" />
+            </Button>
+            <Button x:Name="SaveInternalDefinitionButton" Click="SaveDefinition_Click" ToolTip="Save this internal path definition" Padding="4" Margin="2">
+              <Image Source="/ModelDesignerSharpDX;component/Images/world-save.png" Width="24" Height="24" />
+            </Button>
+            <Button x:Name="SaveInternalDefinitionAsButton" Click="SaveDefinitionAs_Click" ToolTip="Save this definition to another file" Padding="4" Margin="2">
+              <Image Source="/ModelDesignerSharpDX;component/Images/world-save-as.png" Width="24" Height="24" />
+            </Button>
+          </WrapPanel>
           <TextBlock x:Name="PreviewControlName" Text="Load a control to begin" TextWrapping="Wrap" />
           <WrapPanel Margin="0,12">
             <Button x:Name="AddInternalPathButton" Click="AddPath_Click" ToolTip="Add a named internal path and open the existing path editor" Padding="6" Margin="2">
@@ -33,6 +44,7 @@
             <Image Source="/ModelDesignerSharpDX;component/Images/path-resume.png" Width="30" Height="30" />
           </Button>
           <local:ControlInternalPathSequenceEditorUC x:Name="InternalSequenceEditor" />
+          <local:ControlInternalPathTestUC x:Name="InternalTestPlayer" />
           <TextBlock x:Name="InternalPathStatus" Text="Ready" TextWrapping="Wrap" Margin="0,10" Foreground="#22567D" />
         </StackPanel>
       </ScrollViewer>

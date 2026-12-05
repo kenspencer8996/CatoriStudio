@@ -7,6 +7,7 @@ public sealed class ControlInternalPathDefinition
         get;
         set;
     } = 1;
+    [System.Text.Json.Serialization.JsonRequired]
     public Guid DefinitionId
     {
         get;

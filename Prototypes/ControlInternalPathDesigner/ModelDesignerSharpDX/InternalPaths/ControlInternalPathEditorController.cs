@@ -9,6 +9,7 @@ public sealed class ControlInternalPathEditorController : IDisposable
     private readonly Dictionary<Guid, Guid> localIdentities = new();
     private ControlInternalPathDefinition definition = new();
     private bool changing;
+    public event Action? Invalidating;
     public WorldModelInstance? Owner
     {
         get;
@@ -21,6 +22,8 @@ public sealed class ControlInternalPathEditorController : IDisposable
     }
     public void SetControl(WorldModelInstance source, ControlInternalPathDefinition? stored = null, double? maximumSize = null)
     {
+        Invalidating?.Invoke();
+        view.Files.NewControl();
         changing = true;
         try
         {
@@ -169,7 +172,7 @@ public sealed class ControlInternalPathEditorController : IDisposable
         {
             action();
         }
-        catch (Exception error) when (error is ArgumentException or InvalidOperationException or JsonException)
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or JsonException or System.IO.IOException or UnauthorizedAccessException)
         {
             view.InternalPathStatus.Text = error.Message;
         }

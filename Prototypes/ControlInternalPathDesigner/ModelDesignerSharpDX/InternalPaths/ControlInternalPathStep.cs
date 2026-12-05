@@ -6,6 +6,7 @@ namespace ModelDesignerSharpDX.InternalPaths;
 public sealed class ControlInternalPathStep : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
+    [System.Text.Json.Serialization.JsonRequired]
     public Guid StepId
     {
         get;

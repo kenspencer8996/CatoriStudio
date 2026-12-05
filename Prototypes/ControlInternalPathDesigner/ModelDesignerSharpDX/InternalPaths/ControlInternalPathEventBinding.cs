@@ -4,6 +4,7 @@ namespace ModelDesignerSharpDX.InternalPaths;
 public sealed class ControlInternalPathEventBinding : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
+    [System.Text.Json.Serialization.JsonRequired]
     public Guid BindingId {
         get;
         set;

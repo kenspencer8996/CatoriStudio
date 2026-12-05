@@ -2,6 +2,7 @@ using ModelDesignerSharpDX.Models;
 namespace ModelDesignerSharpDX.InternalPaths;
 public sealed class ControlInternalPath
 {
+    [System.Text.Json.Serialization.JsonRequired]
     public Guid PathId
     {
         get;
