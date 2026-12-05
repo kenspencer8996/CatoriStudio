@@ -12,6 +12,7 @@ public sealed class CommunityLotEditingController : IDisposable
     public CommunityLotEditingController(CommunityDesignerWindow view)
     {
         this.view = view;
+        view.LotTypeSelector.ItemsSource = Enum.GetValues<LotType>();
         view.CommunitySurface.Models.SelectionChanged += Select;
     }
     private void Select()
@@ -46,7 +47,7 @@ public sealed class CommunityLotEditingController : IDisposable
             string encoded = IndustrialLotDocument.Encode(buffer);
             view.CommunitySurface.Playback.Stop();
             view.CommunitySurface.Models.ReplaceAsset(selected.InstanceId, encoded);
-            view.CommunityStatus.Text = "Industrial lot updated.";
+            view.CommunityStatus.Text = "Street lot updated.";
             return true;
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException or FormatException)

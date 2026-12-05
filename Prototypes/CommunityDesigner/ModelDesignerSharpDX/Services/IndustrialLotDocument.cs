@@ -12,6 +12,10 @@ public static class IndustrialLotDocument
     }
     public static void Validate(IndustrialLotDefinition lot)
     {
+        if (!Enum.IsDefined(lot.LotType))
+        {
+            throw new ArgumentException("Choose a valid lot type.");
+        }
         if (!double.IsFinite(lot.Width) || !double.IsFinite(lot.Depth) || lot.Width <= 0 || lot.Depth <= 0 || lot.Width > 10000 || lot.Depth > 10000)
         {
             throw new ArgumentException("Lot width and depth must be between 0 and 10,000 feet.");
@@ -30,9 +34,9 @@ public static class IndustrialLotDocument
     {
         if (!IsLot(path))
         {
-            throw new ArgumentException("An embedded industrial lot is required.");
+            throw new ArgumentException("An embedded street lot is required.");
         }
-        var lot = JsonSerializer.Deserialize(Encoding.UTF8.GetString(Convert.FromBase64String(path[Prefix.Length..])), ModelJsonContext.Default.IndustrialLotDefinition) ?? throw new ArgumentException("Invalid industrial lot.");
+        var lot = JsonSerializer.Deserialize(Encoding.UTF8.GetString(Convert.FromBase64String(path[Prefix.Length..])), ModelJsonContext.Default.IndustrialLotDefinition) ?? throw new ArgumentException("Invalid street lot.");
         Validate(lot);
         return lot;
     }

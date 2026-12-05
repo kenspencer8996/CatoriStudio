@@ -1,0 +1,22 @@
+Community Designer lot uses and toolbar icons — December 5, 2026
+
+Completed: requested industrial allocation remains industrial; all other usable generated frontage receives residential lots. Old untyped saved lots remain industrial. Lot use is editable explicitly. Houses populate residential lots, industrial definitions populate industrial lots, and random selection filters independently by lot. Existing buildings and furniture are preserved.
+Auto population also backfills residential lots in existing designs on unused straight, unscaled, ground-level frontage. Existing allocations are not reclassified. Curved/composite/elevated/scaled components are unchanged by automatic backfill. Conservative bounds reject overlaps. Repeated backfill/population is idempotent.
+All twelve main toolbar actions now have distinct descriptive 128px PNG artwork. Tools/GenerateCommunityToolbarIcons.ps1 is the editable procedural source. The icon contact sheet was visually reviewed.
+
+Verification: solution builds successfully; all 220 checks pass, covering mixed generation, legacy compatibility, house/industrial/random matching, lot editing, backfill, persistence, duplicate prevention and twelve distinct decoded pixel hashes.
+
+File purposes
+ModelDesignerSharpDX/Models/LotType.cs and IndustrialLotDefinition.cs; Services/IndustrialLotDocument.cs: persist/validate explicit use with industrial default for old documents.
+CommunityDesigner/Services/CommunityLotGenerator.cs: industrial allocation plus residential complement and shared occupied-bounds planning; old Generate overload preserved.
+CommunityDesigner/Services/CommunityLotUse.cs: building compatibility rules.
+CommunityDesigner/Services/CommunityResidentialLots.cs: collision-aware saved-layout backfill, preserving existing geometry and identifiers.
+CommunityDesigner/Services/CommunityBuildingGenerator.cs: per-lot candidate filtering.
+CommunityDesigner/Controllers/CommunityBuildingController.cs: backfill coordination and clear skip status.
+CommunityDesigner/Controllers/CommunityBuildingDialogController.cs and CreateCommunityController.cs: accurate user guidance and separate lot counts.
+CommunityDesigner/Controllers/CommunityLotEditingController.cs and Views/CommunityDesignerWindow.xaml: explicit lot-use selector and distinct toolbar resources.
+CommunityDesigner/Views/CreateCommunityDialog.xaml: explain residential complement.
+CommunityDesigner/Services/CommunityGenerationChecks.cs, CommunityFinishingChecks.cs and CommunityLotUseChecks.cs: updated generation fixtures and zoning/icon regressions.
+CommunityDesigner/Images/*.png and Tools/GenerateCommunityToolbarIcons.ps1: twelve distinct reproducible action images.
+
+The original runnable prototype is synchronized. No Studio/game source changed in this standalone correction. Promote the lot type, model property and serializer validation together if integrating this prototype into another solution.

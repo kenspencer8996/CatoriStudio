@@ -11,6 +11,7 @@ public static class CommunityFinishingChecks
         Spacing(view, results);
         Intersections(view, results);
         Buildings(view, results);
+        CommunityLotUseChecks.Run(view, results);
     }
     private static void Spacing(CommunityDesignerWindow view, List<string> results)
     {
@@ -145,6 +146,10 @@ public static class CommunityFinishingChecks
         var four = view.Controller.Place("Intersection", new Point3D());
         Check(StreetDocument.Read(four.ModelPath).Streets.Count == 4 && view.Controller.Connections.Connections.Count == 2, "Four-way insertion also splits and connects the host road", results);
         view.Controller.Files.Restore(CommunityLayoutGenerator.Generate(new CommunityGenerationOptions("Insertion chain", 1, 1, 0)).ToDocument());
+        foreach (var lot in view.CommunitySurface.Models.Items.Where(model => IndustrialLotDocument.IsLot(model.ModelPath)).ToArray())
+        {
+            view.CommunitySurface.Models.Remove(lot.InstanceId);
+        }
         var host = view.CommunitySurface.Models.Items.First(m => StreetDocument.IsStreet(m.ModelPath) && StreetDocument.Read(m.ModelPath).Streets.Count == 1);
         var bounds = view.CommunitySurface.Models.GetControl(host.InstanceId).WorldBounds;
         var insert = view.Controller.Place("T-intersection", new Point3D(bounds.X + bounds.SizeX / 2, bounds.Y + bounds.SizeY / 2, 0));
@@ -187,7 +192,7 @@ public static class CommunityFinishingChecks
         Check(furniture.Count > 0 && furniture.All(f => f.Path.StartsWith(CommunityBuildingLibrary.FurnitureDirectory, StringComparison.OrdinalIgnoreCase)), "Modern furniture assets load from the requested models folder", results);
         view.Controller.Files.Restore(CommunityLayoutGenerator.Generate(new CommunityGenerationOptions("Buildings", 2, 2, 2)).ToDocument());
         var source = CommunitySceneSnapshots.Capture(view);
-        var lots = view.CommunitySurface.Models.Items.Where(m => IndustrialLotDocument.IsLot(m.ModelPath)).Select(m => m.InstanceId).ToArray();
+        var lots = view.CommunitySurface.Models.Items.Where(m => IndustrialLotDocument.IsLot(m.ModelPath) && IndustrialLotDocument.Read(m.ModelPath).LotType == LotType.Residential).Take(2).Select(m => m.InstanceId).ToArray();
         var request = new CommunityBuildingRequest(house.Type, house, true);
         var plan = CommunityBuildingGenerator.Generate(source, request, library.Buildings, furniture, lots);
         Check(plan.Buildings == 2 && plan.Furniture > 0, "Typed building selection populates lots and adds furniture to houses", results);

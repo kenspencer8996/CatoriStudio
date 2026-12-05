@@ -49,6 +49,16 @@ public sealed class CommunityBuildingController
     public bool Populate(CommunityBuildingRequest request, CommunityBuildingLibrary selectedLibrary, Guid? selectedLot = null)
     {
         var source = CommunitySceneSnapshots.Capture(view);
+        if (selectedLot is null)
+        {
+            var newLots = CommunityResidentialLots.Generate(source);
+            if (newLots.Count > 0)
+            {
+                string document = SceneWorldDocument.Write(source.Document, SceneWorldDocument.ReadModels(source.Document).Concat(newLots), WorldPathSerialization.Read(SceneWorldDocument.ReadPaths(source.Document)));
+                view.Controller.Files.Restore(document);
+                source = CommunitySceneSnapshots.Capture(view);
+            }
+        }
         var ids = view.CommunitySurface.Models.Items.Where(m => IndustrialLotDocument.IsLot(m.ModelPath) && (!selectedLot.HasValue || m.InstanceId == selectedLot.Value)).Select(m => m.InstanceId).ToArray();
         if (ids.Length == 0)
         {
@@ -96,7 +106,7 @@ public sealed class CommunityBuildingController
         view.Controller.Files.Restore(json);
         view.CommunitySurface.Models.Select(view.CommunitySurface.Models.Items.Single(m => m.InstanceId == plan.Models[0].InstanceId));
         view.Controller.Camera.FrameAll();
-        view.CommunityStatus.Text = $"Added {plan.Buildings} buildings and {plan.Furniture} furniture items. {plan.Skipped.Count} occupied/obstructed lots or houses skipped. Buildings and furniture remain individually editable; contents follow their parent.";
+        view.CommunityStatus.Text = $"Added {plan.Buildings} buildings and {plan.Furniture} furniture items. {plan.Skipped.Count} occupied, obstructed or incompatible lots/houses skipped. Buildings and furniture remain individually editable; contents follow their parent.";
         return true;
     }
     public bool FurnishHouses()

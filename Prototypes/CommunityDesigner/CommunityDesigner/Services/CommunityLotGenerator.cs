@@ -7,7 +7,17 @@ public static class CommunityLotGenerator
 {
     public static void Generate(CommunityGenerationPlan plan)
     {
+        Generate(plan, null);
+    }
+    public static void Generate(CommunityGenerationPlan plan, IReadOnlyCollection<Rect>? existingBounds)
+    {
         var occupied = plan.Streets.Select(s => s.Footprint).ToList();
+        if (existingBounds is not null)
+        {
+            occupied.AddRange(existingBounds);
+        }
+        int industrial = 0;
+        int residential = 0;
         foreach (var road in plan.Streets.Where(s => !s.IsJunction))
         {
             var street = road.Definition.Streets.Single();
@@ -23,25 +33,41 @@ public static class CommunityLotGenerator
             {
                 for (double distance = width / 2 + 10; distance <= length - width / 2 - 10; distance += width + 10)
                 {
-                    if (plan.Lots.Count == plan.Options.IndustrialLotCount)
-                    {
-                        return;
-                    }
                     double x = first.X + road.Instance.X + tangent.X * distance - tangent.Y * setback * side;
                     double y = first.Y + road.Instance.Y + tangent.Y * distance + tangent.X * setback * side;
-                    bool horizontal = Math.Abs(tangent.X) > .5;
-                    var bounds = new Rect(x - (horizontal ? width : depth) / 2, y - (horizontal ? depth : width) / 2, horizontal ? width : depth, horizontal ? depth : width);
+                    double sizeX = Math.Abs(tangent.X) * width + Math.Abs(tangent.Y) * depth;
+                    double sizeY = Math.Abs(tangent.Y) * width + Math.Abs(tangent.X) * depth;
+                    var bounds = new Rect(x - sizeX / 2, y - sizeY / 2, sizeX, sizeY);
                     if (occupied.Any(b => Overlaps(b, bounds)))
                     {
                         continue;
                     }
-                    var lot = new IndustrialLotDefinition { Width = width, Depth = depth, FrontageStreetInstanceId = road.Instance.InstanceId, FrontageRoadName = street.Name };
-                    plan.Lots.Add(new WorldModelInstance { Name = "Industrial lot " + (plan.Lots.Count + 1), ModelPath = IndustrialLotDocument.Encode(lot), SourceYUp = false, X = x, Y = y, RotationZ = horizontal ? 0 : 90 });
+                    bool isIndustrial = industrial < plan.Options.IndustrialLotCount;
+                    var type = isIndustrial ? LotType.Industrial : LotType.Residential;
+                    int number = isIndustrial ? ++industrial : ++residential;
+                    var lot = new IndustrialLotDefinition
+                    {
+                        LotType = type,
+                        Width = width,
+                        Depth = depth,
+                        Color = isIndustrial ? "#B39B72" : "#A9C992",
+                        FrontageStreetInstanceId = road.Instance.InstanceId,
+                        FrontageRoadName = street.Name
+                    };
+                    plan.Lots.Add(new WorldModelInstance
+                    {
+                        Name = type + " lot " + number,
+                        ModelPath = IndustrialLotDocument.Encode(lot),
+                        SourceYUp = false,
+                        X = x,
+                        Y = y,
+                        RotationZ = Math.Atan2(tangent.Y, tangent.X) * 180 / Math.PI
+                    });
                     occupied.Add(bounds);
                 }
             }
         }
-        if (plan.Lots.Count != plan.Options.IndustrialLotCount)
+        if (industrial != plan.Options.IndustrialLotCount)
         {
             throw new ArgumentException("There is insufficient street frontage for the requested industrial lots.");
         }

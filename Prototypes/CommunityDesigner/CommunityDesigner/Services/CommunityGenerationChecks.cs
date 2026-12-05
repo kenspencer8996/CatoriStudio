@@ -12,17 +12,17 @@ public static class CommunityGenerationChecks
     public static void Run(CommunityDesignerWindow owner, List<string> results)
     {
         var plan = CommunityLayoutGenerator.Generate(new CommunityGenerationOptions());
-        Check(plan.Streets.Count(s => s.IsJunction) == 4 && plan.Streets.Count(s => !s.IsJunction) == 12 && plan.Lots.Count == 1, "Default community creates two roads in each direction, four intersections and one lot", results);
+        Check(plan.Streets.Count(s => s.IsJunction) == 4 && plan.Streets.Count(s => !s.IsJunction) == 12 && plan.Lots.Count(lot => IndustrialLotDocument.Read(lot.ModelPath).LotType == LotType.Industrial) == 1 && plan.Lots.Any(lot => IndustrialLotDocument.Read(lot.ModelPath).LotType == LotType.Residential), "Default community creates two roads in each direction, four intersections and one industrial lot plus residential frontage", results);
         Check(plan.Streets.Where(s => !s.IsJunction).Select(s => s.Definition.Streets.Single().Name).Distinct().Count() == 4, "Requested roads retain logical names across editable segments", results);
         Check(plan.Models.Select(m => m.InstanceId).Distinct().Count() == plan.Models.Count() && plan.Streets.All(s => StreetDocument.IsStreet(s.Instance.ModelPath)), "Generated roads are independent ordinary native street instances", results);
         Check(plan.Connections.Count == 16, "Every intersection mouth connects to an adjacent road segment", results);
         Check(Continuous(plan), "Vehicle lanes meet across all generated component boundaries", results);
-        Check(Clear(plan), "Generated streets and industrial lots do not overlap", results);
-        Check(plan.Lots.All(l => plan.Streets.Any(s => s.Instance.InstanceId == IndustrialLotDocument.Read(l.ModelPath).FrontageStreetInstanceId)), "Every industrial lot references a real frontage street", results);
+        Check(Clear(plan), "Generated streets and street lots do not overlap", results);
+        Check(plan.Lots.All(l => plan.Streets.Any(s => s.Instance.InstanceId == IndustrialLotDocument.Read(l.ModelPath).FrontageStreetInstanceId)), "Every lot references a real frontage street", results);
         foreach (var options in new[] { new CommunityGenerationOptions("Single cross", 1, 0, 8), new CommunityGenerationOptions("Single edge", 0, 1, 8), new CommunityGenerationOptions("Mixed", 3, 2, 12), new CommunityGenerationOptions("Empty", 0, 0, 0), new CommunityGenerationOptions("Dense", 8, 8, 100) })
         {
             var varied = CommunityLayoutGenerator.Generate(options);
-            Check(varied.Streets.Count(s => s.IsJunction) == options.CrossStreetCount * options.EdgeStreetCount && varied.Lots.Count == options.IndustrialLotCount && Clear(varied), "Counts and collision checks: " + options.Name, results);
+            Check(varied.Streets.Count(s => s.IsJunction) == options.CrossStreetCount * options.EdgeStreetCount && varied.Lots.Count(lot => IndustrialLotDocument.Read(lot.ModelPath).LotType == LotType.Industrial) == options.IndustrialLotCount && Clear(varied), "Counts and collision checks: " + options.Name, results);
         }
         foreach (var options in new[] { new CommunityGenerationOptions("", 2, 2, 1), new CommunityGenerationOptions("Invalid", -1, 2, 1), new CommunityGenerationOptions("Invalid", 2, 9, 1), new CommunityGenerationOptions("Invalid", 0, 0, 1), new CommunityGenerationOptions("Invalid", 2, 2, 101) })
         {
@@ -49,12 +49,12 @@ public static class CommunityGenerationChecks
             dialog.Show();
             dialog.UpdateLayout();
             Check(dialog.Controller.Preview is not null && owner.Controller.Files.Capture() == before, "Opening initial preview leaves the existing design untouched; preview: " + (dialog.Controller.Preview is null ? "missing" : "ready") + "; status: " + dialog.GenerationStatus.Text, results);
-            Check(dialog.CommunityPreview.Models.Items.Count == 17 && dialog.CommunityPreview.Models.Items.All(m => !dialog.CommunityPreview.Models.GetControl(m.InstanceId).WorldBounds.IsEmpty), "Preview renders all native roads, intersections and industrial lots", results);
+            Check(dialog.CommunityPreview.Models.Items.Count == dialog.Controller.Preview!.Models.Count() && dialog.CommunityPreview.Models.Items.All(m => !dialog.CommunityPreview.Models.GetControl(m.InstanceId).WorldBounds.IsEmpty), "Preview renders all native roads, intersections and both lot types", results);
             Check(Fits(dialog.CommunityPreview), "Preview camera includes every component within the view", results);
             dialog.CrossStreetCountInput.Text = "1";
             dialog.EdgeStreetCountInput.Text = "1";
             dialog.IndustrialLotCountInput.Text = "3";
-            Check(dialog.Controller.Apply() && dialog.CommunityPreview.Models.Items.Count == 8, "Repeated Apply replaces the previous preview without duplicates", results);
+            Check(dialog.Controller.Apply() && dialog.CommunityPreview.Models.Items.Count == dialog.Controller.Preview!.Models.Count(), "Repeated Apply replaces the previous preview without duplicates", results);
             Check(owner.Controller.Files.Capture() == before && owner.Controller.Files.FilePath == beforePath, "Apply preserves source geometry, camera, paths, metadata and file path", results);
             string preview = dialog.Controller.PreviewDocument;
             dialog.CrossStreetCountInput.Text = "not a count";
@@ -77,7 +77,7 @@ public static class CommunityGenerationChecks
             Check(!accepted.Controller.Accept("invalid\0path") && owner.Controller.Files.Capture() == before, "A failed save leaves the original design intact", results);
             accepted.IndustrialLotCountInput.Text = "3";
             Check(accepted.Controller.Accept(path), "Accept regenerates changed parameters and saves the community", results);
-            Check(File.Exists(path) && owner.Controller.Files.FilePath == path && owner.Controller.Files.CommunityName == "Acceptance community" && owner.CommunitySurface.Models.Items.Count == 8, "Accepted community replaces the design with the saved name, counts and file path", results);
+            Check(File.Exists(path) && owner.Controller.Files.FilePath == path && owner.Controller.Files.CommunityName == "Acceptance community" && owner.CommunitySurface.Models.Items.Count == accepted.Controller.Preview!.Models.Count(), "Accepted community replaces the design with the saved name, counts and file path", results);
             Check(owner.Controller.Camera.HasVisibleComponent() && Fits(owner.CommunitySurface), "Accepted community is fitted into the camera", results);
             string saved = File.ReadAllText(path);
             var ids = owner.CommunitySurface.Models.Items.Select(m => m.InstanceId).Order().ToArray();

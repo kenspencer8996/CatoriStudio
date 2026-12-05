@@ -16,37 +16,37 @@
                 <Image Source="/CommunityDesigner;component/Images/create-community.png" Width="28" Height="28"/>
             </Button>
             <Button x:Name="OpenCommunityButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Open community or import an existing street definition" Click="Open_Click">
-                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28"/>
+                <Image Source="/CommunityDesigner;component/Images/open-community.png" Width="28" Height="28"/>
             </Button>
             <Button x:Name="SaveCommunityButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Save complete community" Click="Save_Click">
-                <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="28" Height="28"/>
+                <Image Source="/CommunityDesigner;component/Images/save-community.png" Width="28" Height="28"/>
             </Button>
             <Button x:Name="SaveCommunityAsButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Save community as a new file" Click="SaveAs_Click">
-                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28"/>
+                <Image Source="/CommunityDesigner;component/Images/save-community-as.png" Width="28" Height="28"/>
             </Button>
             <Button x:Name="FrameCommunityButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Show all street components" Click="FrameAll_Click">
-                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28" />
+                <Image Source="/CommunityDesigner;component/Images/frame-community.png" Width="28" Height="28" />
             </Button>
             <Button x:Name="AddCommunityBuildingButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Add a building: choose its type or totally random" Click="AddBuilding_Click">
-                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28"/>
+                <Image Source="/CommunityDesigner;component/Images/add-building.png" Width="28" Height="28"/>
             </Button>
             <Button x:Name="PopulateCommunityLotsButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Auto populate empty street lots with buildings" Click="PopulateLots_Click">
-                <Image Source="/CommunityDesigner;component/Images/block.png" Width="28" Height="28"/>
+                <Image Source="/CommunityDesigner;component/Images/populate-lots.png" Width="28" Height="28"/>
             </Button>
             <Button x:Name="FurnishCommunityHousesButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Auto populate empty houses with Modern furniture" Click="FurnishHouses_Click">
-                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28"/>
+                <Image Source="/CommunityDesigner;component/Images/furnish-houses.png" Width="28" Height="28"/>
             </Button>
             <Button x:Name="StreetSpacingButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Control street spacing: even gaps or specific row/column positions" Click="StreetSpacing_Click">
-                <Image Source="/CommunityDesigner;component/Images/block.png" Width="28" Height="28"/>
+                <Image Source="/CommunityDesigner;component/Images/street-spacing.png" Width="28" Height="28"/>
             </Button>
             <Button x:Name="AddStreetPathsButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Add paths to all streets and connect matching endpoints" Click="AddStreetPaths_Click">
-                <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="28" Height="28"/>
+                <Image Source="/CommunityDesigner;component/Images/add-street-paths.png" Width="28" Height="28"/>
             </Button>
             <Button x:Name="AddOutsideStreetsButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Add connected outside streets around the community" Click="AddOutsideStreets_Click">
-                <Image Source="/CommunityDesigner;component/Images/block.png" Width="28" Height="28"/>
+                <Image Source="/CommunityDesigner;component/Images/outside-streets.png" Width="28" Height="28"/>
             </Button>
             <Button x:Name="AddEdgeStreetButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Add an edge street: click, then click the design surface" Click="AddEdgeStreet_Click">
-                <Image Source="/CommunityDesigner;component/Images/straight.png" Width="28" Height="28"/>
+                <Image Source="/CommunityDesigner;component/Images/add-edge-street.png" Width="28" Height="28"/>
             </Button>
             <TextBlock Text="Edge streets" VerticalAlignment="Center" Margin="8,0,4,0"/>
             <ComboBox x:Name="EdgeStreetSelector" Width="240" VerticalAlignment="Center" DisplayMemberPath="Name" SelectionChanged="EdgeStreet_SelectionChanged" ToolTip="Select an edge or outside street component to edit"/>
@@ -93,7 +93,9 @@
                         <Button x:Name="ApplyComponentButton" Content="Apply dimensions and points" Click="Apply_Click" Margin="0,6"/>
                     </StackPanel>
                     <StackPanel x:Name="LotPropertiesPanel" Visibility="Collapsed">
-                        <TextBlock Text="Industrial lot" FontWeight="Bold" Margin="0,12,0,4"/>
+                        <TextBlock Text="Street lot" FontWeight="Bold" Margin="0,12,0,4"/>
+                        <TextBlock Text="Lot type"/>
+                        <ComboBox x:Name="LotTypeSelector" SelectedItem="{Binding LotType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="Residential lots accept houses; industrial lots accept industrial buildings"/>
                         <TextBlock Text="Frontage width (ft)"/>
                         <TextBox x:Name="LotWidthInput" Text="{Binding Width, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
                         <TextBlock Text="Depth (ft)"/>

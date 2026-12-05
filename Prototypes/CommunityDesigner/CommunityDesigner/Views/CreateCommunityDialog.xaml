@@ -21,7 +21,7 @@
                 <TextBox x:Name="IndustrialLotCountInput" Text="1" Margin="0,4,0,14"/>
                 <local:StreetSpacingEditor x:Name="CreationSpacingEditor"/>
                 <TextBlock Text="Cross streets run east–west. Edge streets run north–south. Streets meet at editable intersections." TextWrapping="Wrap" Margin="0,8"/>
-                <TextBlock Text="Use 0–8 streets in each direction and 0–100 industrial lots. Dimensions are in feet." TextWrapping="Wrap" Margin="0,8"/>
+                <TextBlock Text="Use 0–8 streets in each direction and 0–100 industrial lots. All remaining usable frontage receives residential lots. Dimensions are in feet." TextWrapping="Wrap" Margin="0,8"/>
                 <TextBlock Text="Apply replaces this preview. OK saves the community and replaces the open design. Cancel keeps the open design unchanged." TextWrapping="Wrap" Margin="0,8"/>
             </StackPanel>
         </ScrollViewer>

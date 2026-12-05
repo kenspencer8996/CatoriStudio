@@ -49,7 +49,7 @@ public sealed class CreateCommunityController : IDisposable
             CommunitySceneFraming.Frame(view.CommunityPreview);
             Preview = plan;
             PreviewDocument = document;
-            view.GenerationStatus.Text = $"Preview: {plan.Options.CrossStreetCount} cross streets, {plan.Options.EdgeStreetCount} edge streets, {plan.Streets.Count(s => s.IsJunction)} intersections, {plan.Lots.Count} industrial lots.";
+            view.GenerationStatus.Text = $"Preview: {plan.Options.CrossStreetCount} cross streets, {plan.Options.EdgeStreetCount} edge streets, {plan.Streets.Count(s => s.IsJunction)} intersections, {plan.Options.IndustrialLotCount} industrial lots, {plan.Lots.Count - plan.Options.IndustrialLotCount} residential lots.";
             return true;
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException or FormatException or IOException)

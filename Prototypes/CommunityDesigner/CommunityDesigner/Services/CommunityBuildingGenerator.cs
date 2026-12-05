@@ -23,7 +23,13 @@ public static class CommunityBuildingGenerator
                 plan.Skipped.Add(lot.Name + " is already populated.");
                 continue;
             }
-            var choice = candidates[Random.Shared.Next(candidates.Length)];
+            var compatible = lot is null ? candidates : candidates.Where(candidate => CommunityLotUse.Matches(IndustrialLotDocument.Read(lot.ModelPath).LotType, candidate.Definition!)).ToArray();
+            if (compatible.Length == 0)
+            {
+                plan.Skipped.Add(lot!.Name + " has no compatible " + IndustrialLotDocument.Read(lot.ModelPath).LotType + " building in the selected type.");
+                continue;
+            }
+            var choice = compatible[Random.Shared.Next(compatible.Length)];
             var building = CommunityBuildingPlacement.Prepare(choice, lot, source, surface ?? new Point3D());
             var transform = CommunityInsertedJunction.Transform(new Point3D(building.X, building.Y, building.Z), building.RotationZ);
             var scale = Matrix3D.Identity;
