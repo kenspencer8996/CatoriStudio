@@ -15,6 +15,8 @@ public sealed class CommunityDesignerController : IDisposable
     private readonly CommunityDesignerWindow view;
     private Point dragStart;
     private bool disposed;
+    public CommunityBuildingController Buildings { get; }
+    public CommunityIntersectionController Intersections { get; }
     public CommunityRouteController Routes { get; }
     public CommunityEdgeStreetController EdgeStreets { get; }
     public CommunityPerimeterController Perimeter { get; }
@@ -38,7 +40,9 @@ public sealed class CommunityDesignerController : IDisposable
         Files = new CommunityFileController(view, Connections);
         Input = new CommunityInputController(view, this);
         Routes = new CommunityRouteController(view);
+        Intersections = new CommunityIntersectionController(view);
         Perimeter = new CommunityPerimeterController(view);
+        Buildings = new CommunityBuildingController(view);
         EdgeStreets = new CommunityEdgeStreetController(view);
         view.CommunityToolbox.ItemsSource = CommunityToolboxCatalog.Items;
         view.Loaded += (_, _) => ResetPlacementCamera();
@@ -100,14 +104,25 @@ public sealed class CommunityDesignerController : IDisposable
         view.PlacementPreviewImage.Visibility = Visibility.Collapsed;
         if (e.Data.GetData(DragFormat) is string preset && CommunityToolboxCatalog.Items.Any(item => item.Preset == preset) && Placement(e) is Point3D point)
         {
-            Place(preset, point);
-            e.Effects = DragDropEffects.Copy;
+            try
+            {
+                Place(preset, point);
+                e.Effects = DragDropEffects.Copy;
+            }
+            catch (Exception error) when (error is ArgumentException or InvalidOperationException or FormatException)
+            {
+                view.CommunityStatus.Text = error.Message;
+            }
         }
         e.Handled = true;
     }
     public WorldModelInstance Place(string preset, Point3D point)
     {
         var definition = StreetPresets.Create(preset);
+        if (preset is "T-intersection" or "Intersection" && Intersections.TryInsert(definition, point) is { } inserted)
+        {
+            return inserted;
+        }
         CommunityToolboxPlacement.Prepare(definition, preset == "Curved street");
         var instance = view.CommunitySurface.Streets.Add(definition);
         instance.X = point.X;
@@ -118,8 +133,17 @@ public sealed class CommunityDesignerController : IDisposable
         view.CommunityStatus.Text = $"Placed {preset}. Drag to move. Right-click to edit properties or duplicate; Widgets provides rotation and Paths provides vehicle/pedestrian route editing.";
         return instance;
     }
+    public void EditSpacing()
+    {
+        Buildings.Cancel();
+        EdgeStreets.Cancel();
+        var dialog = new StreetSpacingDialog(view);
+        dialog.ShowDialog();
+    }
     public void CreateCommunity()
     {
+        Buildings.Cancel();
+        EdgeStreets.Cancel();
         var dialog = new CreateCommunityDialog(view);
         dialog.ShowDialog();
     }
@@ -141,6 +165,7 @@ public sealed class CommunityDesignerController : IDisposable
         Editing.Dispose();
         LotEditing.Dispose();
         EdgeStreets.Dispose();
+        Buildings.Cancel();
         Hints.Dispose();
         Connections.Dispose();
         ownership.Dispose();

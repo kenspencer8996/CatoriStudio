@@ -11,10 +11,10 @@ public static class CommunityStreetGenerator
         var defaults = StreetPresets.Create("Straight street").Streets.Single();
         double length = WorldPathMetrics.Length(defaults.Centerline);
         double reach = 90;
-        double spacing = length + 2 * reach;
+
         double tail = Math.Max(length, Math.Ceiling((double)plan.Options.IndustrialLotCount / Math.Max(1, 2 * (plan.Options.CrossStreetCount + plan.Options.EdgeStreetCount))) * (defaults.FrontageSpacing + 10));
-        var xs = Enumerable.Range(0, plan.Options.EdgeStreetCount).Select(i => (i - (plan.Options.EdgeStreetCount - 1) / 2.0) * spacing).ToArray();
-        var ys = Enumerable.Range(0, plan.Options.CrossStreetCount).Select(i => (i - (plan.Options.CrossStreetCount - 1) / 2.0) * spacing).ToArray();
+        var xs = CommunityStreetPositions.Columns(plan.Options.Spacing, plan.Options.EdgeStreetCount);
+        var ys = CommunityStreetPositions.Rows(plan.Options.Spacing, plan.Options.CrossStreetCount);
         foreach (double x in xs)
         {
             foreach (double y in ys)

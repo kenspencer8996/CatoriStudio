@@ -24,9 +24,20 @@ public sealed class CreateCommunityController : IDisposable
         {
             throw new ArgumentException("Street and lot counts must be whole numbers.");
         }
-        var options = new CommunityGenerationOptions(view.CommunityNameInput.Text, cross, edge, lots);
+        if (cross < 0 || cross > 8 || edge < 0 || edge > 8)
+        {
+            throw new ArgumentException("Use 0–8 streets in each direction.");
+        }
+        var options = new CommunityGenerationOptions(view.CommunityNameInput.Text, cross, edge, lots) { Spacing = view.CreationSpacingEditor.Controller.Read(cross, edge) };
         options.Validate();
         return options;
+    }
+    public void SyncSpacingCounts()
+    {
+        if (int.TryParse(view.CrossStreetCountInput.Text, out int rows) && int.TryParse(view.EdgeStreetCountInput.Text, out int columns) && rows >= 0 && rows <= 8 && columns >= 0 && columns <= 8)
+        {
+            view.CreationSpacingEditor.Controller.Resize(rows, columns);
+        }
     }
     public bool Apply()
     {

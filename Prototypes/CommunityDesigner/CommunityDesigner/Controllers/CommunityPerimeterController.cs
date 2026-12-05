@@ -13,6 +13,7 @@ public sealed class CommunityPerimeterController
     public bool Add()
     {
         view.Controller.EdgeStreets.Cancel();
+        view.Controller.Buildings.Cancel();
         var world = view.CommunitySurface;
         if (world.Models.Items.Any(CommunityStreetRoles.IsOutside))
         {

@@ -17,7 +17,7 @@ public sealed class CommunityInputController
     public bool CanTransform => view.CommunitySurface.FindName("WorldPathsPanel") is FrameworkElement panel && panel.Visibility != Visibility.Visible;
     public void Begin(MouseButtonEventArgs e)
     {
-        if (controller.EdgeStreets.PlaceFromClick(e))
+        if (controller.Buildings.PlaceFromClick(e) || controller.EdgeStreets.PlaceFromClick(e))
         {
             return;
         }

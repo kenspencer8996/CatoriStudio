@@ -48,7 +48,7 @@ public static class CommunityGenerationChecks
         {
             dialog.Show();
             dialog.UpdateLayout();
-            Check(dialog.Controller.Preview is not null && owner.Controller.Files.Capture() == before, "Opening initial preview leaves the existing design untouched", results);
+            Check(dialog.Controller.Preview is not null && owner.Controller.Files.Capture() == before, "Opening initial preview leaves the existing design untouched; preview: " + (dialog.Controller.Preview is null ? "missing" : "ready") + "; status: " + dialog.GenerationStatus.Text, results);
             Check(dialog.CommunityPreview.Models.Items.Count == 17 && dialog.CommunityPreview.Models.Items.All(m => !dialog.CommunityPreview.Models.GetControl(m.InstanceId).WorldBounds.IsEmpty), "Preview renders all native roads, intersections and industrial lots", results);
             Check(Fits(dialog.CommunityPreview), "Preview camera includes every component within the view", results);
             dialog.CrossStreetCountInput.Text = "1";

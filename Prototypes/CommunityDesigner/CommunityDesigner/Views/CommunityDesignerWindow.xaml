@@ -27,6 +27,18 @@
             <Button x:Name="FrameCommunityButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Show all street components" Click="FrameAll_Click">
                 <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28" />
             </Button>
+            <Button x:Name="AddCommunityBuildingButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Add a building: choose its type or totally random" Click="AddBuilding_Click">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28"/>
+            </Button>
+            <Button x:Name="PopulateCommunityLotsButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Auto populate empty street lots with buildings" Click="PopulateLots_Click">
+                <Image Source="/CommunityDesigner;component/Images/block.png" Width="28" Height="28"/>
+            </Button>
+            <Button x:Name="FurnishCommunityHousesButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Auto populate empty houses with Modern furniture" Click="FurnishHouses_Click">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28"/>
+            </Button>
+            <Button x:Name="StreetSpacingButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Control street spacing: even gaps or specific row/column positions" Click="StreetSpacing_Click">
+                <Image Source="/CommunityDesigner;component/Images/block.png" Width="28" Height="28"/>
+            </Button>
             <Button x:Name="AddStreetPathsButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Add paths to all streets and connect matching endpoints" Click="AddStreetPaths_Click">
                 <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="28" Height="28"/>
             </Button>

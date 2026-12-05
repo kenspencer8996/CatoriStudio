@@ -43,6 +43,7 @@ public sealed class CommunityEdgeStreetController : IDisposable
     }
     public void Begin()
     {
+        view.Controller.Buildings.Cancel();
         view.Controller.Input.Cancel();
         view.CommunitySurface.CloseToolPanels();
         IsPlacing = true;

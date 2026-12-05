@@ -202,6 +202,7 @@ public static class CommunityDesignerChecks
             Check(view.FontSize == 14, "Community Designer tool fonts are fourteen pixels", results);
             CommunityGenerationChecks.Run(view, results);
             CommunityStreetNetworkChecks.Run(view, results);
+            CommunityFinishingChecks.Run(view, results);
             view.Close();
             string legacyCommunityFixture = Path.Combine(AppContext.BaseDirectory, "Acceptance", "User-saved-network.json");
             string legacyJson = File.ReadAllText(legacyCommunityFixture);

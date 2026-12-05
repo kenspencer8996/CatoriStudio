@@ -14,6 +14,10 @@ public partial class CreateCommunityDialog : Window
     {
         Controller.Apply();
     }
+    private void Counts_LostFocus(object sender, RoutedEventArgs e)
+    {
+        Controller.SyncSpacingCounts();
+    }
     private void Apply_Click(object sender, RoutedEventArgs e)
     {
         Controller.Apply();

@@ -35,9 +35,26 @@ public partial class CommunityDesignerWindow : Window
     {
         ArmProperties.DataContext = ComponentArmList.SelectedItem;
     }
+    private void AddBuilding_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.Buildings.Open(false);
+    }
+    private void PopulateLots_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.Buildings.Open(true);
+    }
+    private void FurnishHouses_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.Buildings.FurnishHouses();
+    }
+    private void StreetSpacing_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.EditSpacing();
+    }
     private void AddStreetPaths_Click(object sender, RoutedEventArgs e)
     {
         Controller.EdgeStreets.Cancel();
+        Controller.Buildings.Cancel();
         Controller.Routes.AddAll();
     }
     private void AddOutsideStreets_Click(object sender, RoutedEventArgs e)
@@ -74,6 +91,12 @@ public partial class CommunityDesignerWindow : Window
     }
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Escape && Controller.Buildings.IsPlacing)
+        {
+            Controller.Buildings.Cancel();
+            e.Handled = true;
+            return;
+        }
         if (e.Key == Key.Escape && Controller.EdgeStreets.IsPlacing)
         {
             Controller.EdgeStreets.Cancel();

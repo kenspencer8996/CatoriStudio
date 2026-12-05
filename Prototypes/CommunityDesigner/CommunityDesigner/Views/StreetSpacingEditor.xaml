@@ -1,0 +1,33 @@
+<UserControl x:Class="CommunityDesigner.Views.StreetSpacingEditor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" FontSize="14" Background="#E8EDF2">
+    <StackPanel>
+        <TextBlock Text="Street spacing (feet, center to center)" FontWeight="Bold" Margin="0,8"/>
+        <RadioButton x:Name="EvenStreetSpacingRadio" Content="Even spacing" GroupName="StreetSpacingMode" IsChecked="True" Checked="Mode_Changed"/>
+        <StackPanel x:Name="EvenStreetSpacingFields" Margin="0,6,0,10">
+            <TextBlock Text="Gap between cross-street rows (Y)"/>
+            <TextBox x:Name="RowGapInput" Text="480"/>
+            <TextBlock Text="Gap between edge-street columns (X)"/>
+            <TextBox x:Name="ColumnGapInput" Text="480"/>
+            <TextBlock Text="Row center Y / column center X"/>
+            <TextBox x:Name="RowCenterInput" Text="0"/>
+            <TextBox x:Name="ColumnCenterInput" Text="0"/>
+        </StackPanel>
+        <RadioButton x:Name="SpecificStreetPositionsRadio" Content="Specific row and column positions" GroupName="StreetSpacingMode" Checked="Mode_Changed"/>
+        <StackPanel x:Name="SpecificStreetPositionFields" IsEnabled="False" Margin="0,6,0,0">
+            <TextBlock Text="Cross-street rows: Y position"/>
+            <DataGrid x:Name="RowPositionsGrid" Height="115" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Row" Binding="{Binding Number}" IsReadOnly="True" Width="65"/>
+                    <DataGridTextColumn Header="Y (ft)" Binding="{Binding Position, ValidatesOnExceptions=True}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="Edge-street columns: X position" Margin="0,8,0,0"/>
+            <DataGrid x:Name="ColumnPositionsGrid" Height="115" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Column" Binding="{Binding Number}" IsReadOnly="True" Width="65"/>
+                    <DataGridTextColumn Header="X (ft)" Binding="{Binding Position, ValidatesOnExceptions=True}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+        <TextBlock Text="Positions must increase in row/column order. Minimum gap: 190 ft for connected intersection components." TextWrapping="Wrap" Margin="0,8"/>
+    </StackPanel>
+</UserControl>

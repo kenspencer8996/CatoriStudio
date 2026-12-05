@@ -1,0 +1,26 @@
+<Window x:Class="CommunityDesigner.Views.StreetSpacingDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CommunityDesigner.Views" xmlns:world="clr-namespace:ModelDesignerSharpDX.Views;assembly=ModelDesignerSharpDX" Title="Street spacing" Width="1200" Height="830" MinWidth="950" MinHeight="650" FontSize="14" Background="#E8EDF2" WindowStartupLocation="CenterOwner" Closed="Dialog_Closed">
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="340"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,14,0">
+            <StackPanel>
+                <local:StreetSpacingEditor x:Name="ExistingSpacingEditor"/>
+                <TextBlock Text="Rows run east–west (Y); columns run north–south (X). Apply previews the whole layout. OK accepts it; Cancel keeps the open design unchanged." TextWrapping="Wrap" Margin="0,12"/>
+            </StackPanel>
+        </ScrollViewer>
+        <world:ModelWorldSharpDXUC x:Name="SpacingPreview" Grid.Column="1" IsEditing="False" ShowToolButtons="False"/>
+        <TextBlock x:Name="SpacingStatus" Grid.Row="1" Grid.ColumnSpan="2" TextWrapping="Wrap" Margin="0,10"/>
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="ApplySpacingButton" Content="Apply" Width="100" Margin="5" Padding="8" Click="Apply_Click"/>
+            <Button x:Name="AcceptSpacingButton" Content="OK" Width="100" Margin="5" Padding="8" Click="Ok_Click" IsDefault="True"/>
+            <Button x:Name="CancelSpacingButton" Content="Cancel" Width="100" Margin="5" Padding="8" Click="Cancel_Click" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

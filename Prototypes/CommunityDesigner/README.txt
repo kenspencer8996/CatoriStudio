@@ -36,3 +36,7 @@ inventory and architect-controlled Studio integration instructions.
 
 Street network toolbar controls (all-street paths, connected outside perimeter,
 edge selection and click-to-place) are documented in STREET-NETWORK-CONTROLS.txt.
+
+Spacing for new/existing layouts, smart straight-road intersection insertion,
+building population and Modern house furniture: see COMMUNITY-SPACING-BUILDINGS.txt.
+That file also lists remaining Building Designer and 3D keyframe architecture work.
