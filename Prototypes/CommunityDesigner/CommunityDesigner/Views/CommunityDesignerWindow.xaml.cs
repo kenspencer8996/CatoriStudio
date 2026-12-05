@@ -35,6 +35,23 @@ public partial class CommunityDesignerWindow : Window
     {
         ArmProperties.DataContext = ComponentArmList.SelectedItem;
     }
+    private void AddStreetPaths_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.EdgeStreets.Cancel();
+        Controller.Routes.AddAll();
+    }
+    private void AddOutsideStreets_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.Perimeter.Add();
+    }
+    private void AddEdgeStreet_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.EdgeStreets.Begin();
+    }
+    private void EdgeStreet_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        Controller?.EdgeStreets?.Select();
+    }
     private void CreateCommunity_Click(object sender, RoutedEventArgs e)
     {
         Controller.CreateCommunity();
@@ -57,6 +74,12 @@ public partial class CommunityDesignerWindow : Window
     }
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Escape && Controller.EdgeStreets.IsPlacing)
+        {
+            Controller.EdgeStreets.Cancel();
+            e.Handled = true;
+            return;
+        }
         if (e.Key == Key.Delete && Keyboard.FocusedElement is not System.Windows.Controls.Primitives.TextBoxBase && Keyboard.FocusedElement is not System.Windows.Controls.DataGridCell && !ComponentPointsGrid.IsKeyboardFocusWithin)
         {
             Controller.Editing.Delete();

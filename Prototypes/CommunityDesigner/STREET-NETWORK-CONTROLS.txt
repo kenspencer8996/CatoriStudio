@@ -1,0 +1,87 @@
+Community Designer — street network controls
+
+New toolbar controls
+1. Add paths to all streets and connect matching endpoints (PNG path icon).
+   Generates missing lane/pedestrian routes on every ordinary street/intersection.
+   Joins free, touching, opposite-facing compatible road endpoints automatically,
+   including manually added streets. Uses the existing native connection/path engine.
+   Opens the existing Paths editor so routes and keyframes can be inspected/edited.
+   Preserves route IDs, targets, durations, edited coordinates and keyframes.
+   Repeated clicks do not duplicate routes or endpoint metadata. Roads are not moved
+   to bridge gaps, and ambiguous/mismatched contacts require a proper intersection.
+2. Add connected outside streets around the community (PNG block icon).
+   Builds a closed four-sided perimeter outside the entire current design footprint,
+   including lots and other models, with 300-foot default-road-length clearance.
+   Adds ordinary native street segments, four native two-arm corners, and native
+   T-junctions/extensions for exposed, compatible axis-aligned street ends. Path
+   connections include both perimeter components and the original street ends.
+   All new components remain individually selectable/editable/removable and save
+   in the same .community.json document. Existing component transforms stay intact.
+   Existing outside streets prevent duplicate perimeter generation. Empty designs
+   are rejected. Junction spacing requires 190 feet; endpoints on different levels
+   are rejected. Blocked, angled or dimension-incompatible ends are left unchanged
+   and the status explains that limitation. New corners and connectors are named
+   distinctly in the selector. An operation failure rolls back the original scene.
+3. Add an edge street (PNG straight-street icon).
+   Click the button, then click the design surface under the crosshair. Inserts a
+   normal north–south 300-foot street with default dimensions centered at the click.
+   Escape cancels without inserting anything. The normal name, dimensions, position,
+   rotation, route and deletion tools apply. Touching compatible ends auto-connect.
+4. Edge streets selector.
+   Lists individual edge segments and outside components. Selecting a row selects
+   that component on the surface and opens its existing properties. Selection also
+   follows surface clicks. New LayoutRole metadata persists classification across
+   renaming and save/reopen. Older generated Edge street names remain recognized.
+
+Architecture / changed-file inventory
+New application controllers:
+  CommunityRouteController.cs — coordinate all-street regeneration and path editor.
+  CommunityEdgeStreetController.cs — edge selector sync, placement and cancellation.
+  CommunityPerimeterController.cs — snapshot geometry, generate/apply/rollback perimeter.
+New generation / geometry / planning services and models:
+  CommunityStreetPieces.cs — extracted native placement/path generation, shared by
+    existing community generation and the new perimeter; contains no UI logic.
+  CommunityEndpointConnections.cs — deterministic unambiguous aligned endpoint matches.
+  CommunityPerimeterGenerator.cs — pure perimeter/corner/T-junction/connector generation.
+  CommunityPerimeterEntrances.cs — compatible exposed entrances and collision checks.
+  CommunityStreetRoles.cs — edge/outside classification, including legacy names.
+  CommunityOccupiedArea.cs — copied scene footprint input; no renderer dependency.
+  CommunityPerimeterNode.cs — temporary corner/entrance planning data.
+New tests:
+  CommunityStreetNetworkChecks.cs — bulk path operations, ownership, connectivity,
+    overlaps, persistence, duplicate prevention and edge selection/placement/editing.
+Modified application files:
+  Views/CommunityDesignerWindow.xaml — PNG buttons and named edge selector in XAML.
+  Views/CommunityDesignerWindow.xaml.cs — minimal forwarding handlers and Escape.
+  Controllers/CommunityDesignerController.cs — construct/dispose network controllers.
+  Controllers/CommunityInputController.cs — prioritize armed edge placement clicks.
+  Controllers/CommunityConnectionController.cs — ConnectAligned and RefreshRoutes
+    reuse native path generation without moving existing components.
+  Services/CommunityStreetGenerator.cs — persist Cross/Edge role; extracted Add into
+    CommunityStreetPieces without changing existing layout geometry.
+  Services/CommunityDesignerChecks.cs — invoke the new network acceptance checks.
+Modified prototype shared files:
+  Models/StreetBlockDefinition.cs — optional LayoutRole authoring property, serialized
+    through the existing source-generated JSON context; no new street type.
+  Services/StreetPathGeneration.cs — Regenerate retains already-current point objects
+    rather than clearing/reinserting every point, avoiding redundant bulk redraws.
+Documentation: README.txt links these notes; this file records behavior/integration.
+
+Verification
+Build CommunityDesigner.sln; run CommunityDesigner.exe --check from this directory.
+The complete suite now contains 142 checks, including all prior 114 checks.
+Full shared-library rebuild has the previously documented 30 nullable warnings;
+there are no new warnings in the network feature files.
+Visual verification: click Add Edge Street, place on the surface, add the connected
+perimeter with two street entrances, invoke the all-street path button, and select
+the original edge street from the combo box to inspect its normal properties.
+The final path button also opens the existing editor, covered by the acceptance test.
+
+Studio integration
+All work remains inside the standalone prototype on codex/create-community.
+No Studio/game source has been changed. For architect-authorized promotion, copy
+the application files above into the architect-owned Community Designer project;
+merge LayoutRole and the Regenerate guard into Studio-owned shared sources. Keep
+the XAML PNG resources and normal scene persistence APIs. There are no new packages,
+external project/source links, animation engines or generated-game modifications.
+Build/test in Studio after promotion as required by the existing integration rules.

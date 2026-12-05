@@ -33,3 +33,6 @@ game files were changed for this standalone rename.
 Create Community now provides automatic editable layouts, isolated preview and
 industrial lots. See CREATE-COMMUNITY.txt for behavior, verification, changed-file
 inventory and architect-controlled Studio integration instructions.
+
+Street network toolbar controls (all-street paths, connected outside perimeter,
+edge selection and click-to-place) are documented in STREET-NETWORK-CONTROLS.txt.

@@ -26,7 +26,7 @@ public static class CommunityStreetGenerator
                     arm.Centerline.Points[0].X *= reach / 300;
                     arm.Centerline.Points[0].Y *= reach / 300;
                 }
-                Add(plan, junction, x, y, true);
+                CommunityStreetPieces.Add(plan, junction, x, y, true);
             }
         }
         for (int row = 0; row < ys.Length; row++)
@@ -54,6 +54,7 @@ public static class CommunityStreetGenerator
     {
         var block = StreetPresets.Create("Straight street");
         block.Name = name + " / segment " + number;
+        block.LayoutRole = horizontal ? "Cross" : "Edge";
         var street = block.Streets.Single();
         street.Name = name;
         double half = (end - start) / 2;
@@ -61,21 +62,6 @@ public static class CommunityStreetGenerator
         street.Centerline.Points[0].Y = horizontal ? 0 : -half;
         street.Centerline.Points[1].X = horizontal ? half : 0;
         street.Centerline.Points[1].Y = horizontal ? 0 : half;
-        Add(plan, block, horizontal ? (start + end) / 2 : fixedPosition, horizontal ? fixedPosition : (start + end) / 2, false);
-    }
-    private static void Add(CommunityGenerationPlan plan, StreetBlockDefinition block, double x, double y, bool junction)
-    {
-        StreetValidation.Validate(block);
-        var instance = new WorldModelInstance { Name = block.Name, ModelPath = StreetDocument.Encode(block), SourceYUp = false, X = x, Y = y };
-        var points = block.Streets.SelectMany(s => s.Centerline.Points).ToArray();
-        double margin = block.Streets.Max(s => StreetLayout.SidewalkInner(s) + s.SidewalkWidth);
-        var bounds = new Rect(points.Min(p => p.X) + x, points.Min(p => p.Y) + y, points.Max(p => p.X) - points.Min(p => p.X), points.Max(p => p.Y) - points.Min(p => p.Y));
-        if (!junction)
-        {
-            // Extend the road width perpendicular to its centerline only; endpoints touch junction mouths.
-            bounds = bounds.Width > bounds.Height ? new Rect(bounds.X, bounds.Y - margin, bounds.Width, 2 * margin) : new Rect(bounds.X - margin, bounds.Y, 2 * margin, bounds.Height);
-        }
-        plan.Streets.Add(new CommunityPlannedStreet(instance, block, bounds, junction));
-        plan.Paths.AddRange(StreetPathGeneration.Generate(block, instance.InstanceId, new TranslateTransform3D(x, y, 0)));
+        CommunityStreetPieces.Add(plan, block, horizontal ? (start + end) / 2 : fixedPosition, horizontal ? fixedPosition : (start + end) / 2, false);
     }
 }

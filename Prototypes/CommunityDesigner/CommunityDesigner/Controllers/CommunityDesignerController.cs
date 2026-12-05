@@ -15,6 +15,9 @@ public sealed class CommunityDesignerController : IDisposable
     private readonly CommunityDesignerWindow view;
     private Point dragStart;
     private bool disposed;
+    public CommunityRouteController Routes { get; }
+    public CommunityEdgeStreetController EdgeStreets { get; }
+    public CommunityPerimeterController Perimeter { get; }
     public CommunityLotEditingController LotEditing { get; }
     public CommunityCameraController Camera { get; }
     public CommunityComponentEditingController Editing { get; }
@@ -34,6 +37,9 @@ public sealed class CommunityDesignerController : IDisposable
         Hints = new CommunityHints(view, Connections);
         Files = new CommunityFileController(view, Connections);
         Input = new CommunityInputController(view, this);
+        Routes = new CommunityRouteController(view);
+        Perimeter = new CommunityPerimeterController(view);
+        EdgeStreets = new CommunityEdgeStreetController(view);
         view.CommunityToolbox.ItemsSource = CommunityToolboxCatalog.Items;
         view.Loaded += (_, _) => ResetPlacementCamera();
     }
@@ -134,6 +140,7 @@ public sealed class CommunityDesignerController : IDisposable
         Input.Cancel();
         Editing.Dispose();
         LotEditing.Dispose();
+        EdgeStreets.Dispose();
         Hints.Dispose();
         Connections.Dispose();
         ownership.Dispose();

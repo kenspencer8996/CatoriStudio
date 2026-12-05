@@ -1,7 +1,13 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 namespace ModelDesignerSharpDX.Models;
 public sealed class StreetBlockDefinition : StreetSettings
 {
+    // Optional authoring role; geometry and routes remain ordinary native streets.
+    public string LayoutRole
+    {
+        get;
+        set;
+    } = "";
     private int schemaVersion = 2;
     public int SchemaVersion
     {

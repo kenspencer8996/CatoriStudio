@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using System.Globalization;
 using System.Windows.Media.Media3D;
@@ -210,6 +210,13 @@ public static class StreetPathGeneration
             if (edited && !replaceEdited)
             {
                 preserved++;
+                continue;
+            }
+            // Bulk regeneration should not redraw every point on an already-current route.
+            if (Fingerprint(old) == Fingerprint(candidate))
+            {
+                old.StreetGeneratedFingerprint = Fingerprint(old);
+                updated++;
                 continue;
             }
             // Preserve identity, target, duration, style and keyframes even when explicitly replacing coordinates.

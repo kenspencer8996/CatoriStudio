@@ -109,6 +109,28 @@ public sealed class CommunityConnectionController : IDisposable
         }
         return street;
     }
+    public int ConnectAligned()
+    {
+        ValidateConnections();
+        var links = CommunityEndpointConnections.Match(Endpoints(), Connections);
+        // Generate/validate before recording links so an invalid pair cannot leave partial metadata.
+        foreach (var link in links)
+        {
+            var generated = CommunityConnectionRoutes.Generate(link, WorldStreet(link.FromInstanceId, link.FromStreetId), WorldStreet(link.ToInstanceId, link.ToStreetId));
+            StreetPathGeneration.Regenerate(world.Paths, generated, link.Id, false);
+            Connections.Add(link);
+        }
+        return links.Count;
+    }
+    public void RefreshRoutes()
+    {
+        ValidateConnections();
+        foreach (var link in Connections)
+        {
+            var generated = CommunityConnectionRoutes.Generate(link, WorldStreet(link.FromInstanceId, link.FromStreetId), WorldStreet(link.ToInstanceId, link.ToStreetId));
+            StreetPathGeneration.Regenerate(world.Paths, generated, link.Id, false);
+        }
+    }
     public void Disconnect(Guid instanceId)
     {
         foreach (var connection in Connections.Where(c => c.FromInstanceId == instanceId || c.ToInstanceId == instanceId).ToArray())

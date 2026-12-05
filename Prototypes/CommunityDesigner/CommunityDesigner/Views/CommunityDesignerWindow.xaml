@@ -27,7 +27,18 @@
             <Button x:Name="FrameCommunityButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Show all street components" Click="FrameAll_Click">
                 <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28" />
             </Button>
-            <TextBlock Text="Visual community — drag components, then arrange and connect" VerticalAlignment="Center" Margin="8,0"/>
+            <Button x:Name="AddStreetPathsButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Add paths to all streets and connect matching endpoints" Click="AddStreetPaths_Click">
+                <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="28" Height="28"/>
+            </Button>
+            <Button x:Name="AddOutsideStreetsButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Add connected outside streets around the community" Click="AddOutsideStreets_Click">
+                <Image Source="/CommunityDesigner;component/Images/block.png" Width="28" Height="28"/>
+            </Button>
+            <Button x:Name="AddEdgeStreetButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Add an edge street: click, then click the design surface" Click="AddEdgeStreet_Click">
+                <Image Source="/CommunityDesigner;component/Images/straight.png" Width="28" Height="28"/>
+            </Button>
+            <TextBlock Text="Edge streets" VerticalAlignment="Center" Margin="8,0,4,0"/>
+            <ComboBox x:Name="EdgeStreetSelector" Width="240" VerticalAlignment="Center" DisplayMemberPath="Name" SelectionChanged="EdgeStreet_SelectionChanged" ToolTip="Select an edge or outside street component to edit"/>
+            <TextBlock Text="Drag components to extend the community" VerticalAlignment="Center" Margin="8,0"/>
         </WrapPanel>
         <TextBlock x:Name="CommunityStatus" DockPanel.Dock="Bottom" Margin="8" TextWrapping="Wrap" Text="Drag street components onto the surface. Select and drag to move; use the existing Widgets controls to rotate. Right-click to edit properties or duplicate."/>
         <Border DockPanel.Dock="Right" Width="260" Background="#F4F7FA" BorderBrush="#BCC9D5" BorderThickness="1" Padding="8">
