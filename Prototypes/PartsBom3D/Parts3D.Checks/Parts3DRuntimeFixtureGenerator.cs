@@ -56,6 +56,7 @@ public static class Parts3DRuntimeFixtureGenerator
                     }
                     try
                     {
+                        Require(ModelDesignerSharpDX.Parts.Part3DSceneDocument.Read("").Recipes.Count == 0 && ModelDesignerSharpDX.Parts.Part3DSceneDocument.ReadInstances(" \r\n\t").Count == 0, "The exported runtime accepts absent optional parts scene data");
                         var world = _view.World3D;
                         var root = world.Paths.Items.Single(path => path.InternalTraversal is not null);
                         var after = world.Paths.Items.Single(path => path.PathId == root.InternalTraversal!.ResumePathId);

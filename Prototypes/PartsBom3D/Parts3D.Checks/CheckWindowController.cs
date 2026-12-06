@@ -22,6 +22,7 @@ public sealed class CheckWindowController
         }
         try
         {
+            Part3DEmptySceneChecks.Run(Check);
             Parts3DChecks.Run(Check);
             Parts3DAutoChecks.Run(Check);
             Parts3DSyncChecks.Run(Check);

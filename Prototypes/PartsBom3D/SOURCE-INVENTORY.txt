@@ -1383,3 +1383,5 @@ Studio.Common/GameTimer.cs
 Studio.Common/Studio.Common.csproj
 Studio.Common/XInputController.cs
 Verify.ps1
+Parts3D.Checks/Part3DEmptySceneChecks.cs
+EMPTY-SCENE-JSON-FIX.txt
