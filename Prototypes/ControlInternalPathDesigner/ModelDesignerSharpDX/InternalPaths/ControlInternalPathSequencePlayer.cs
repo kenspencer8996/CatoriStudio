@@ -11,6 +11,7 @@ public sealed class ControlInternalPathSequencePlayer : IDisposable
     private readonly FrameworkElement context;
     private readonly Guid ownerId;
     private readonly Guid travelerId;
+    private readonly bool manageTraveler;
     private readonly ControlInternalPathDefinition definition;
     private readonly ControlInternalPathSequence sequence;
     private readonly IReadOnlyList<ControlInternalPathStepPlan> plan;
@@ -23,6 +24,8 @@ public sealed class ControlInternalPathSequencePlayer : IDisposable
     private bool stepping;
     private bool disposed;
     private bool cleanupQueued;
+    public WorldPathPlayer? CurrentPlayer => current;
+    public event Action<ControlInternalPathLogEntry>? Logged;
     public Guid ExecutionId {
         get;
         private set;
@@ -45,7 +48,7 @@ public sealed class ControlInternalPathSequencePlayer : IDisposable
     public ReadOnlyObservableCollection<ControlInternalPathLogEntry> Log { get; }
     public event Action? ProgressChanged;
     public event Action<ControlInternalPathEvent>? EventReported;
-    public ControlInternalPathSequencePlayer(ModelWorld world, FrameworkElement context, Guid ownerId, Guid travelerId, ControlInternalPathDefinition definition, Guid sequenceId)
+    public ControlInternalPathSequencePlayer(ModelWorld world, FrameworkElement context, Guid ownerId, Guid travelerId, ControlInternalPathDefinition definition, Guid sequenceId, IEnumerable<WorldPathKeyframe>? inheritedKeyframes = null, bool manageTraveler = true)
     {
         if (ownerId == travelerId)
         {
@@ -55,21 +58,19 @@ public sealed class ControlInternalPathSequencePlayer : IDisposable
         this.context = context;
         this.ownerId = ownerId;
         this.travelerId = travelerId;
+        this.manageTraveler = manageTraveler;
         this.definition = ControlInternalPathDocument.Clone(definition);
         sequence = this.definition.Sequences.Single(item => item.SequenceId == sequenceId);
         plan = ControlInternalPathCompiler.Compile(this.definition, sequenceId, ownerId, travelerId);
+        ControlInternalPathInheritedKeyframes.Apply(plan, inheritedKeyframes ?? Array.Empty<WorldPathKeyframe>(), travelerId);
         _ = world.GetControl(travelerId);
-        IKeyframeAnimatable owner = world.GetControl(ownerId);
-        foreach (var binding in sequence.Events.Concat(sequence.Steps.SelectMany(step => step.Events)))
-        {
-            KeyframeCommands.Validate(owner, KeyframeCommands.Read(binding.ActionJson));
-        }
-        foreach (var frame in plan.SelectMany(step => step.Path.Keyframes))
-        {
-            KeyframeCommands.Validate(owner, KeyframeCommands.Read(frame.Json));
-        }
+        ControlInternalPathActionValidation.Validate(world, ownerId, sequence, plan);
         processor = new ControlInternalPathEventProcessor(world);
-        processor.Logged += entry => log.Add(entry);
+        processor.Logged += entry =>
+        {
+            log.Add(entry);
+            Logged?.Invoke(entry);
+        };
         processor.Reported += entry => EventReported?.Invoke(entry);
         processor.ActionExecuted += target =>
         {
@@ -101,6 +102,10 @@ public sealed class ControlInternalPathSequencePlayer : IDisposable
         {
             world.GetControl(ownerId).Actions.Reset();
         }
+        if (manageTraveler)
+        {
+            world.GetControl(travelerId).Actions.Reset();
+        }
         log.Clear();
         LastError = null;
         ExecutionId = Guid.NewGuid();
@@ -120,7 +125,7 @@ public sealed class ControlInternalPathSequencePlayer : IDisposable
         var runner = new PathKeyframeRunner(step.Path.Keyframes.Select(frame => new PathKeyframeTrigger(frame.PositionPercent, _ =>
         {
             ElapsedSeconds = step.StartSeconds + frame.PositionPercent / 100 * step.Path.Seconds;
-            Guard(() => processor.Execute(ownerId, frame.Json, Event(ControlInternalPathEventKind.StepEntered, true)));
+            Guard(() => processor.Execute(frame.TargetInstanceId == Guid.Empty ? ownerId : frame.TargetInstanceId, frame.Json, Event(ControlInternalPathEventKind.StepEntered, true)));
             return Task.CompletedTask;
         })));
         current = new WorldPathPlayer(world.GetControl(travelerId), step.Path, percent => runner.Advance(percent, 0, false, context), coordinateSpace);
@@ -134,7 +139,7 @@ public sealed class ControlInternalPathSequencePlayer : IDisposable
         {
             return;
         }
-        current.Play();
+        current.Play(false);
         if (State == ControlInternalPathPlaybackState.Paused)
         {
             current.Pause();
@@ -279,6 +284,11 @@ public sealed class ControlInternalPathSequencePlayer : IDisposable
         {
             world.GetControl(ownerId).Actions.Reset();
         }
+        if (manageTraveler && world.Items.Any(item => item.InstanceId == travelerId))
+        {
+            world.GetControl(travelerId).Actions.Reset();
+            world.GetControl(travelerId).ApplyTransform();
+        }
         State = ControlInternalPathPlaybackState.Stopped;
         ElapsedSeconds = 0;
         ProgressChanged?.Invoke();
@@ -288,7 +298,7 @@ public sealed class ControlInternalPathSequencePlayer : IDisposable
         if (current is not null)
         {
             current.ProgressChanged -= Tick;
-            current.Dispose();
+            current.Dispose(false);
             current = null;
         }
     }
@@ -304,7 +314,10 @@ public sealed class ControlInternalPathSequencePlayer : IDisposable
         {
             disposed = true;
             world.Removing -= Stop;
-            Stop();
+            if (State != ControlInternalPathPlaybackState.Idle)
+            {
+                Stop();
+            }
         }
     }
 }

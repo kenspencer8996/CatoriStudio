@@ -6,7 +6,10 @@ public sealed class WorldPathDefinition : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
     [System.Text.Json.Serialization.JsonRequired]
-    public Guid PathId { get; set; } = Guid.NewGuid();
+    public Guid PathId {
+        get;
+        set;
+    } = Guid.NewGuid();
     public Guid? OwnerInstanceId
     {
         get;
@@ -48,13 +51,31 @@ public sealed class WorldPathDefinition : INotifyPropertyChanged
         get;
         set;
     }
+    public ModelDesignerSharpDX.InternalPaths.ControlInternalPathTraversal? InternalTraversal {
+        get;
+        set;
+    }
+    public ModelDesignerSharpDX.InternalPaths.WorldPathControlConnection? StartConnection {
+        get;
+        set;
+    }
+    public ModelDesignerSharpDX.InternalPaths.WorldPathControlConnection? EndConnection {
+        get;
+        set;
+    }
     private string name = "3D path";
     private string color = "DeepSkyBlue";
     private Guid targetInstanceId;
     private double seconds = 10;
     private bool alignToPath = true;
-    public ObservableCollection<WorldPathPoint> Points { get; set; } = new();
-    public ObservableCollection<WorldPathKeyframe> Keyframes { get; set; } = new();
+    public ObservableCollection<WorldPathPoint> Points {
+        get;
+        set;
+    } = new();
+    public ObservableCollection<WorldPathKeyframe> Keyframes {
+        get;
+        set;
+    } = new();
     public string Name
     {
         get => name;

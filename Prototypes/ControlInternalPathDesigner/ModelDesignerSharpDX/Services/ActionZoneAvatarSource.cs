@@ -7,7 +7,7 @@ public sealed class ActionZoneAvatarSource : IDisposable
 {
     private ModelScene? legacy;
     private ModelWorldSharpDXUC? world;
-    private WorldPathPlayer? observedPlayer;
+    private Guid observedExecution;
     public event Action? Changed;
     public event Action? ResetRequested;
     public void SetLegacy(ModelScene models)
@@ -29,7 +29,7 @@ public sealed class ActionZoneAvatarSource : IDisposable
         world = editor;
         world.Models.Changed += Notify;
         world.Playback.Changed += PlaybackChanged;
-        observedPlayer = world.Playback.Current;
+        observedExecution = world.Playback.ExecutionId;
     }
     public IEnumerable<ActionZoneAvatar> Read()
     {
@@ -53,9 +53,9 @@ public sealed class ActionZoneAvatarSource : IDisposable
     }
     private void PlaybackChanged()
     {
-        if (!ReferenceEquals(observedPlayer, world?.Playback.Current))
+        if (observedExecution != (world?.Playback.ExecutionId ?? Guid.Empty))
         {
-            observedPlayer = world?.Playback.Current;
+            observedExecution = world?.Playback.ExecutionId ?? Guid.Empty;
             ResetRequested?.Invoke();
         }
         Changed?.Invoke();

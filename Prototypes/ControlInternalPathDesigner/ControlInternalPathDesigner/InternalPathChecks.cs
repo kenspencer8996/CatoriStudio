@@ -68,6 +68,9 @@ public static class InternalPathChecks
             InternalPathSequenceChecks.Run(editor, Check);
             InternalPathEventChecks.Run(editor, Check);
             InternalPathPersistenceChecks.Run(editor, Check);
+            InternalPathInsertionChecks.Run(editor, Check);
+            InternalPathClockChecks.Run(editor, Check);
+            InternalPathPauseChecks.Run(Check);
             File.WriteAllLines("internal-path-checks.log", results);
             return 0;
         }

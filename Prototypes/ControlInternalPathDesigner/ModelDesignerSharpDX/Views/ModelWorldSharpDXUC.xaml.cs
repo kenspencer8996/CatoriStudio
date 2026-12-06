@@ -328,9 +328,12 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
         WorldPathsPanelOffset.X = Math.Clamp(WorldPathsPanelOffset.X + e.HorizontalChange, -Math.Max(0, ActualWidth - WorldPathsPanel.ActualWidth - 24), 0);
         WorldPathsPanelOffset.Y = Math.Clamp(WorldPathsPanelOffset.Y + e.VerticalChange, 0, Math.Max(0, ActualHeight - WorldPathsPanel.ActualHeight - 24));
     }
+    public ModelDesignerSharpDX.InternalPaths.WorldInternalPathController InternalPaths { get; private set; } = null!;
     private void InitializePaths()
     {
-        Playback = new WorldPathPlayback(Models);
+        Playback = new WorldPathPlayback(Models, this);
+        Playback.PathResolver = () => Paths.Items.ToArray();
+        InternalPaths = new ModelDesignerSharpDX.InternalPaths.WorldInternalPathController(this);
         wholePathDrag = new WorldPathDrag(EditorViewer.Viewport);
         pointDrag = new WorldPathPointDrag(EditorViewer.Viewport);
         keyframeEditing = new WorldKeyframeMarkerEditing(EditorViewer.Viewport);
@@ -350,6 +353,15 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
         EndPathPointDrag();
         Playback.Stop();
         Paths.Load(paths);
+        var internalDefinitions = ModelDesignerSharpDX.InternalPaths.ControlInternalPathSceneDocument.Read(json);
+        foreach (var model in Models.Items)
+        {
+            if (internalDefinitions.TryGetValue(model.InstanceId, out string? definition))
+            {
+                model.InternalPathDefinitionJson = definition;
+            }
+        }
+        InternalPaths.Refresh();
         if (ownsActionZones)
         {
             ActionZones.Load(ActionZoneDocument.Read(json));

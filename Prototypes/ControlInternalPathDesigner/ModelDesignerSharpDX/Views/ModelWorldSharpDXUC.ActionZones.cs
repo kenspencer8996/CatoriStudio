@@ -68,6 +68,6 @@ public partial class ModelWorldSharpDXUC
     }
     public string SavePathsAndActionZones()
     {
-        return ActionZoneDocument.WriteWorld(WorldPathSerialization.Write(Paths.Items), ActionZones.Items, Models.Items.Where(model => model.IsAvatar).Select(model => model.InstanceId));
+        return ModelDesignerSharpDX.InternalPaths.ControlInternalPathSceneDocument.Write(ActionZoneDocument.WriteWorld(WorldPathSerialization.Write(Paths.Items), ActionZones.Items, Models.Items.Where(model => model.IsAvatar).Select(model => model.InstanceId)), Models.Items);
     }
 }

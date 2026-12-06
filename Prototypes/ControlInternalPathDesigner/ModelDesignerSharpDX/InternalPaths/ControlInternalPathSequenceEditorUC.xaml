@@ -48,6 +48,10 @@
       </Button>
     </WrapPanel>
     <TextBlock Text="Movement steps must meet at their endpoints. Pauses inherit the preceding position. Add as many movement and pause steps as needed." TextWrapping="Wrap" Margin="0,6" />
+    <Button x:Name="DesignateInternalConnectionsButton" Click="Connections_Click" ToolTip="Designate the selected sequence's first and last points as external entrance and exit" Padding="4" Margin="2" HorizontalAlignment="Left">
+      <Image Source="/ModelDesignerSharpDX;component/Images/Glossy Blue Path Editor Icon.png" Width="24" Height="24" />
+    </Button>
+    <TextBlock x:Name="InternalConnectionsStatus" TextWrapping="Wrap" />
     <local:ControlInternalPathActionEditorUC x:Name="InternalActionEditor" />
     <TextBlock x:Name="InternalSequenceStatus" TextWrapping="Wrap" Foreground="#22567D" />
   </StackPanel>

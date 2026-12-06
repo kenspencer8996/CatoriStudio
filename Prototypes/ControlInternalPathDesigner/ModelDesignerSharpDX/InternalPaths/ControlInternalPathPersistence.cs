@@ -71,6 +71,10 @@ public static class ControlInternalPathPersistence
             {
                 throw new ArgumentException("Steps require unique identifiers and valid event/keyframe collections.");
             }
+            if (sequence.Entrance is not null || sequence.Exit is not null)
+            {
+                ControlInternalPathConnections.Validate(definition, sequence);
+            }
             foreach (var step in sequence.Steps)
             {
                 ControlInternalPathActions.Validate(step.Events, step);

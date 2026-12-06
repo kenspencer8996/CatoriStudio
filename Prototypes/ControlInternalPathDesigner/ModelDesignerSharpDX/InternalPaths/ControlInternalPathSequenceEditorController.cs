@@ -24,6 +24,14 @@ public sealed class ControlInternalPathSequenceEditorController
         view.InternalSequenceNameInput.DataContext = Selected;
         view.InternalSequenceStepsGrid.ItemsSource = Selected?.Steps;
         RefreshActions();
+        view.InternalConnectionsStatus.Text = Selected?.Entrance is null ? "No external connections designated." : Selected.Entrance.Name + " / " + Selected.Exit?.Name;
+    }
+    public void DesignateConnections()
+    {
+        Commit();
+        var sequence = Selected ?? throw new InvalidOperationException("Choose a sequence.");
+        ControlInternalPathConnections.Designate(editor!.Capture(), sequence);
+        view.InternalConnectionsStatus.Text = sequence.Entrance!.Name + " / " + sequence.Exit!.Name;
     }
     public void RefreshActions()
     {

@@ -21,6 +21,7 @@
             <MenuItem x:Name="WorldContextMoveY" Header="Move on Y" Tag="Y" Click="ContextMove_Click" />
             <MenuItem x:Name="WorldContextMoveZ" Header="Move on Z" Tag="Z" Click="ContextMove_Click" />
             <MenuItem x:Name="WorldContextMoveXY" Header="Move on XY" Tag="XY" Click="ContextMove_Click" />
+            <MenuItem x:Name="WorldControlInternalPaths" Header="Control internal paths…" Click="ControlInternalPaths_Click" />
             <MenuItem x:Name="WorldAddOwnedPath" Header="Add Path (if missing)" Click="AddOwnedPath_Click" />
             <MenuItem x:Name="WorldContextSize" Header="Show size" Click="ContextSize_Click" />
             <MenuItem x:Name="WorldContextFit" Header="Fit selected object" Click="ContextFit_Click" />

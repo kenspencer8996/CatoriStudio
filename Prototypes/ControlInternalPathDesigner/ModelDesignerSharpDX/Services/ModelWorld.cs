@@ -11,6 +11,7 @@ namespace ModelDesignerSharpDX.Services;
 public sealed partial class ModelWorld : IDisposable
 {
     private readonly ModelDesignerSharpDXUC viewer;
+    internal System.Windows.FrameworkElement AnimationContext => viewer;
     private readonly ObservableCollection<WorldModelInstance> items = new();
     private readonly Dictionary<Guid, ModelInstanceControl> instances = new();
     private bool loading;

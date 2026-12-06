@@ -41,6 +41,8 @@ public static class WorldObjectClipboard
         WorldPathSerialization.Validate(data.Paths);
         WorldAttachment.Validate(data.Models);
         var ids = data.Models.ToDictionary(m => m.InstanceId, _ => Guid.NewGuid());
+        var pathIds = data.Paths.ToDictionary(path => path.PathId, _ => Guid.NewGuid());
+        ModelDesignerSharpDX.InternalPaths.ControlInternalPathClipboard.Remap(data.Paths, ids, pathIds);
         var definitionIds = new Dictionary<Guid, Dictionary<Guid, Guid>>();
         foreach (var model in data.Models)
         {
@@ -87,7 +89,7 @@ public static class WorldObjectClipboard
                 frame.TargetInstanceId = ids.GetValueOrDefault(frame.TargetInstanceId);
                 frame.AutomaticOwnerInstanceId = frame.AutomaticOwnerInstanceId is Guid ownerId ? ids.GetValueOrDefault(ownerId) : null;
             }
-            path.PathId = Guid.NewGuid();
+            path.PathId = pathIds[path.PathId];
             path.Name += " copy";
             path.TargetInstanceId = ids.GetValueOrDefault(path.TargetInstanceId);
             if (path.StreetInstanceId is Guid owner)

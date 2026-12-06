@@ -14,6 +14,14 @@ public sealed class ControlInternalPathSequence : INotifyPropertyChanged
         get;
         set;
     } = new();
+    public ControlInternalPathConnection? Entrance {
+        get;
+        set;
+    }
+    public ControlInternalPathConnection? Exit {
+        get;
+        set;
+    }
     private string name = "Internal sequence";
     public string Name
     {

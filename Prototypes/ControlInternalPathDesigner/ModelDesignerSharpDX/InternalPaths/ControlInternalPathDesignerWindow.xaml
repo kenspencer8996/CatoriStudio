@@ -1,0 +1,14 @@
+<Window x:Class="ModelDesignerSharpDX.InternalPaths.ControlInternalPathDesignerWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ModelDesignerSharpDX.InternalPaths" Title="Control Internal Path Designer" Width="1450" Height="900" Background="#E8EDF2" Closed="Designer_Closed">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Background="#E8EDF2" Margin="6">
+      <Button x:Name="ApplyControlInternalDefinitionButton" Click="Apply_Click" ToolTip="Associate the reusable definition with the selected Studio control" Padding="5" Margin="3">
+        <Image Source="/ModelDesignerSharpDX;component/Images/world-save.png" Width="30" Height="30" />
+      </Button>
+      <Button x:Name="InsertControlInternalSequenceButton" Click="Insert_Click" ToolTip="Apply and insert the selected sequence into the previously selected external path" Padding="5" Margin="3">
+        <Image Source="/ModelDesignerSharpDX;component/Images/Glossy Blue Path Editor Icon.png" Width="30" Height="30" />
+      </Button>
+      <TextBlock x:Name="InternalDesignerApplyStatus" Text="Save associates this definition with the selected control. Insert splits the selected external route at its designated entrance and exit." TextWrapping="Wrap" MaxWidth="950" VerticalAlignment="Center" />
+    </StackPanel>
+    <local:ControlInternalPathEditorUC x:Name="HostedInternalPathEditor" />
+  </DockPanel>
+</Window>

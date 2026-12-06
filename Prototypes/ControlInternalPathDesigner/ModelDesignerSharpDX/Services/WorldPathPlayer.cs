@@ -21,6 +21,7 @@ public sealed class WorldPathPlayer : Animatable, IDisposable
     public bool IsPaused { get; private set; }
     public bool IsActive => clock is not null;
     public double Progress { get; private set; }
+    public double Seconds => path.Seconds;
     public double PathLength => distances[^1];
     public string PathName => path.Name;
     public event Action? ProgressChanged;
@@ -65,8 +66,15 @@ public sealed class WorldPathPlayer : Animatable, IDisposable
     }
     public void Play()
     {
+        Play(true);
+    }
+    public void Play(bool resetActions)
+    {
         DisposeClock();
-        target.Actions.Reset();
+        if (resetActions)
+        {
+            target.Actions.Reset();
+        }
         var animation = new Point3DAnimationUsingKeyFrames
         {
             Duration = TimeSpan.FromSeconds(path.Seconds),
@@ -199,13 +207,20 @@ public sealed class WorldPathPlayer : Animatable, IDisposable
     }
     public void Dispose()
     {
+        Dispose(true);
+    }
+    public void Dispose(bool restoreTarget)
+    {
         DisposeClock();
         if (coordinateSpace is not null)
         {
             coordinateSpace.Changed -= CoordinateFrameChanged;
         }
-        target.Actions.Reset();
-        target.ApplyTransform();
+        if (restoreTarget)
+        {
+            target.Actions.Reset();
+            target.ApplyTransform();
+        }
     }
     private void DisposeClock()
     {

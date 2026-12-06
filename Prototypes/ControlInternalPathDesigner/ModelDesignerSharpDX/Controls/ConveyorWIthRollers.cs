@@ -18,6 +18,7 @@ namespace ModelDesignerSharpDX.Controls
             new Point3D(Length / 2, 0, Height + .9)
         };
             private bool resumeKeyframeRollers;
+    private bool keyframesPaused;
     public List<string> GetActions()
     {
         return new() { "Start", "Stop", "SetSpeed", "Reverse" };
@@ -31,9 +32,17 @@ namespace ModelDesignerSharpDX.Controls
             switch (command.Action.ToLowerInvariant())
             {
                 case "start":
-                    Start();
+                    if (keyframesPaused)
+                    {
+                        resumeKeyframeRollers = true;
+                    }
+                    else
+                    {
+                        Start();
+                    }
                     break;
                 case "stop":
+                    resumeKeyframeRollers = false;
                     Stop();
                     break;
                 case "setspeed":
@@ -47,11 +56,20 @@ namespace ModelDesignerSharpDX.Controls
     }
     public void PauseKeyframes()
     {
-        resumeKeyframeRollers = IsRunning;
-        Stop();
+        if (!keyframesPaused)
+        {
+            resumeKeyframeRollers = IsRunning;
+            keyframesPaused = true;
+            Stop();
+        }
     }
     public void ResumeKeyframes()
     {
+        if (!keyframesPaused)
+        {
+            return;
+        }
+        keyframesPaused = false;
         if (resumeKeyframeRollers)
         {
             Start();
@@ -59,6 +77,7 @@ namespace ModelDesignerSharpDX.Controls
     }
     public void ResetKeyframes()
     {
+        keyframesPaused = false;
         resumeKeyframeRollers = false;
         Stop();
     }

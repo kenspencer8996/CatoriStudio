@@ -23,6 +23,7 @@ public class RollingRobot3D : GroupModel3D, IKeyframeAnimatable, IKeyframePlayba
     }
     private readonly KeyframeTweenPlayer keyframeTweens = new();
     private bool resumeKeyframeWheels;
+    private bool keyframesPaused;
     public List<string> GetActions()
     {
         return new() { "RobotStart", "RobotStop", "RobotTurnHead", "RobotLeftArm", "RobotRightArm", "RobotOpenGrippers", "RobotCloseGrippers" };
@@ -38,9 +39,17 @@ public class RollingRobot3D : GroupModel3D, IKeyframeAnimatable, IKeyframePlayba
             switch (command.Action.ToLowerInvariant())
             {
                 case "robotstart":
-                    Start();
+                    if (keyframesPaused)
+                    {
+                        resumeKeyframeWheels = true;
+                    }
+                    else
+                    {
+                        Start();
+                    }
                     break;
                 case "robotstop":
+                    resumeKeyframeWheels = false;
                     Stop();
                     break;
                 case "robotturnhead":
@@ -63,12 +72,21 @@ public class RollingRobot3D : GroupModel3D, IKeyframeAnimatable, IKeyframePlayba
     }
     public void PauseKeyframes()
     {
-        resumeKeyframeWheels = IsRunning;
-        Stop();
+        if (!keyframesPaused)
+        {
+            resumeKeyframeWheels = IsRunning;
+            keyframesPaused = true;
+            Stop();
+        }
         keyframeTweens.Pause();
     }
     public void ResumeKeyframes()
     {
+        if (!keyframesPaused)
+        {
+            return;
+        }
+        keyframesPaused = false;
         if (resumeKeyframeWheels)
         {
             Start();
@@ -77,6 +95,7 @@ public class RollingRobot3D : GroupModel3D, IKeyframeAnimatable, IKeyframePlayba
     }
     public void ResetKeyframes()
     {
+        keyframesPaused = false;
         keyframeTweens.Reset();
         resumeKeyframeWheels = false;
         Stop();

@@ -10,6 +10,12 @@ public sealed class WorldModelInstance : INotifyPropertyChanged
     public double[] AttachmentTransform { get; set; } = Array.Empty<double>();
     public string ModelPath { get; set; } = "";
     public bool SourceYUp { get; set; } = true;
+    private string internalPathDefinitionJson = "";
+    public string InternalPathDefinitionJson
+    {
+        get => internalPathDefinitionJson;
+        set => Set(ref internalPathDefinitionJson, value);
+    }
     private bool isAvatar;
     public bool IsAvatar
     {

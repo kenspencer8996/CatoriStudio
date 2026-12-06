@@ -1,37 +1,72 @@
-Control Internal Path Designer
+Control Internal Path Designer — completed phases 1–5
 
-Phase 1 completed: reusable ModelDesignerSharpDX.InternalPaths.ControlInternalPathEditorUC, dedicated controller, live native/OBJ/GLB control preview, existing camera and path editor, named/identified internal paths, control-owned action testing, local-coordinate capture and attached paths following translation/rotation/nonuniform scale. Local coordinates are feet at the definition's authored reference size; the reference scales retain consistent reuse across differently sized instances.
+The reusable designer is ModelDesignerSharpDX.InternalPaths.ControlInternalPathEditorUC.
+The standalone application is ControlInternalPathDesigner/ControlInternalPathDesigner.csproj.
+Development and testing were performed in the prototype tree. Verified source was then promoted into C:\Development\Gaming\Catori2026\Catori.Studio with backups and baseline comparisons.
 
-Build: dotnet build ControlInternalPathDesigner.sln
-Checks: ControlInternalPathDesigner.exe --check, working directory solution root.
-Phase 1 result: build succeeded; 13 checks passed. The native renderer's existing nullable warnings remain.
+Use in Studio
+1. Select the external route in the Paths panel and assign its traveling object.
+2. Right-click the control and choose “Control internal paths…”.
+3. Draw/edit local paths in the existing SharpDX path editor. Add named movement and pause steps, durations, event actions and keyframes. Supported actions come from the selected control's GetActions().
+4. Use the test controls to play, pause, stop, restart or advance by seconds. The log includes control instance, sequence, step, traveler and execution IDs.
+5. Designate the sequence's first and last points as external entrance and exit. The external route must approach the entrance, meet the exit later, and continue beyond both points. Connections are checked within 0.1 foot. Ambiguous intersections and disconnected sequences are rejected before mutation.
+6. Apply associates the definition with the selected control. Insert replaces the route interval with the internal program and creates the continuing external segment. Save the Studio scene to retain both. JSON Open/Save/Save As also support standalone reusable definitions.
 
-Implementation inventory
-ModelDesignerSharpDX/InternalPaths/ControlInternalPath.cs and ControlInternalPathDefinition.cs: stable reusable path identities, local points, selected control and reference-size metadata.
-ControlInternalPathCoordinates.cs: conversion between control-relative feet and the existing preview transform.
-ControlInternalPathJsonContext.cs: source-generated serialization metadata for isolated definition cloning.
-ControlInternalPathEditorUC.xaml and .xaml.cs: reusable XAML surface and minimal forwarding handlers.
-ControlInternalPathEditorController.cs: preview/control setup, owned-path editing, local capture, stable local/runtime identity mapping and interface-based action tests.
-ControlInternalPathDesigner/App.xaml, App.xaml.cs, MainWindow.xaml, MainWindow.xaml.cs, MainWindowController.cs and ControlPreviewAssetChoice.cs: thin standalone host and preview asset picker. The picker identifies assets only; processing contains no control-specific dispatch.
-ControlInternalPathDesigner/InternalPathChecks.cs: real-control actions, local feet, transform following, point editing/deletion, stable identifiers and independent editor instances.
-The ModelDesignerSharpDX, CatoriInterfaces and CatoriShared source projects are solution-owned copies of the verified existing libraries. All project references stay inside this solution; no Studio/project links were created.
+Completed behavior
+Phase 1: live native/OBJ/GLB control preview, camera tools, existing point/path editing, named/stable path IDs and owner-local coordinates following translation, rotation and nonuniform scale.
+Phase 2: arbitrary ordered movement/pause sequences, inherited pause positions, step editing/reordering, connection validation and existing-clock time stepping.
+Phase 3: sequence/step/pause events, interface-only keyframe dispatch, GetActions-based editing and validation, context-rich logs and shared PathKeyframeRunner crossings.
+Phase 4: independent sample playback, play/pause/stop/restart/advance, current step and elapsed/remaining time, atomic JSON save/open/modify and independent per-instance execution state.
+Phase 5: named local entrance/exit definitions, atomic external split/insertion, existing keyframe preservation/remapping, continuing external playback, transform-following connections, scene persistence, connected copy/paste identity remapping, Studio window/context integration and matching generated runtime.
 
-Remaining requested phases (not yet complete)
-2. Ordered connected movement/pause steps and step editing. Extend the existing WorldPathPlayer to support an explicitly stationary duration and owner-local coordinates; use its existing WPF keyframe animation clock, not a new animation engine. Add a sequence orchestrator which compiles each generic step into existing path playback.
-3. Generic step/sequence/pause events with control, sequence, step and traveler IDs. Event bindings and path/pause keyframes call IKeyframeAnimatable.ExecuteKeyframe; editor choices use GetActions. Use the existing shared path keyframe runner.
-4. Test object, play/pause/stop/restart/time step, current step and timing, execution log, JSON save/open/modify, validation and independent runtime state.
-5. Generic local entrance/exit connection declarations, projection/splitting of authored external paths, insertion of internal movement/pause steps, resumed external travel, Studio context/editor integration and matching generated-runtime output. Preserve old paths/definitions and do not edit generated code as implementation.
+Architecture
+WorldPathPlayer remains the movement engine and uses its existing WPF Point3D keyframe clocks. Explicit stationary steps and a live coordinate-space adapter extend that engine. Sequence and connected-route players coordinate existing players; they do not interpolate movement themselves. Generic processing contains no concrete control tests, action enums or concrete action methods. ExecuteKeyframe(string json) owns all action execution. New views are XAML with dedicated controllers.
+External keyframes within the replaced interval map proportionally onto the internal movement distance; before/after frames are remapped onto their retained external segments. Pauses consume duration without movement. Linked playback preserves inherited traveler action state across step boundaries; stop/restart resets it. Conveyor and rolling-robot pause contracts are idempotent and honor actions authored while paused.
+The model runtime references the existing solution-owned CatoriInterfaces and CatoriShared projects. Runtime export rebinds both to the generated project's dependency graph. Studio emits explicit route/program/connection initializers; runtime code does not interpret Studio layout metadata.
 
-Development branch: codex/control-internal-path-designer.
-A local commit is created after each built and tested phase. Remote pushes are pending confirmation of the configured GitHub destination after automatic approval review rejected code egress to an unconfirmed remote.
+Verification
+Standalone prototype: 70 passing checks, including real WPF-clock completion, control-local editing, movement/pause events and keyframes, persistence, independent instances, external insertion/resumption, inherited action lifetime and conveyor/robot pause contracts.
+Full production Studio solution: build succeeds with zero errors; existing warnings remain.
+Actual production assemblies: 100 Studio regression/integration checks and 70 designer checks pass.
+Freshly exported standalone runtime: build succeeds and 5 end-to-end checks pass for pause entry, inherited keyframes, context IDs, resumed travel and stable single completion.
+No generated game project was edited as the implementation. Runtime verification uses a newly generated isolated fixture.
 
-Phase 2 completed: ordered, named movement/pause steps, editable durations, add/delete/reorder and multiple sequences. The compiler enforces connected movement endpoints and inherited pause positions. WorldPathPlayer now supports explicitly stationary paths and an optional live coordinate-space contract while retaining its existing constructor and WPF keyframe clock. Time stepping uses that same clock. The independent coordinate-space adapter follows control transforms during playback/pauses and respects traveler attachment frames. There is no separate movement engine.
-Phase 2 verification: solution builds; 25 checks pass. Includes exact 2/5/2 timing, stationary pause midpoint, live transform following while paused, movement midpoint, unchanged ordinary world coordinates, step reordering/deletion, multiple sequences and invalid connection/leading-pause rejection.
-Phase 2 changed files: InternalPaths/ControlInternalPathStepKind.cs, ControlInternalPathStep.cs, ControlInternalPathSequence.cs and ControlInternalPathStepPlan.cs define generic authoring/runtime planning data. ControlInternalPathCompiler.cs validates/compiles connected steps. ControlInternalPathCoordinateSpace.cs and Services/IWorldPathCoordinateSpace.cs adapt existing control frames generically. ControlInternalPathSequenceEditorUC.xaml/.xaml.cs and its dedicated controller provide step UI. ControlInternalPathDefinition, root editor view/controller and source-generated metadata integrate sequences. Models/WorldPathDefinition.cs and Services/WorldPathPlayer.cs extend the existing engine for stationary/local paths. ControlInternalPathDesigner/InternalPathSequenceChecks.cs extends the acceptance suite.
-The GitHub repository destination has now been explicitly confirmed by the user. Community Designer commit 6dd8419 and phase 1 commit f2b93c5 were pushed successfully.
+Source and promotion inventory
+STUDIO-INTERNAL-PATH-MANIFEST.txt lists every promoted source/resource file. StudioIntegration/ contains the tested Studio generator changes and source-export acceptance helpers. The main prototype contains all new reusable library source, UI and application tests. Acceptance/ contains reproducible saved definitions/models/routes. All solution project references stay within their owning solution tree.
+Studio-before-internal-paths/ preserves replaced production files; StudioIntegrationBackup/ preserves the original prototype integration baseline. These local backups and build/acceptance outputs are excluded from Git.
 
-Phase 3 completed: generic sequence/step/pause event bindings, dedicated XAML event/keyframe editor, supported actions from GetActions and interface-only execution. ControlInternalPathSequencePlayer orchestrates existing WorldPathPlayer clocks and shared PathKeyframeRunner; it introduces no movement engine. Each execution uses cloned definitions and a unique execution ID. Logs identify control, sequence, step and traveler. Build succeeded; all 35 acceptance checks passed, including exact event order, pause crossing, identities and preflight rejection of unsupported actions/event scopes.
-Changed/new files: InternalPaths/ControlInternalPathEventKind, Event, LogEntry, EventBinding, EventProcessor, Actions, Document, PlaybackState, SequencePlayer and ActionEditorUC/controller define and execute events without control dispatch. Sequence/Step/Compiler integrate event and keyframe collections. Root editor provides actual GetActions; sequence view/controller binds event editing. ModelDesignerSharpDX references the solution-owned CatoriShared runner. InternalPathEventChecks verifies runtime behavior.
+File responsibilities
+InternalPaths/ControlInternalPathConnection and Connections: named local entrance/exit references and endpoint validation.
+InternalPaths/ControlInternalPathTraversal, Insertion and InheritedKeyframes: reusable linked program metadata, atomic geometric splitting and preserved frame remapping.
+InternalPaths/WorldPathControlConnection, WorldPathProgram and WorldInternalPathController: live anchors, preflight graph/action validation and world integration.
+InternalPaths/WorldConnectedPathPlayer: existing-clock external/internal/continuing playback coordination.
+InternalPaths/ControlInternalPathActionValidation: preflight interface action validation without creating playback or changing scene state.
+InternalPaths/ControlInternalPathClipboard: explicit identity remapping for copied connected groups.
+InternalPaths/ControlInternalPathSceneDocument: definition associations in the existing scene/path envelope.
+InternalPaths/ControlInternalPathDesignerWindow.xaml/.xaml.cs and controller: reusable Studio host with apply/insert commands.
+InternalPaths/ControlInternalPathSequence, SequenceEditorUC/controller and Persistence: connection authoring and validation integration.
+InternalPaths/ControlInternalPathSequencePlayer: inherited frames, exposed current player/log forwarding and retained traveler state between steps.
+Models/WorldModelInstance and WorldPathDefinition: persisted definition/connection metadata.
+Services/WorldPathPlayer: optional continuation lifecycle while preserving original APIs/default behavior.
+Services/WorldPathPlayback: connected graph execution, stable execution identity, time advance and logs; ordinary paths remain supported.
+Services/ModelWorld: existing WPF animation context for playback.
+Services/WorldObjectClipboard: remap connected programs through the dedicated helper.
+Services/ActionZoneAvatarSource: observe stable playback identity across internal step changes.
+Views/ModelWorldSharpDXUC.xaml, .xaml.cs, .Hosting.cs, .ActionZones.cs and .InternalPaths.cs: named context command, lifecycle and scene envelope integration.
+Controls/ConveyorWIthRollers and RollingRobot3D: control-owned idempotent pause/resume and paused action intent.
+ModelDesignerSharpDX.csproj: existing CatoriShared project dependency.
+Objects/CodeGenerators/ControlInternalPathCodeGenerator: dedicated explicit connection/program source emission.
+Objects/CodeGenerators/ModelWorldPathGeneration and ModelWorldGeneration: integrate emitted programs and reusable model definition associations.
+Objects/CodeGenerators/ModelSceneRuntimeExporter: rebind both shared runtime dependencies.
+ControlInternalPathDesigner/InternalPathInsertionChecks, ClockChecks and PauseChecks: phase 5 acceptance and regression coverage.
+StudioIntegration/BuildingDesigner.Checks helpers: actual Studio scene/copy/apply/generator/export checks and isolated runtime fixture generation.
 
-Phase 4 completed: reusable JSON read/write/open/atomic save, explicit schema/identity validation, PNG file toolbar, dedicated file controller and test playback XAML/controller. Play/pause/stop/restart/positive time step, selected step, elapsed/remaining time, event/keyframe log and custom OBJ/GLB sample selection all use the phase 3 orchestrator and existing WPF clock. Invalid or missing authored identities are rejected; draft definitions remain editable and are compiled before playback. Build succeeded; 46 checks passed, including persistence modify/reopen and simultaneous independent instances.
-Phase 4 file inventory: InternalPaths/ControlInternalPathPersistence handles format/validation/atomic writes; FileController handles dialogs; TestUC.xaml/.xaml.cs/TestController provide sample and transport UI. Root editor XAML/codebehind/controller integrate file and test surfaces plus lifecycle invalidation. Definition/Path/Sequence/Step/EventBinding require persisted IDs. Images/world-open, world-save and world-save-as reuse existing project PNG artwork. InternalPathPersistenceChecks exercises files and actual designer controllers.
+Commits
+Community Designer: 6dd8419 (220 checks).
+Phase 1: f2b93c5 (13 checks).
+Phase 2: a7aceac (25 checks).
+Phase 3: 37748ff (35 checks).
+Phase 4: 157487d (46 checks).
+Phase 5: the final phase commit on codex/control-internal-path-designer.
+
+GitHub destination confirmed by the user: https://github.com/kenspencer8996/CatoriStudio.git.

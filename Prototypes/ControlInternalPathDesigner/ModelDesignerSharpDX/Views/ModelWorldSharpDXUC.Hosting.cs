@@ -129,6 +129,7 @@ public partial class ModelWorldSharpDXUC
         Models.TransformChanged -= UpdateHandles;
         Models.Changed -= StopForModelEdit;
         Playback.Dispose();
+        InternalPaths.Dispose();
         Interaction.End();
         Models.Dispose();
         EditorViewer.RemoveObject(handles);

@@ -1,0 +1,137 @@
+{
+  "Version": 1,
+  "DefinitionId": "207fdd89-f018-4f3e-a352-022b936d236b",
+  "Name": "Paint booth internal paths",
+  "Control": {
+    "InstanceId": "321b0823-33a5-4ff3-be32-4cc565bf7a06",
+    "ParentInstanceId": "00000000-0000-0000-0000-000000000000",
+    "AttachmentTransform": [],
+    "ModelPath": "builtin:paintmachine",
+    "SourceYUp": false,
+    "InternalPathDefinitionJson": "",
+    "IsAvatar": false,
+    "Name": "Paint booth",
+    "IsVisible": true,
+    "X": 0,
+    "Y": 0,
+    "Z": 0,
+    "RotationX": 0,
+    "RotationY": 0,
+    "RotationZ": 0,
+    "ScaleX": 2.3300970442300253,
+    "ScaleY": 1.1650485221150126,
+    "ScaleZ": 1.1650485221150126
+  },
+  "ReferenceScaleX": 1.1650485221150126,
+  "ReferenceScaleY": 1.1650485221150126,
+  "ReferenceScaleZ": 1.1650485221150126,
+  "Sequences": [
+    {
+      "SequenceId": "df8cf871-2a9c-4c5f-90f2-fe5da1587ed8",
+      "Events": [
+        {
+          "BindingId": "4f67ef4d-b703-4d09-9332-851b2007ccdf",
+          "Kind": 0,
+          "ActionJson": "ShowObject"
+        }
+      ],
+      "Entrance": {
+        "ConnectionId": "4c43e4d0-5261-4589-a641-c2a6cc29e3b4",
+        "Name": "Entrance",
+        "PathId": "3829c8db-3a19-4172-8ddc-09c91e8ce6a3",
+        "PointIndex": 0
+      },
+      "Exit": {
+        "ConnectionId": "76a0c069-4f6d-4678-8ec8-afa1fc810df2",
+        "Name": "Exit",
+        "PathId": "42e9e725-bc57-46e5-97ec-66bf020dc992",
+        "PointIndex": 1
+      },
+      "Name": "Entrance, process, exit",
+      "Steps": [
+        {
+          "StepId": "4c9f96a1-d9ad-42b4-9b18-a15f44836ee1",
+          "Events": [],
+          "Keyframes": [],
+          "Name": "Entrance",
+          "Kind": 0,
+          "PathId": "3829c8db-3a19-4172-8ddc-09c91e8ce6a3",
+          "Seconds": 2
+        },
+        {
+          "StepId": "991f1de1-a004-497c-96cf-0b1aec4dad24",
+          "Events": [
+            {
+              "BindingId": "f22766fc-59dc-4d6f-8744-cbe6f8b1fa86",
+              "Kind": 3,
+              "ActionJson": "StartPainting"
+            },
+            {
+              "BindingId": "8e47e041-195d-4556-acd5-a11146a914fe",
+              "Kind": 4,
+              "ActionJson": "StopPainting"
+            }
+          ],
+          "Keyframes": [
+            {
+              "PositionPercent": 50,
+              "Action": "StopPainting",
+              "ParametersJson": "",
+              "TargetInstanceId": "00000000-0000-0000-0000-000000000000",
+              "AutomaticOwnerInstanceId": null,
+              "Angle": 0,
+              "Duration": 0
+            }
+          ],
+          "Name": "Processing",
+          "Kind": 1,
+          "PathId": "00000000-0000-0000-0000-000000000000",
+          "Seconds": 5
+        },
+        {
+          "StepId": "eddbf417-6ace-4a0a-bd9e-ee4d145922e8",
+          "Events": [],
+          "Keyframes": [],
+          "Name": "Exit",
+          "Kind": 0,
+          "PathId": "42e9e725-bc57-46e5-97ec-66bf020dc992",
+          "Seconds": 2
+        }
+      ]
+    }
+  ],
+  "Paths": [
+    {
+      "PathId": "3829c8db-3a19-4172-8ddc-09c91e8ce6a3",
+      "Name": "Entrance",
+      "Points": [
+        {
+          "X": 4.440892098500626E-16,
+          "Y": 1.0408340855860843E-17,
+          "Z": 2.9999999999999996
+        },
+        {
+          "X": 2.000000000000001,
+          "Y": 1.0408340855860843E-17,
+          "Z": 2.9999999999999996
+        }
+      ]
+    },
+    {
+      "PathId": "42e9e725-bc57-46e5-97ec-66bf020dc992",
+      "Name": "Exit",
+      "Points": [
+        {
+          "X": 2.000000000000001,
+          "Y": 1.0408340855860843E-17,
+          "Z": 2.9999999999999996
+        },
+        {
+          "X": 4.000000000000001,
+          "Y": 1.0408340855860843E-17,
+          "Z": 2.9999999999999996
+        }
+      ]
+    }
+  ]
+}
