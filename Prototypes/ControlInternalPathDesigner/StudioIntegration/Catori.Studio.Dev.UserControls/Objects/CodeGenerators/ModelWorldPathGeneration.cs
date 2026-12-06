@@ -43,6 +43,7 @@ public static class ModelWorldPathGeneration
                 output.AppendLine("    StreetGeneratedFingerprint = " + Literal(path.StreetGeneratedFingerprint) + ",");
             }
             output.AppendLine("    Name = " + Literal(path.Name) + ",");
+            output.AppendLine("    AutoNameFromControl = " + (path.AutoNameFromControl ? "true" : "false") + ",");
             output.AppendLine("    Color = " + Literal(path.Color) + ",");
             output.AppendLine("    TargetInstanceId = new System.Guid(" + Literal(path.TargetInstanceId.ToString()) + "),");
             output.AppendLine("    Seconds = " + Number(path.Seconds) + ",");

@@ -63,6 +63,11 @@ public sealed class WorldPathDefinition : INotifyPropertyChanged
         get;
         set;
     }
+    public bool AutoNameFromControl
+    {
+        get;
+        set;
+    }
     private string name = "3D path";
     private string color = "DeepSkyBlue";
     private Guid targetInstanceId;

@@ -1,3 +1,4 @@
+using ModelDesignerSharpDX.Services;
 using System.Text.Json;
 using System.Windows.Media.Media3D;
 using ModelDesignerSharpDX.Controllers;
@@ -61,7 +62,7 @@ public sealed class ControlInternalPathEditorController : IDisposable
                 var frame = ControlInternalPathCoordinates.Frame(view.PreviewWorld.Models.GetControl(Owner.InstanceId), definition);
                 foreach (var path in definition.Paths)
                 {
-                    var displayed = new WorldPathDefinition { Name = path.Name, OwnerInstanceId = Owner.InstanceId, Seconds = 2 };
+                    var displayed = new WorldPathDefinition { Name = path.Name, AutoNameFromControl = path.AutoNameFromControl, OwnerInstanceId = Owner.InstanceId, Seconds = 2 };
                     foreach (var point in path.Points)
                     {
                         var position = frame.Transform(point.Position);
@@ -72,7 +73,7 @@ public sealed class ControlInternalPathEditorController : IDisposable
                 }
             }
             view.PreviewWorld.Models.Select(Owner);
-            view.PreviewControlName.Text = source.Name;
+            view.PreviewControlName.DataContext = Owner;
             view.InternalControlActionSelector.ItemsSource = view.PreviewWorld.Models.GetControl(Owner.InstanceId).GetActions();
             view.PreviewWorld.FitWorld();
         }
@@ -86,7 +87,7 @@ public sealed class ControlInternalPathEditorController : IDisposable
     public WorldPathDefinition AddPath()
     {
         var owner = Owner ?? throw new InvalidOperationException("Load a control first.");
-        var path = new WorldPathDefinition { Name = "Internal path " + (localIdentities.Count + 1), OwnerInstanceId = owner.InstanceId, Seconds = 2 };
+        var path = new WorldPathDefinition { Name = WorldControlPathNames.Next(owner.Name, view.PreviewWorld.Paths.Items.Select(path => path.Name)), AutoNameFromControl = true, OwnerInstanceId = owner.InstanceId, Seconds = 2 };
         view.PreviewWorld.Paths.Items.Add(path);
         view.PreviewWorld.WorldPathSelector.SelectedItem = path;
         view.PreviewWorld.OpenPathsPanel();
@@ -112,6 +113,11 @@ public sealed class ControlInternalPathEditorController : IDisposable
             {
                 path.OwnerInstanceId = Owner.InstanceId;
                 path.TargetInstanceId = Guid.Empty;
+                if (!localIdentities.ContainsKey(path.PathId) && !path.AutoNameFromControl)
+                {
+                    path.Name = WorldControlPathNames.Next(Owner.Name, view.PreviewWorld.Paths.Items.Where(other => other != path).Select(other => other.Name));
+                    path.AutoNameFromControl = true;
+                }
                 localIdentities.TryAdd(path.PathId, Guid.NewGuid());
             }
             foreach (var id in localIdentities.Keys.Where(id => !view.PreviewWorld.Paths.Items.Any(path => path.PathId == id)).ToArray())
@@ -141,6 +147,7 @@ public sealed class ControlInternalPathEditorController : IDisposable
         {
             PathId = localIdentities[path.PathId],
             Name = path.Name,
+            AutoNameFromControl = path.AutoNameFromControl,
             Points = path.Points.Select(point =>
             {
                 var local = inverse.Transform(point.Position);

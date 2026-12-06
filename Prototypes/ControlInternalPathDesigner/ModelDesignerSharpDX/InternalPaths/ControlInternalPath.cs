@@ -13,6 +13,11 @@ public sealed class ControlInternalPath
         get;
         set;
     } = "Internal path";
+    public bool AutoNameFromControl
+    {
+        get;
+        set;
+    }
     public List<WorldPathPoint> Points
     {
         get;

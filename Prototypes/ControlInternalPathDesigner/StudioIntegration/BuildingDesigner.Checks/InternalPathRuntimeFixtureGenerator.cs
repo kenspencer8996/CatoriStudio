@@ -82,6 +82,7 @@ public static class InternalPathRuntimeFixtureGenerator
                         var world = _view.World3D;
                         var root = world.Paths.Items.Single(path => path.InternalTraversal is not null);
                         var link = root.InternalTraversal!;
+                        Require(world.Models.Items.Single(model => model.InstanceId == link.ControlInstanceId).Name == "RawConveyorL" && ControlInternalPathPersistence.Read(link.DefinitionJson).Paths[0].Name == "RawConveyorLPath1", "Generated runtime retains the control name and automatic internal path name");
                         var after = world.Paths.Items.Single(path => path.PathId == link.ResumePathId);
                         var expected = after.Points[^1].Position;
                         var log = new List<ControlInternalPathLogEntry>();

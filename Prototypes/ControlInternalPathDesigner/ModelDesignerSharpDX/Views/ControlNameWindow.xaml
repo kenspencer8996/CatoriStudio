@@ -1,0 +1,12 @@
+<Window x:Class="ModelDesignerSharpDX.Views.ControlNameWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Set control name" Width="430" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" Background="#E8EDF2" Loaded="NameWindow_Loaded">
+  <StackPanel Margin="16">
+    <TextBlock Text="Control name" FontWeight="Bold" />
+    <TextBox x:Name="ControlNameInput" Margin="0,8" />
+    <TextBlock Text="Use letters, digits and underscores, for example RawConveyorL. Generated paths use this name followed by Path1, Path2, and so on." TextWrapping="Wrap" />
+    <TextBlock x:Name="ControlNameValidation" Foreground="#A82020" TextWrapping="Wrap" Margin="0,8" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button x:Name="SaveControlNameButton" Content="Save" IsDefault="True" Click="SaveName_Click" MinWidth="80" Margin="4" Padding="6" />
+      <Button x:Name="CancelControlNameButton" Content="Cancel" IsCancel="True" MinWidth="80" Margin="4" Padding="6" />
+    </StackPanel>
+  </StackPanel>
+</Window>

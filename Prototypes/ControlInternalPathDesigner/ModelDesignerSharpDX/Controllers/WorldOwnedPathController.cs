@@ -38,7 +38,7 @@ public sealed class WorldOwnedPathController : IDisposable
         {
             return null;
         }
-        var path = new WorldPathDefinition { Name = model.Name + " centerline", OwnerInstanceId = model.InstanceId };
+        var path = new WorldPathDefinition { Name = WorldControlPathNames.Next(model.Name, view.Paths.Items.Select(path => path.Name)), AutoNameFromControl = true, OwnerInstanceId = model.InstanceId };
         foreach (var point in provider.Centerline)
         {
             var position = control.Transform.Transform(point);

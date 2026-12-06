@@ -20,7 +20,7 @@
               <Image Source="/ModelDesignerSharpDX;component/Images/world-save-as.png" Width="24" Height="24" />
             </Button>
           </WrapPanel>
-          <TextBlock x:Name="PreviewControlName" Text="Load a control to begin" TextWrapping="Wrap" />
+          <TextBlock x:Name="PreviewControlName" Text="{Binding Name, TargetNullValue=Load a control to begin}" TextWrapping="Wrap" />
           <WrapPanel Margin="0,12">
             <Button x:Name="AddInternalPathButton" Click="AddPath_Click" ToolTip="Add a named internal path and open the existing path editor" Padding="6" Margin="2">
               <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="30" Height="30" />

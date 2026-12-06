@@ -70,3 +70,5 @@ Phase 4: 157487d (46 checks).
 Phase 5: the final phase commit on codex/control-internal-path-designer.
 
 GitHub destination confirmed by the user: https://github.com/kenspencer8996/CatoriStudio.git.
+
+Control naming follow-up completed: right-click Set name; generated control-based internal/provider path names, rename propagation and persisted automatic naming metadata. Production Studio builds; 79 designer, 101 Studio and 6 generated-runtime checks pass. See CONTROL-NAMING-COMPLETED.txt and CONTROL-NAMING-STUDIO-MANIFEST.txt for every changed file and its responsibility.

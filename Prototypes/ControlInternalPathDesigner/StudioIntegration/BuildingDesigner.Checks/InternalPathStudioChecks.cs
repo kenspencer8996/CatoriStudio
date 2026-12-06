@@ -17,6 +17,23 @@ public static class InternalPathStudioChecks
         world.LoadPaths(File.ReadAllText("internal-insertion-paths.json"));
         var owner = models.Single(model => !string.IsNullOrWhiteSpace(model.InternalPathDefinitionJson));
         var traveler = models.Single(model => model.InstanceId != owner.InstanceId);
+        var namedDefinition = ControlInternalPathPersistence.Read(owner.InternalPathDefinitionJson);
+        namedDefinition.Paths[0].Name = WorldControlPathNames.Prefix(owner.Name) + "Path1";
+        namedDefinition.Paths[0].AutoNameFromControl = true;
+        owner.InternalPathDefinitionJson = ControlInternalPathPersistence.Write(namedDefinition);
+        foreach (var path in world.Paths.Items)
+        {
+            if (path.InternalTraversal is { } link)
+            {
+                link.DefinitionJson = owner.InternalPathDefinitionJson;
+            }
+            foreach (var connection in new[] { path.StartConnection, path.EndConnection }.OfType<WorldPathControlConnection>())
+            {
+                connection.DefinitionJson = owner.InternalPathDefinitionJson;
+            }
+        }
+        WorldControlNaming.Rename(world, owner, "RawConveyorL");
+        check(ControlInternalPathPersistence.Read(owner.InternalPathDefinitionJson).Paths[0].Name == "RawConveyorLPath1" && ControlInternalPathPersistence.Read(world.Paths.Items[0].InternalTraversal!.DefinitionJson).Paths[0].Name == "RawConveyorLPath1", "Renaming a Studio control updates reusable and connected internal path names without changing execution IDs");
         var originalIds = world.Paths.Items.Select(path => path.PathId).ToArray();
         string saved = WorldSceneState.Capture(world);
         using (var reopened = new ModelWorldSharpDXUC())

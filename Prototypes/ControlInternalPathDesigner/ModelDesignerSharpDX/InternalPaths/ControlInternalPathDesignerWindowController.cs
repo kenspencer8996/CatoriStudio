@@ -19,11 +19,18 @@ public sealed class ControlInternalPathDesignerWindowController
     private ControlInternalPathDefinition Capture()
     {
         view.HostedInternalPathEditor.SequenceEditor.Controller.Commit();
-        return view.HostedInternalPathEditor.Controller.Capture();
+        var definition = view.HostedInternalPathEditor.Controller.Capture();
+        if (owner.Name != definition.Control.Name)
+        {
+            ModelDesignerSharpDX.Services.WorldControlNaming.ValidateName(world, owner, definition.Control.Name);
+        }
+        return definition;
     }
     public void Apply()
     {
-        string json = ControlInternalPathPersistence.Write(Capture());
+        var definition = Capture();
+        string json = ControlInternalPathPersistence.Write(definition);
+        ApplyName(definition);
         world.Playback.Stop();
         owner.InternalPathDefinitionJson = json;
         view.InternalDesignerApplyStatus.Text = "Definition associated with " + owner.Name + ". Save the Studio scene to retain it.";
@@ -36,8 +43,16 @@ public sealed class ControlInternalPathDesignerWindowController
         var prepared = ControlInternalPathInsertion.Prepare(world.Models, world.Paths.Items.ToArray(), path.PathId, owner.InstanceId, definition, sequence.SequenceId);
         world.Playback.Stop();
         world.Paths.Load(prepared);
+        ApplyName(definition);
         owner.InternalPathDefinitionJson = ControlInternalPathPersistence.Write(definition);
         view.InternalDesignerApplyStatus.Text = "Inserted " + sequence.Name + ". The external route resumes after internal processing. Save the Studio scene to retain the connections.";
+    }
+    private void ApplyName(ControlInternalPathDefinition definition)
+    {
+        if (owner.Name != definition.Control.Name)
+        {
+            ModelDesignerSharpDX.Services.WorldControlNaming.Rename(world, owner, definition.Control.Name);
+        }
     }
     public void Run(Action action)
     {
