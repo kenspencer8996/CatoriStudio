@@ -13,6 +13,16 @@ public sealed class ControlInternalPath
         get;
         set;
     } = "Internal path";
+    public double Seconds
+    {
+        get;
+        set;
+    } = 2;
+    public List<WorldPathKeyframe> Keyframes
+    {
+        get;
+        set;
+    } = new();
     public bool AutoNameFromControl
     {
         get;

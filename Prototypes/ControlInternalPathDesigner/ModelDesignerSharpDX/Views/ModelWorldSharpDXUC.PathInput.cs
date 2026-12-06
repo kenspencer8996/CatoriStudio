@@ -141,7 +141,7 @@ public partial class ModelWorldSharpDXUC
         if (force || axis != displayedDrawingAxis)
         {
             displayedDrawingAxis = axis;
-            WorldStatusText.Text = axis == "Z"
+            WorldStatusText.Text = axis != "XY"
                 ? "Drawing: side view — click along a vertical plane through the last point; right-click to finish."
                 : "Drawing: ground plane — click at the drawing height; right-click to finish.";
         }
@@ -162,7 +162,7 @@ public partial class ModelWorldSharpDXUC
         string axis = pointDrag.IsDragging ? pointDrag.EffectiveAxis
             : WorldPathPointDrag.ResolveAxis("Auto", EditorViewer.Viewport.Camera?.LookDirection ?? new Vector3D());
         displayedAutoAxis = axis;
-        WorldStatusText.Text = axis == "Z" ? "Auto — Altitude (Z)" : "Auto — Ground Plane (XY)";
+        WorldStatusText.Text = "Auto — " + axis + " editing plane";
     }
 
     private void World_RightMouseDown(object sender, MouseButtonEventArgs e)

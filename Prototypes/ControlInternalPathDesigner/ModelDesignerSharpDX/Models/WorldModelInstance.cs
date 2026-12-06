@@ -6,6 +6,9 @@ public sealed class WorldModelInstance : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
     public Guid InstanceId { get; set; } = Guid.NewGuid();
+    public Guid PartKey { get; set; }
+    public Guid PartRootInstanceId { get; set; }
+    public Guid PartInstanceKey { get; set; }
     public Guid ParentInstanceId { get; set; }
     public double[] AttachmentTransform { get; set; } = Array.Empty<double>();
     public string ModelPath { get; set; } = "";

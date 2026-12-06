@@ -1,0 +1,114 @@
+﻿<Window x:Class="Catori.Studio.Dev.UserControls.Views.SceneContainerWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Scene containers and geometry" Width="1500" Height="920" MinWidth="1100" MinHeight="650" Background="{DynamicResource MainGradient}" WindowStartupLocation="CenterOwner" WindowState="Maximized">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/CatoriApp.Resources;component/CatoriAppResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <HierarchicalDataTemplate x:Key="ContainerTreeTemplate" ItemsSource="{Binding Children}">
+                <TextBlock Text="{Binding Label}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TreeViewItem}}"/>
+            </HierarchicalDataTemplate>
+            <Style TargetType="Button">
+                <Setter Property="Background" Value="{DynamicResource ButtonBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ButtonForeground}"/>
+            </Style>
+            <Style TargetType="TreeViewItem">
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="IsExpanded" Value="True"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsProduct}" Value="True">
+                        <Setter Property="ContextMenuService.IsEnabled" Value="False"/>
+                    </DataTrigger>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter Property="Foreground" Value="Black"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="270" MinWidth="210"/>
+            <ColumnDefinition Width="5*"/>
+        </Grid.ColumnDefinitions>
+        <Border Grid.ColumnSpan="2" Background="#EAF1FA" BorderBrush="#AAB8C8" BorderThickness="1" Padding="8,5" Margin="0,0,0,10">
+            <DockPanel>
+                <Button x:Name="SceneToolbarNewButton" DockPanel.Dock="Right" Click="RepeatNew_Click" ToolTip="Repeat the last new container or child action" IsEnabled="False" Padding="8,3" Margin="12,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/NewItemicion.png" Width="24" Height="24" />
+                        <TextBlock Text="New" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Button>
+                <WrapPanel Orientation="Horizontal">
+                    <TextBlock x:Name="SceneToolbarSelection" Text="Select a container or child" MinWidth="190" MaxWidth="320" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#17324D"/>
+                    <Button x:Name="SceneToolbarDrawButton" Click="ToolbarDraw_Click" ToolTip="Draw selected geometry" Width="34" Height="32" Padding="3" Background="Transparent" IsEnabled="False">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/NewItemicion.png" Width="24" Height="24"/>
+                    </Button>
+                    <StackPanel x:Name="SceneToolbarGeometryPanel" Orientation="Horizontal" Margin="12,0,0,0" Visibility="Collapsed">
+                        <TextBlock Text="Geometry" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#17324D"/>
+                        <ComboBox x:Name="SceneToolbarGeometrySelector" SelectionChanged="ToolbarGeometry_SelectionChanged" Width="135" VerticalAlignment="Center" ToolTip="Geometry used when drawing the selected child"/>
+                    </StackPanel>
+                    <TextBlock Text="Rotation (degrees)" VerticalAlignment="Center" Margin="16,0,6,0" Foreground="#17324D"/>
+                    <TextBox x:Name="SceneToolbarRotationInput" Text="0" Width="72" VerticalAlignment="Center" KeyDown="ToolbarRotation_KeyDown" IsEnabled="False"/>
+                    <Button x:Name="SceneToolbarRotateButton" Click="ToolbarRotate_Click" ToolTip="Apply rotation to selection and its contents (or press Enter)" Width="34" Height="32" Padding="3" Margin="6,0,0,0" Background="Transparent" IsEnabled="False">
+                        <Image Source="/Catori.Studio.Dev.UserControls;component/Images/SaveIcon.png" Width="24" Height="24"/>
+                    </Button>
+                    <TextBlock Text="Zoom" VerticalAlignment="Center" Margin="16,0,6,0" Foreground="#17324D"/>
+                    <ComboBox x:Name="SceneToolbarZoomSelector" Width="90" VerticalAlignment="Center" SelectionChanged="SceneZoom_SelectionChanged" ToolTip="View zoom only. Fit shows the whole scene; percentages use original scene pixels. Ctrl+wheel also zooms."/>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Row="1" Margin="0,0,16,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <StackPanel Margin="0,0,0,8">
+                <TextBlock Text="Filter containers or shelves" Foreground="#17324D" Margin="0,0,0,4"/>
+                <TextBox x:Name="ContainerTreeFilterInput" TextChanged="ContainerTreeFilter_TextChanged" ToolTip="Enter part of a container or shelf name. Clear to show all." Padding="4"/>
+                <CheckBox x:Name="ShowContainerTreeItemsCheckBox" Content="Show items" IsChecked="True" Click="ShowContainerTreeItems_Click" ToolTip="Show or hide product items in the list" Foreground="#17324D" Margin="0,6,0,0"/>
+            </StackPanel>
+            <TreeView Grid.Row="1" x:Name="ContainerTree" ItemTemplate="{StaticResource ContainerTreeTemplate}" ContextMenuOpening="ContainerTreeContextMenuOpening" SelectedItemChanged="TreeSelected" MouseDoubleClick="TreeDoubleClick" PreviewMouseRightButtonDown="ContainerTreeRightClick" Background="#223744">
+                <TreeView.ContextMenu>
+                    <ContextMenu x:Name="ContainerRemovalContextMenu" Opened="ContainerRemovalMenuOpened">
+                        <MenuItem x:Name="NewRootContainerMenuItem" Header="New container" Click="New_Click" Visibility="Collapsed"/>
+                        <MenuItem x:Name="NewFeatureMenuItem" Header="New">
+                            <MenuItem x:Name="NewContainerMenuItem" Header="Container" Click="New_Click"/>
+                            <MenuItem x:Name="NewChildMenuItem" Header="Child feature" Click="NewGeometry_Click"/>
+                        </MenuItem>
+                        <MenuItem x:Name="DrawSelectedFeatureMenuItem" Header="Draw" Click="ToolbarDraw_Click"/>
+                        <MenuItem x:Name="CopyFeatureMenuItem" Header="Copy" Click="CopyFeature_Click"/>
+                        <MenuItem x:Name="EditFeatureMenuItem" Header="Edit" Click="EditFeature_Click"/>
+                        <MenuItem x:Name="DeleteChildMenuItem" Header="Delete child" Click="DeleteChild_Click"/>
+                        <Separator/>
+                        <MenuItem x:Name="RemoveContainerKeepChildrenMenuItem" Header="Remove container (keep children)" Click="DeleteKeep_Click"/>
+                        <MenuItem x:Name="RemoveContainerWithChildrenMenuItem" Header="Remove container and children" Click="DeleteChildren_Click"/>
+                    </ContextMenu>
+                </TreeView.ContextMenu>
+            </TreeView>
+        </Grid>
+        <DockPanel Grid.Row="1" Grid.Column="1">
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Button x:Name="CloseContainerWindowButton" DockPanel.Dock="Right" Content="Close" Click="Close_Click" Padding="12,6"/>
+                <TextBlock x:Name="ContainerStatus" Foreground="#17324D" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Right-click a container or shelf to Draw or Copy. Drag the blue top handle to move; corner handles resize containers. Children draw within their parent." Foreground="#17324D" Margin="0,0,0,10"/>
+            <Border Background="#20242A" ClipToBounds="True">
+                <ScrollViewer x:Name="ContainerSceneScrollViewer" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" CanContentScroll="False" SizeChanged="SceneZoom_SizeChanged" ScrollChanged="SceneZoom_ScrollChanged" PreviewMouseWheel="SceneZoom_MouseWheel">
+                    <Viewbox x:Name="ContainerSceneViewbox" Stretch="Uniform">
+                        <ContentControl x:Name="ContainerSceneHost"/>
+                    </Viewbox>
+                </ScrollViewer>
+            </Border>
+        </DockPanel>
+    </Grid>
+</Window>
+
+
+
+

@@ -1,0 +1,107 @@
+<Window FontSize="14" x:Class="StreetDesignerVisual.Views.StreetNetworkWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:h="http://helix-toolkit.org/wpf/SharpDX" xmlns:world="clr-namespace:ModelDesignerSharpDX.Views;assembly=ModelDesignerSharpDX" Title="Street Designer" Width="1500" Height="950" Background="#E8EDF2" WindowStartupLocation="CenterScreen" Closed="Window_Closed" PreviewKeyDown="Window_PreviewKeyDown" PreviewMouseLeftButtonDown="Window_MouseDown" PreviewMouseMove="Window_MouseMove" PreviewMouseLeftButtonUp="Window_MouseUp" LostMouseCapture="Window_LostMouseCapture">
+    <Window.Resources>
+        <h:GroupModel3D x:Key="NetworkSnapVisuals">
+            <h:PointGeometryModel3D Color="Cyan" Size="12,12" IsHitTestVisible="False"/>
+            <h:LineGeometryModel3D Color="Lime" Thickness="4" IsHitTestVisible="False"/>
+        </h:GroupModel3D>
+        <Style x:Key="ToolboxButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="5"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="8">
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <Button x:Name="OpenNetworkButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Open street network or import an existing street definition" Click="Open_Click">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28"/>
+            </Button>
+            <Button x:Name="SaveNetworkButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Save complete street network" Click="Save_Click">
+                <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="28" Height="28"/>
+            </Button>
+            <Button x:Name="SaveNetworkAsButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Save street network as a new file" Click="SaveAs_Click">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28"/>
+            </Button>
+            <Button x:Name="FrameNetworkButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="Show all street components" Click="FrameAll_Click">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="28" Height="28" />
+            </Button>
+            <TextBlock Text="Visual street network — drag components, then arrange and connect" VerticalAlignment="Center" Margin="8,0"/>
+        </WrapPanel>
+        <TextBlock x:Name="NetworkStatus" DockPanel.Dock="Bottom" Margin="8" TextWrapping="Wrap" Text="Drag street components onto the surface. Select and drag to move; use the existing Widgets controls to rotate. Right-click to edit properties or duplicate."/>
+        <Border DockPanel.Dock="Right" Width="260" Background="#F4F7FA" BorderBrush="#BCC9D5" BorderThickness="1" Padding="8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Selected component" FontWeight="Bold" Margin="3"/>
+                    <StackPanel x:Name="InstanceProperties">
+                        <TextBlock Text="Name"/>
+                        <TextBox x:Name="ComponentNameInput" Text="{Binding Name, UpdateSourceTrigger=LostFocus}"/>
+                        <TextBlock Text="X / Y / Z (ft)"/>
+                        <TextBox x:Name="ComponentXInput" Text="{Binding X, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+                        <TextBox x:Name="ComponentYInput" Text="{Binding Y, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+                        <TextBox x:Name="ComponentZInput" Text="{Binding Z, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+                        <TextBlock Text="Rotation Z (degrees)"/>
+                        <TextBox x:Name="ComponentRotationInput" Text="{Binding RotationZ, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+                    </StackPanel>
+                    <TextBlock Text="Street / intersection arm" Margin="0,12,0,3"/>
+                    <ListBox x:Name="ComponentArmList" Height="90" DisplayMemberPath="Name" SelectionChanged="Arm_SelectionChanged"/>
+                    <StackPanel x:Name="ArmProperties">
+                        <TextBlock Text="Road width (ft)"/>
+                        <TextBox x:Name="ComponentWidthInput" Text="{Binding Width, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+                        <TextBlock Text="Lanes"/>
+                        <TextBox x:Name="ComponentLanesInput" Text="{Binding Lanes, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+                        <TextBlock Text="Lane width (ft)"/>
+                        <TextBox x:Name="ComponentLaneWidthInput" Text="{Binding LaneWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+                        <TextBlock Text="Shoulder width (ft)"/>
+                        <TextBox x:Name="ComponentShoulderInput" Text="{Binding ShoulderWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+                        <TextBlock Text="Sidewalk width (ft)"/>
+                        <TextBox x:Name="ComponentSidewalkInput" Text="{Binding SidewalkWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+                        <CheckBox x:Name="ComponentCurvedInput" Content="Smooth centerline" IsChecked="{Binding Curved}"/>
+                        <DataGrid x:Name="ComponentPointsGrid" Height="135" AutoGenerateColumns="False" CanUserAddRows="False" ItemsSource="{Binding Centerline.Points}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="X" Binding="{Binding X, ValidatesOnExceptions=True}"/>
+                                <DataGridTextColumn Header="Y" Binding="{Binding Y, ValidatesOnExceptions=True}"/>
+                                <DataGridTextColumn Header="Z" Binding="{Binding Z, ValidatesOnExceptions=True}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                    <Button x:Name="ApplyComponentButton" Content="Apply dimensions and points" Click="Apply_Click" Margin="0,6"/>
+                    <Button x:Name="DuplicateComponentButton" Content="Duplicate component" Click="Duplicate_Click" Margin="0,3"/>
+                    <Button x:Name="DeleteComponentButton" Content="Delete component" Click="Delete_Click" Margin="0,3"/>
+                    <Button x:Name="AddAccessoryButton" Content="Add accessory at a street anchor…" Click="AddAccessory_Click" Margin="0,3"/>
+                    <CheckBox x:Name="EnableSnappingCheckBox" Content="Snap compatible endpoints" IsChecked="True" Checked="Snapping_Changed" Unchecked="Snapping_Changed" Margin="0,12,0,4"/>
+                    <Button x:Name="SnapComponentButton" Content="Snap selected component now" Click="Snap_Click" Margin="0,3"/>
+                    <Button x:Name="DisconnectComponentButton" Content="Disconnect selected component" Click="Disconnect_Click" Margin="0,3"/>
+                    <TextBlock Text="Cyan markers show free compatible endpoints. A green line previews the nearest snap within 35 ft. Release a move to align and connect. Moving a connected component away disconnects it." TextWrapping="Wrap" Margin="0,6"/>
+                    <TextBlock Text="Click a component to select it. Drag to move; use Widgets for rotation handles. Open Paths to edit routes and keyframes. Delete removes the selected component and its owned routes." TextWrapping="Wrap" Margin="0,12"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+        <Border DockPanel.Dock="Left" Width="180" Background="#F4F7FA" BorderBrush="#BCC9D5" BorderThickness="1" Padding="6">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="Street components" FontWeight="Bold" Margin="4"/>
+                    <TextBlock Text="Drag a picture to place it" TextWrapping="Wrap" Margin="4"/>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="StreetToolbox">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button x:Name="StreetComponentToolboxButton" Style="{StaticResource ToolboxButtonStyle}" ToolTip="{Binding ToolTip}" PreviewMouseLeftButtonDown="Toolbox_MouseDown" PreviewMouseMove="Toolbox_MouseMove">
+                                    <StackPanel>
+                                        <Image Source="{Binding IconSource}" Width="96" Height="70"/>
+                                        <TextBlock Text="{Binding Label}" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+        <Grid x:Name="SurfaceLayout" DragLeave="Surface_DragLeave">
+            <world:ModelWorldSharpDXUC x:Name="NetworkSurface" IsEditing="True" AllowDrop="True" PreviewDragOver="Surface_DragOver" PreviewDrop="Surface_Drop"/>
+            <Canvas x:Name="PlacementOverlay" IsHitTestVisible="False">
+                <Image x:Name="PlacementPreviewImage" Width="96" Height="70" Opacity="0.7" Visibility="Collapsed"/>
+            </Canvas>
+        </Grid>
+    </DockPanel>
+</Window>

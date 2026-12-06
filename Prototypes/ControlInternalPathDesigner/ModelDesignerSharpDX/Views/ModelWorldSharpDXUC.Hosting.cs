@@ -128,6 +128,7 @@ public partial class ModelWorldSharpDXUC
         Models.SelectionChanged -= SelectionChanged;
         Models.TransformChanged -= UpdateHandles;
         Models.Changed -= StopForModelEdit;
+        Parts.Dispose();
         Playback.Dispose();
         InternalPaths.Dispose();
         Interaction.End();

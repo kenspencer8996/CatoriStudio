@@ -164,6 +164,7 @@ public sealed class ModelInstanceControl : GroupModel3D, IKeyframeAnimatable
             control.ExecuteKeyframe(command.Json);
         }
     }
+    public event Action<Guid>? PoseChanged;
     public void ApplyPlaybackPose(Point3D position, double heading, double pitch)
     {
         var result = LocalTransform();
@@ -173,6 +174,7 @@ public sealed class ModelInstanceControl : GroupModel3D, IKeyframeAnimatable
         result.Children.Add(new TranslateTransform3D(position.X - Pivot.X, position.Y - Pivot.Y, position.Z - Pivot.Z));
         result.Children.Add(new MatrixTransform3D(AttachmentFrame));
         Transform = result;
+        PoseChanged?.Invoke(Definition.InstanceId);
     }
     public void ApplyTransform()
     {

@@ -28,9 +28,11 @@ public partial class ModelWorldSharpDXUC
         {
             return;
         }
-        WorldKeyframeTargetColumn.ItemsSource = Models.Items;
+        Guid host = SelectedPath?.ActionTargetInstanceId ?? Guid.Empty;
+        WorldKeyframeTargetColumn.ItemsSource = host == Guid.Empty ? Models.Items : Models.Items.Where(item => item.InstanceId == host).ToArray();
         var frameTarget = (WorldPathKeyframesGrid.SelectedItem as WorldPathKeyframe)?.TargetInstanceId ?? Guid.Empty;
         var model = Models.Items.FirstOrDefault(item => item.InstanceId == frameTarget);
+        model ??= Models.Items.FirstOrDefault(item => item.InstanceId == host);
         model ??= WorldPathTargetSelector.SelectedItem as WorldModelInstance;
         model ??= Models.Items.FirstOrDefault(item => item.InstanceId == SelectedPath?.TargetInstanceId);
         WorldKeyframeActionColumn.ItemsSource = WorldModelActionCatalog.Actions(model is null ? null : Models.GetControl(model.InstanceId))

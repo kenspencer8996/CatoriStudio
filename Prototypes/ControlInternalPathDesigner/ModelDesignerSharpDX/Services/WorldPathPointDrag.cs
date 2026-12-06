@@ -30,7 +30,7 @@ public sealed class WorldPathPointDrag
 
     public static string ResolveAxis(string selectedAxis, Vector3D lookDirection)
     {
-        if (selectedAxis is "XY" or "Z")
+        if (selectedAxis is "XY" or "XZ" or "YZ" or "Z")
         {
             return selectedAxis;
         }
@@ -39,7 +39,7 @@ public sealed class WorldPathPointDrag
             return "Z";
         }
         lookDirection.Normalize();
-        return Math.Abs(lookDirection.Z) <= 0.70710678 ? "Z" : "XY";
+        return Math.Abs(lookDirection.Z) >= Math.Max(Math.Abs(lookDirection.X), Math.Abs(lookDirection.Y)) ? "XY" : Math.Abs(lookDirection.X) >= Math.Abs(lookDirection.Y) ? "YZ" : "XZ";
     }
 
     public double HitDistance(Point3D position, Point pointer)
@@ -103,8 +103,13 @@ public sealed class WorldPathPointDrag
         mouseStart = pointer;
         screenDistance = false;
         altitudeSign = 1;
-        planeNormal = EffectiveAxis == "XY" ? new Vector3D(0, 0, 1)
-            : new Vector3D(camera.LookDirection.X, camera.LookDirection.Y, 0);
+        planeNormal = EffectiveAxis switch
+        {
+            "XY" => new Vector3D(0, 0, 1),
+            "XZ" => new Vector3D(0, 1, 0),
+            "YZ" => new Vector3D(1, 0, 0),
+            _ => new Vector3D(camera.LookDirection.X, camera.LookDirection.Y, 0)
+        };
         // Manual Z also works directly overhead, where a vertical plane is edge-on.
         if (planeNormal.Length < 1e-8)
         {
@@ -143,10 +148,13 @@ public sealed class WorldPathPointDrag
             return false;
         }
         var delta = current - intersectionStart;
-        var position = EffectiveAxis == "XY"
-            ? new Point3D(pointStart.X + delta.X, pointStart.Y + delta.Y, pointStart.Z)
-            : new Point3D(pointStart.X, pointStart.Y, pointStart.Z + (screenDistance
-                ? Math.Sign(mouseStart.Y - pointer.Y) * delta.Length : delta.Z * altitudeSign));
+        var position = EffectiveAxis switch
+        {
+            "XY" => new Point3D(pointStart.X + delta.X, pointStart.Y + delta.Y, pointStart.Z),
+            "XZ" => new Point3D(pointStart.X + delta.X, pointStart.Y, pointStart.Z + delta.Z),
+            "YZ" => new Point3D(pointStart.X, pointStart.Y + delta.Y, pointStart.Z + delta.Z),
+            _ => new Point3D(pointStart.X, pointStart.Y, pointStart.Z + (screenDistance ? Math.Sign(mouseStart.Y - pointer.Y) * delta.Length : delta.Z * altitudeSign))
+        };
         if (!Finite(position))
         {
             return false;
@@ -159,6 +167,7 @@ public sealed class WorldPathPointDrag
         {
             point.X = position.X;
             point.Y = position.Y;
+            point.Z = position.Z;
         }
         return true;
     }

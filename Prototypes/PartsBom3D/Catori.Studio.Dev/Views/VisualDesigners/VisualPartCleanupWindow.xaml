@@ -1,0 +1,367 @@
+<Window x:Class="ViewDesignerTool.Views.VisualPartCleanupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Clean Up Visual Part"
+        MinWidth="700" MinHeight="500" WindowState="Maximized"
+        PreviewKeyDown="WindowPreviewKeyDown"
+        PreviewMouseWheel="WindowPreviewMouseWheel">
+    <Window.Resources>
+        <Style x:Key="CleanupToolButton" TargetType="Button"
+               BasedOn="{StaticResource ImageButtonStyle}">
+            <Setter Property="Width" Value="76"/>
+            <Setter Property="Height" Value="66"/>
+            <Setter Property="Padding" Value="3"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="ConcaveTransformButton" TargetType="Button">
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="3"/>
+            <Setter Property="Margin" Value="2"/>
+        </Style>
+        <Style x:Key="CleanupToolImage" TargetType="Image">
+            <Setter Property="Width" Value="56"/>
+            <Setter Property="Height" Value="52"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+        </Style>
+        <DrawingBrush x:Key="CleanupCheckerboard" TileMode="Tile"
+                      Viewport="0,0,20,20" ViewportUnits="Absolute">
+            <DrawingBrush.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="White" Geometry="M0,0 H20 V20 H0 Z"/>
+                    <GeometryDrawing Brush="#FFC8C8C8"
+                                     Geometry="M0,0 H10 V10 H0 Z M10,10 H20 V20 H10 Z"/>
+                </DrawingGroup>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+    </Window.Resources>
+    <DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8">
+            <GroupBox Header="Erasers" BorderBrush="#FF4C86B8" BorderThickness="2"
+                      Padding="5" Margin="0,0,8,4">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="Tip" Margin="10,6,4,0"/>
+            <Button x:Name="_circleTipButton" Width="34" Height="34" Margin="2"
+                    ToolTip="Circular eraser tip" Click="CircleTipClick">
+                <Ellipse Width="18" Height="18" Stroke="Black" StrokeThickness="2" Fill="Transparent"/>
+            </Button>
+            <Button x:Name="_squareTipButton" Width="34" Height="34" Margin="2"
+                    ToolTip="Square eraser tip (right-click for rotation)"
+                    Click="SquareTipClick" PreviewMouseRightButtonUp="SquareTipRightClick">
+                <Rectangle Width="18" Height="18" Stroke="Black" StrokeThickness="2" Fill="Transparent"/>
+                <Button.ContextMenu>
+                    <ContextMenu x:Name="_squareRotationContextMenu">
+                        <MenuItem x:Name="_squareRotation0MenuItem" Header="0°" Tag="0" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation5MenuItem" Header="5°" Tag="5" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation10MenuItem" Header="10°" Tag="10" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation15MenuItem" Header="15°" Tag="15" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation20MenuItem" Header="20°" Tag="20" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation25MenuItem" Header="25°" Tag="25" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation30MenuItem" Header="30°" Tag="30" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation35MenuItem" Header="35°" Tag="35" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation40MenuItem" Header="40°" Tag="40" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation45MenuItem" Header="45°" Tag="45" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation50MenuItem" Header="50°" Tag="50" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation55MenuItem" Header="55°" Tag="55" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation60MenuItem" Header="60°" Tag="60" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation65MenuItem" Header="65°" Tag="65" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation70MenuItem" Header="70°" Tag="70" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation75MenuItem" Header="75°" Tag="75" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation80MenuItem" Header="80°" Tag="80" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation85MenuItem" Header="85°" Tag="85" Click="SquareRotationClick"/>
+                        <MenuItem x:Name="_squareRotation90MenuItem" Header="90°" Tag="90" Click="SquareRotationClick"/>
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
+            <TextBlock x:Name="_rotationText" Width="32" Margin="3,6,0,0" Text="0°"
+                       ToolTip="Right-click the square tip to choose its rotation"/>
+            <Button x:Name="_concaveTipButton" Width="58" Height="52" Margin="4,2"
+                    ToolTip="Concave-ended rectangular tip (right-click for rotation)"
+                    Style="{StaticResource ImageButtonStyle}"
+                    Click="ConcaveTipClick" PreviewMouseRightButtonUp="ConcaveTipRightClick">
+                <Image Source="/Images/ConcaveEraserIcon.png" Width="48" Height="42" Stretch="Uniform"/>
+                <Button.ContextMenu>
+                    <ContextMenu x:Name="_concaveRotationContextMenu">
+                        <MenuItem x:Name="_concaveRotation0MenuItem" Header="0°" Tag="0" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation5MenuItem" Header="5°" Tag="5" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation10MenuItem" Header="10°" Tag="10" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation15MenuItem" Header="15°" Tag="15" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation20MenuItem" Header="20°" Tag="20" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation25MenuItem" Header="25°" Tag="25" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation30MenuItem" Header="30°" Tag="30" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation35MenuItem" Header="35°" Tag="35" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation40MenuItem" Header="40°" Tag="40" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation45MenuItem" Header="45°" Tag="45" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation50MenuItem" Header="50°" Tag="50" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation55MenuItem" Header="55°" Tag="55" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation60MenuItem" Header="60°" Tag="60" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation65MenuItem" Header="65°" Tag="65" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation70MenuItem" Header="70°" Tag="70" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation75MenuItem" Header="75°" Tag="75" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation80MenuItem" Header="80°" Tag="80" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation85MenuItem" Header="85°" Tag="85" Click="ConcaveRotationClick"/>
+                        <MenuItem x:Name="_concaveRotation90MenuItem" Header="90°" Tag="90" Click="ConcaveRotationClick"/>
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
+            <TextBlock x:Name="_concaveRotationText" Width="32" Margin="3,6,0,0" Text="0°"/>
+            <Button x:Name="_concaveFlipHorizontalButton"
+                    Style="{StaticResource ConcaveTransformButton}"
+                    ToolTip="Flip only the concave eraser left/right" Click="ConcaveFlipHorizontalClick">
+                <Viewbox Width="30" Height="26">
+                    <Canvas Width="36" Height="30">
+                        <Path Data="M3,7 L16,7 L16,10 A6,6 0 0 0 16,20 L16,23 L3,23 Z"
+                              Fill="#5537C8E8" Stroke="#FF1686A0" StrokeThickness="2"/>
+                        <Path Data="M19,15 L33,15 M19,15 L24,10 M19,15 L24,20 M33,15 L28,10 M33,15 L28,20"
+                              Stroke="#FF1686A0" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </Canvas>
+                </Viewbox>
+            </Button>
+            <Button x:Name="_concaveFlipVerticalButton"
+                    Style="{StaticResource ConcaveTransformButton}"
+                    ToolTip="Flip only the concave eraser top/bottom" Click="ConcaveFlipVerticalClick">
+                <Viewbox Width="30" Height="26">
+                    <Canvas Width="36" Height="30">
+                        <Path Data="M3,7 L16,7 L16,10 A6,6 0 0 0 16,20 L16,23 L3,23 Z"
+                              Fill="#5537C8E8" Stroke="#FF1686A0" StrokeThickness="2"/>
+                        <Path Data="M27,3 L27,27 M27,3 L22,8 M27,3 L32,8 M27,27 L22,22 M27,27 L32,22"
+                              Stroke="#FF1686A0" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </Canvas>
+                </Viewbox>
+            </Button>
+            <TextBlock Text="Concave W" Margin="8,6,4,0"/>
+            <Slider x:Name="_concaveWidth" Minimum="4" Maximum="160" Value="48" Width="105"
+                    TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="ConcaveSizeChanged"/>
+            <TextBlock x:Name="_concaveWidthText" Width="42" Margin="4,6,0,0" Text="48 px"/>
+            <TextBlock Text="H" Margin="5,6,4,0"/>
+            <Slider x:Name="_concaveHeight" Minimum="4" Maximum="100" Value="24" Width="90"
+                    TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="ConcaveSizeChanged"/>
+            <TextBlock x:Name="_concaveHeightText" Width="42" Margin="4,6,0,0" Text="24 px"/>
+                </WrapPanel>
+            </GroupBox>
+            <Button x:Name="_repairButton" Tag="Repair" ToolTip="Auto Repair"
+                    Style="{StaticResource CleanupToolButton}" Click="ToolClick">
+                <Image Source="/Images/RepairIcon.png" Style="{StaticResource CleanupToolImage}"/>
+            </Button>
+            <Button x:Name="_eyedropperButton" Tag="Eyedropper" ToolTip="Eyedropper"
+                    Style="{StaticResource CleanupToolButton}" Click="ToolClick">
+                <Image Source="/Images/EyedropperIcon.png" Style="{StaticResource CleanupToolImage}"/>
+            </Button>
+            <Button x:Name="_pencilButton" Tag="Pencil" ToolTip="Pencil"
+                    Style="{StaticResource CleanupToolButton}" Click="ToolClick">
+                <Image Source="/Images/PencilIcon.png" Style="{StaticResource CleanupToolImage}"/>
+            </Button>
+            <Border x:Name="_pencilColorSwatch" Width="28" Height="28" Margin="3,8,3,8"
+                    Background="Black" BorderBrush="White" BorderThickness="1" ToolTip="Current pencil color"/>
+            <TextBox x:Name="_pencilColorText" Width="82" Height="28" Margin="2,8"
+                     Text="#000000" VerticalContentAlignment="Center"
+                     ToolTip="Pencil color: enter #RRGGBB, #AARRGGBB, or a color name"/>
+            <Button Content="Set Color" Height="30" Margin="2,7,6,7" Padding="8,2"
+                    ToolTip="Set the Pencil to this color" Click="SetPencilColorClick"/>
+            <Button x:Name="_magicWandButton" Tag="MagicWand" ToolTip="Magic Wand: select a connected area by color"
+                    Style="{StaticResource CleanupToolButton}" Click="ToolClick">
+                <Image Source="/Images/MagicWandIcon.png" Style="{StaticResource CleanupToolImage}"/>
+            </Button>
+            <Button x:Name="_clearOutsideButton"
+                    ToolTip="Make the edge-connected background transparent using the current tolerance"
+                    Style="{StaticResource CleanupToolButton}" Click="ClearOutsideClick">
+                <Image Source="/Images/CleanUpOutsideIcon.png" Style="{StaticResource CleanupToolImage}"/>
+            </Button>
+            <Button x:Name="_rotatePartButton"
+                    ToolTip="Select, then drag on the image to rotate the whole part"
+                    Tag="Rotate" Style="{StaticResource CleanupToolButton}" Click="ToolClick">
+                <Viewbox Width="52" Height="48">
+                    <Canvas Width="64" Height="60">
+                        <Rectangle Canvas.Left="17" Canvas.Top="17" Width="30" Height="27"
+                                   Fill="#334F86D9" Stroke="#FF285A9F" StrokeThickness="3"/>
+                        <Path Data="M12,18 C14,5 42,0 54,15 M54,15 L43,12 M54,15 L52,4"
+                              Stroke="#FF285A9F" StrokeThickness="4" Fill="Transparent"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </Canvas>
+                </Viewbox>
+            </Button>
+            <Button x:Name="_flipHorizontalButton"
+                    ToolTip="Flip the whole part left to right"
+                    Style="{StaticResource CleanupToolButton}" Click="FlipHorizontalClick">
+                <Viewbox Width="52" Height="48">
+                    <Canvas Width="64" Height="60">
+                        <Rectangle Canvas.Left="17" Canvas.Top="12" Width="30" Height="36"
+                                   Fill="#334F86D9" Stroke="#FF285A9F" StrokeThickness="3"/>
+                        <Line X1="32" Y1="8" X2="32" Y2="52" Stroke="#FF285A9F" StrokeThickness="2" StrokeDashArray="3,2"/>
+                        <Path Data="M5,30 L20,30 M5,30 L12,23 M5,30 L12,37 M59,30 L44,30 M59,30 L52,23 M59,30 L52,37"
+                              Stroke="#FF285A9F" StrokeThickness="4" Fill="Transparent"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </Canvas>
+                </Viewbox>
+            </Button>
+            <Button x:Name="_flipVerticalButton"
+                    ToolTip="Flip the whole part top to bottom"
+                    Style="{StaticResource CleanupToolButton}" Click="FlipVerticalClick">
+                <Viewbox Width="52" Height="48">
+                    <Canvas Width="64" Height="60">
+                        <Rectangle Canvas.Left="17" Canvas.Top="12" Width="30" Height="36"
+                                   Fill="#334F86D9" Stroke="#FF285A9F" StrokeThickness="3"/>
+                        <Line X1="12" Y1="30" X2="52" Y2="30" Stroke="#FF285A9F" StrokeThickness="2" StrokeDashArray="3,2"/>
+                        <Path Data="M32,3 L32,18 M32,3 L25,10 M32,3 L39,10 M32,57 L32,42 M32,57 L25,50 M32,57 L39,50"
+                              Stroke="#FF285A9F" StrokeThickness="4" Fill="Transparent"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </Canvas>
+                </Viewbox>
+            </Button>
+            <Button x:Name="_rectangleSelectButton" Tag="RectangleSelect" ToolTip="Rectangle selection"
+                    Style="{StaticResource CleanupToolButton}" Click="ToolClick"
+                    PreviewMouseRightButtonUp="RectangleSelectRightClick">
+                <Image Source="/Images/RectangleIcon.png" Style="{StaticResource CleanupToolImage}"/>
+                <Button.ContextMenu>
+                    <ContextMenu x:Name="_rectangleSelectionRotationContextMenu">
+                        <MenuItem x:Name="_rectangleSelectionRotation0MenuItem" Header="0°" Tag="0" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation5MenuItem" Header="5°" Tag="5" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation10MenuItem" Header="10°" Tag="10" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation15MenuItem" Header="15°" Tag="15" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation20MenuItem" Header="20°" Tag="20" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation25MenuItem" Header="25°" Tag="25" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation30MenuItem" Header="30°" Tag="30" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation35MenuItem" Header="35°" Tag="35" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation40MenuItem" Header="40°" Tag="40" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation45MenuItem" Header="45°" Tag="45" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation50MenuItem" Header="50°" Tag="50" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation55MenuItem" Header="55°" Tag="55" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation60MenuItem" Header="60°" Tag="60" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation65MenuItem" Header="65°" Tag="65" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation70MenuItem" Header="70°" Tag="70" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation75MenuItem" Header="75°" Tag="75" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation80MenuItem" Header="80°" Tag="80" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation85MenuItem" Header="85°" Tag="85" Click="RectangleSelectionRotationClick"/>
+                        <MenuItem x:Name="_rectangleSelectionRotation90MenuItem" Header="90°" Tag="90" Click="RectangleSelectionRotationClick"/>
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
+            <TextBlock x:Name="_selectionRotationText" Width="32" Margin="1,6,0,0" Text="0°"
+                       ToolTip="Right-click rectangle selection for rotation"/>
+            <Button x:Name="_ellipseSelectButton" Tag="EllipseSelect" ToolTip="Ellipse selection"
+                    Style="{StaticResource CleanupToolButton}" Click="ToolClick">
+                <Image Source="/Images/EllipissIcon.png" Style="{StaticResource CleanupToolImage}"/>
+            </Button>
+            <Button x:Name="_polygonSelectButton" Tag="PolygonSelect"
+                    ToolTip="Polygon selection: click vertices, then double-click or press Enter to finish"
+                    Style="{StaticResource CleanupToolButton}" Click="ToolClick">
+                <Image Source="/Images/PolygonIcon.png" Style="{StaticResource CleanupToolImage}"/>
+            </Button>
+            <TextBlock x:Name="_selectionStatusText" Width="150" Margin="6,6,4,0"
+                       TextWrapping="Wrap" Foreground="#FF285A9F"/>
+            <Button x:Name="_copySelectionButton" ToolTip="Copy selection (Ctrl+C)"
+                    Style="{StaticResource CleanupToolButton}" Click="CopySelectionClick">
+                <Image Source="/Images/exportIcon.png" Style="{StaticResource CleanupToolImage}"/>
+            </Button>
+            <Button x:Name="_pasteSelectionButton" ToolTip="Paste copied pixels (Ctrl+V)"
+                    Style="{StaticResource CleanupToolButton}" Click="PasteSelectionClick">
+                <Image Source="/Images/LoadIcon.png" Style="{StaticResource CleanupToolImage}"/>
+            </Button>
+            <Button x:Name="_rotatePasteLeftButton" ToolTip="Rotate the floating paste 15° left"
+                    IsEnabled="False" Style="{StaticResource CleanupToolButton}"
+                    Click="RotatePasteLeftClick">
+                <Viewbox Width="52" Height="48">
+                    <Canvas Width="60" Height="60">
+                        <Rectangle Canvas.Left="20" Canvas.Top="20" Width="26" Height="26"
+                                   Fill="#334F86D9" Stroke="#FF285A9F" StrokeThickness="3"/>
+                        <Path Data="M45,14 C31,3 10,13 10,31 M10,31 L4,20 M10,31 L21,25"
+                              Stroke="#FF285A9F" StrokeThickness="4" Fill="Transparent"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </Canvas>
+                </Viewbox>
+            </Button>
+            <Button x:Name="_rotatePasteRightButton" ToolTip="Rotate the floating paste 15° right"
+                    IsEnabled="False" Style="{StaticResource CleanupToolButton}"
+                    Click="RotatePasteRightClick">
+                <Viewbox Width="52" Height="48">
+                    <Canvas Width="60" Height="60">
+                        <Rectangle Canvas.Left="14" Canvas.Top="20" Width="26" Height="26"
+                                   Fill="#334F86D9" Stroke="#FF285A9F" StrokeThickness="3"/>
+                        <Path Data="M15,14 C29,3 50,13 50,31 M50,31 L56,20 M50,31 L39,25"
+                              Stroke="#FF285A9F" StrokeThickness="4" Fill="Transparent"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </Canvas>
+                </Viewbox>
+            </Button>
+            <Button x:Name="_applyPasteButton" ToolTip="Commit floating paste (Enter)"
+                    Style="{StaticResource CleanupToolButton}" Click="ApplyPasteClick">
+                <Image Source="/Images/SaveIcon.png" Style="{StaticResource CleanupToolImage}"/>
+            </Button>
+            <Button x:Name="_undoButton" ToolTip="Undo last cleanup edit (Ctrl+Z)" IsEnabled="False"
+                    Style="{StaticResource CleanupToolButton}"
+                    Click="UndoClick">
+                <Image Source="/Images/UndoIcon.png" Style="{StaticResource CleanupToolImage}"/>
+            </Button>
+            <Button x:Name="_revertToOriginalButton"
+                    ToolTip="Revert all cleanup edits to the original extracted part"
+                    Style="{StaticResource CleanupToolButton}"
+                    Click="RevertToOriginalClick">
+                <Image Source="/Images/ClearIcon.png" Style="{StaticResource CleanupToolImage}"/>
+            </Button>
+            <TextBlock Text="Brush size" Margin="18,6,6,0"/>
+            <Slider x:Name="_size" Minimum="1" Maximum="100" Value="18" Width="150"
+                    TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="BrushSizeChanged"/>
+            <TextBlock x:Name="_sizeText" Width="48" Margin="7,6,0,0" Text="18 px"/>
+            <Separator Margin="12,0"/>
+            <TextBlock Text="Zoom" Margin="2,6,6,0"/>
+            <Slider x:Name="_zoom" Minimum="0.1" Maximum="16" Value="1" Width="150"
+                    TickFrequency="0.1" ValueChanged="ZoomChanged"/>
+            <TextBlock x:Name="_zoomText" Width="58" Margin="7,6,0,0" Text="100%"/>
+            <TextBlock Text="Tolerance" Margin="10,6,5,0"/>
+            <Slider x:Name="_wandTolerance" Minimum="0" Maximum="100" Value="12"
+                    Width="105" TickFrequency="1" IsSnapToTickEnabled="True"/>
+            <TextBlock Text="Background" Margin="14,6,5,0"/>
+            <ComboBox x:Name="_backgroundChoice" Width="125" SelectedIndex="0"
+                      SelectionChanged="BackgroundChoiceChanged" ToolTip="Editing background only; does not alter image pixels">
+                <ComboBoxItem Content="Dark" Tag="Dark"/>
+                <ComboBoxItem Content="Light" Tag="Light"/>
+                <ComboBoxItem Content="Gray" Tag="Gray"/>
+                <ComboBoxItem Content="Checkerboard" Tag="Checkerboard"/>
+            </ComboBox>
+            <TextBlock Text="Changes are applied when this window closes. Ctrl+Z undoes the last edit."
+                       Margin="24,6,0,0" Foreground="DimGray"/>
+        </WrapPanel>
+        <ScrollViewer x:Name="_editorViewport"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto"
+                      ClipToBounds="False"
+                      PreviewMouseLeftButtonDown="EditorViewportMouseDown"
+                      PreviewMouseMove="EditorViewportMouseMove"
+                      PreviewMouseLeftButtonUp="EditorViewportMouseUp"
+                      Background="#24282D">
+            <Canvas x:Name="_canvas" Background="Transparent" Cursor="None" ClipToBounds="False"
+                    MouseLeftButtonDown="CanvasDown"
+                    MouseMove="CanvasMove"
+                    MouseLeftButtonUp="CanvasUp" MouseLeave="CanvasLeave">
+                <Canvas.LayoutTransform>
+                    <ScaleTransform x:Name="_zoomTransform" ScaleX="1" ScaleY="1"/>
+                </Canvas.LayoutTransform>
+                <Image x:Name="_image" Stretch="None"/>
+                <Image x:Name="_selectionOverlay" Stretch="None" IsHitTestVisible="False"
+                       Panel.ZIndex="90"/>
+                <Image x:Name="_floatingImage" Stretch="None" IsHitTestVisible="False"
+                       Visibility="Collapsed" Opacity="0.9" Panel.ZIndex="95"/>
+                <Polyline x:Name="_polygonSelectionOutline" Stroke="DeepSkyBlue" StrokeThickness="2"
+                          Fill="#2200A0FF" StrokeDashArray="4,2" IsHitTestVisible="False"
+                          Visibility="Collapsed" Panel.ZIndex="99"/>
+                <Ellipse x:Name="_brushCursor" Width="18" Height="18"
+                         Stroke="White" StrokeThickness="1" Fill="#2200AEEF"
+                         IsHitTestVisible="False" Visibility="Collapsed" Panel.ZIndex="100"/>
+                <Rectangle x:Name="_squareBrushCursor" Width="18" Height="18"
+                           Stroke="White" StrokeThickness="1" Fill="#2200AEEF"
+                           RenderTransformOrigin="0.5,0.5"
+                           IsHitTestVisible="False" Visibility="Collapsed" Panel.ZIndex="100"/>
+                <Viewbox x:Name="_concaveBrushCursor" Width="48" Height="24"
+                         Stretch="Fill" RenderTransformOrigin="0.5,0.5"
+                         IsHitTestVisible="False" Visibility="Collapsed" Panel.ZIndex="100">
+                    <Canvas Width="100" Height="100">
+                        <Path Data="M 0,0 L 100,0 L 100,0 A 50,50 0 0 0 100,100 L 0,100 Z"
+                              Fill="#2200AEEF" Stroke="White" StrokeThickness="3"/>
+                    </Canvas>
+                </Viewbox>
+            </Canvas>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

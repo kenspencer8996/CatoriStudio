@@ -1,0 +1,19 @@
+﻿<Window x:Class="Catori.Studio.Dev.UserControls.Views.GenerationReportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Generation report" Width="1000" Height="650" MinWidth="600" MinHeight="350" WindowStartupLocation="CenterScreen">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="ReportIntroductionTextBlock" Text="Generation results — select text and press Ctrl+C, or use Copy all." Margin="0,0,0,8"/>
+        <TextBox x:Name="GenerationReportTextBox" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Padding="8"/>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <TextBlock x:Name="GenerationReportCopyStatus" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <Button x:Name="CopyGenerationReportButton" Content="Copy all" Click="CopyAll_Click" Padding="16,6" Margin="0,0,8,0"/>
+            <Button x:Name="CloseGenerationReportButton" Content="Close" Click="Close_Click" Padding="16,6" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

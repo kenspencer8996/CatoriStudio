@@ -1,0 +1,104 @@
+<Window x:Class="ViewDesignerTool.Views.MachineDesignerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Machine Designer" MinWidth="980" MinHeight="650"
+        Width="1180" Height="760" WindowState="Maximized"
+        Background="{DynamicResource MainGradient}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/CatoriApp.Resources;component/CatoriAppResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="FieldLabel" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,8,0,3"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+            </Style>
+            <Style x:Key="MachineToolbarButton" TargetType="Button"
+                   BasedOn="{StaticResource ImageButtonStyle}">
+                <Setter Property="Width" Value="72"/>
+                <Setter Property="Height" Value="64"/>
+                <Setter Property="Padding" Value="4"/>
+                <Setter Property="Margin" Value="0,0,8,0"/>
+            </Style>
+            <Style x:Key="MachineToolbarImage" TargetType="Image">
+                <Setter Property="Width" Value="52"/>
+                <Setter Property="Height" Value="52"/>
+                <Setter Property="Stretch" Value="Uniform"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Fields and actions shared by every machine type. -->
+        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+            <TextBlock Text="Machine" Style="{StaticResource FieldLabel}"/>
+            <ComboBox x:Name="MachinesComboBox" DisplayMemberPath="Name"
+                      SelectionChanged="MachineChanged"/>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,12">
+                <Button x:Name="NewMachineButton" ToolTip="New Machine"
+                        Style="{StaticResource MachineToolbarButton}" Click="NewClick">
+                    <Image Source="/Images/New3dIcon.png" Style="{StaticResource MachineToolbarImage}"/>
+                </Button>
+                <Button x:Name="SaveMachineButton" ToolTip="Save Machine"
+                        Style="{StaticResource MachineToolbarButton}" Click="SaveClick">
+                    <Image Source="/Images/SaveIcon.png" Style="{StaticResource MachineToolbarImage}"/>
+                </Button>
+                <Button x:Name="DeleteMachineButton" ToolTip="Delete Machine"
+                        Style="{StaticResource MachineToolbarButton}" Click="DeleteClick">
+                    <Image Source="/Images/Delete3DIcon.png" Style="{StaticResource MachineToolbarImage}"/>
+                </Button>
+            </StackPanel>
+            <TextBlock Text="Name" Style="{StaticResource FieldLabel}"/>
+            <TextBox x:Name="MachineNameTextBox" TextChanged="EditorChanged"/>
+            <TextBlock Text="Description" Style="{StaticResource FieldLabel}"/>
+            <TextBox x:Name="DescriptionTextBox" Height="90" AcceptsReturn="True"
+                     TextWrapping="Wrap" TextChanged="EditorChanged"/>
+            <Button x:Name="OpenVisualPartDesignerButton" ToolTip="Open Visual Part Designer"
+                    Margin="0,18,0,0" HorizontalAlignment="Left"
+                    Style="{StaticResource MachineToolbarButton}" Click="OpenVisualPartEditorClick">
+                <Image Source="/Images/AvatarBuilderIcon.png" Style="{StaticResource MachineToolbarImage}"/>
+            </Button>
+            <TextBlock x:Name="ProjectPathText" Margin="0,8,0,0" TextWrapping="Wrap"
+                       Foreground="#17324D"/>
+            <TextBlock x:Name="StatusText" Margin="0,12,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <!-- Machine-specific designers live on tabs. -->
+        <TabControl Grid.Column="1">
+            <TabItem Header="Airplanes">
+                <Grid Margin="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="250"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" BorderBrush="Gray" BorderThickness="1"
+                            Background="#16000000" Margin="0,0,12,0">
+                        <Viewbox Stretch="Uniform" Margin="16">
+                            <ContentControl x:Name="AirplanePreview" Width="640" Height="360"
+                                            HorizontalContentAlignment="Center"
+                                            VerticalContentAlignment="Center"/>
+                        </Viewbox>
+                    </Border>
+                    <GroupBox Grid.Column="1" Header="Airplane visual parts">
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Standard parts supplied to the Visual Part Designer. Optional parts may be left unused."
+                                       TextWrapping="Wrap" Margin="0,0,0,9"/>
+                            <ListBox x:Name="AirplanePartsList" Grid.Row="1"/>
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Vehicles 4" IsEnabled="False"/>
+            <TabItem Header="Vehicles Tracked" IsEnabled="False"/>
+        </TabControl>
+    </Grid>
+</Window>
+

@@ -1,0 +1,101 @@
+Scoped promotion: physical 3D parts/BOM and internal path editor/defaults.
+Production source: C:\Development\Gaming\Catori2026\Catori.Studio
+Backup: C:\Development\Gaming\Prototypes\CommunityDesignerGit\Prototypes\PartsBom3D\ProductionBackup\20261206173421
+No game project source was modified. The live catalog is not migrated by this promotion; additive schema migration runs when the catalog is opened.
+MOD Catori.Studio.Dev\App.xaml.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+ADD Catori.Studio.Dev\Views\BomRelationshipNode.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+MOD Catori.Studio.Dev\Views\MainWindow.xaml.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+ADD Catori.Studio.Dev\Views\PartEditWindow.xaml — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev\Views\PartEditWindow.xaml.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev\Views\PartEditWindowController.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev\Views\PartListWindow.xaml — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev\Views\PartListWindow.xaml.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev\Views\PartListWindowController.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+MOD Catori.Studio.Dev\Views\ProductBomDesigner.xaml — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+MOD Catori.Studio.Dev\Views\ProductBomDesigner.xaml.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev\Views\ProductBomDesignerController.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev\Views\ProductBomDesignerWindow.xaml — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev\Views\ProductBomDesignerWindow.xaml.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev\Views\ProductBomDesignerWindowController.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev.Data\Data\BomDesignerItem.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev.Data\Data\BomPart.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev.Data\Data\BomProduct.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev.Data\Data\Part3DAssetStore.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev.Data\Data\Part3DSchema.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+MOD Catori.Studio.Dev.Data\Data\ProductBomDesignerService.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+MOD Catori.Studio.Dev.Data\Data\ProductDataSyncService.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD Catori.Studio.Dev.Data\Data\StudioPart3DCatalog.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+MOD Catori.Studio.Dev.UserControls\Catori.Studio.Dev.UserControls.csproj — Explicit runtime generation and source/asset packaging.
+MOD Catori.Studio.Dev.UserControls\Controllers\ViewDesignerViewController.World3D.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD Catori.Studio.Dev.UserControls\Objects\CodeGenerators\ControlInternalPathCodeGenerator.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+ADD Catori.Studio.Dev.UserControls\Objects\CodeGenerators\InternalPathDefaultGeneration.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD Catori.Studio.Dev.UserControls\Objects\CodeGenerators\ModelSceneRuntimeExporter.cs — Explicit runtime generation and source/asset packaging.
+MOD Catori.Studio.Dev.UserControls\Objects\CodeGenerators\ModelWorldGeneration.cs — Explicit runtime generation and source/asset packaging.
+MOD Catori.Studio.Dev.UserControls\Objects\CodeGenerators\ModelWorldPathGeneration.cs — Explicit runtime generation and source/asset packaging.
+ADD Catori.Studio.Dev.UserControls\Objects\CodeGenerators\Part3DGeneration.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+MOD Catori.Studio.Dev.UserControls\Objects\CodeGenerators\Scene3DGeneration.cs — Explicit runtime generation and source/asset packaging.
+MOD Catori.Studio.Dev.UserControls\Objects\CodeGenerators\SceneBackgroundGenerator.cs — Explicit runtime generation and source/asset packaging.
+ADD Catori.Studio.Dev.UserControls\Objects\CodeGenerators\ScenePart3DGeneration.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+MOD Catori.Studio.Dev.UserControls\Views\Scene3DPreviewUC.xaml.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD Catori.Studio.Dev.UserControls\Views\Geometry\PartSelector.xaml.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+MOD ModelDesignerSharpDX\Controls\ModelInstanceControl.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\InternalPaths\ControlInternalPath.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+ADD ModelDesignerSharpDX\InternalPaths\ControlInternalPathAssetDefault.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\InternalPaths\ControlInternalPathCompiler.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+ADD ModelDesignerSharpDX\InternalPaths\ControlInternalPathDefaults.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\InternalPaths\ControlInternalPathEditorController.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\InternalPaths\ControlInternalPathEditorUC.xaml — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\InternalPaths\ControlInternalPathEditorUC.xaml.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\InternalPaths\ControlInternalPathJsonContext.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\InternalPaths\ControlInternalPathPersistence.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+ADD ModelDesignerSharpDX\InternalPaths\ControlInternalPathPreviewController.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\InternalPaths\ControlInternalPathSequenceEditorController.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\InternalPaths\ControlInternalPathSequenceEditorUC.xaml — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\InternalPaths\ControlInternalPathSequencePlayer.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\InternalPaths\ControlInternalPathTestController.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\InternalPaths\WorldConnectedPathPlayer.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+ADD ModelDesignerSharpDX\InternalPaths\WorldInternalPathDefaultsController.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\Models\WorldModelInstance.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Models\WorldObjectClipboardData.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Models\WorldPathDefinition.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+ADD ModelDesignerSharpDX\Parts\Part3DClipboard.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD ModelDesignerSharpDX\Parts\Part3DInstances.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD ModelDesignerSharpDX\Parts\Part3DSceneDocument.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD ModelDesignerSharpDX\Parts\Part3DWorld.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD ModelDesignerSharpDX\Parts\PartMaterialBalanceRow.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD ModelDesignerSharpDX\Parts\WorldPartsWindow.xaml — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD ModelDesignerSharpDX\Parts\WorldPartsWindow.xaml.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD ModelDesignerSharpDX\Parts\WorldPartsWindowController.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+MOD ModelDesignerSharpDX\Services\ModelWorld.Attachments.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Services\ModelWorld.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Services\WorldObjectClipboard.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Services\WorldPathDrawing.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\Services\WorldPathPlayback.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Services\WorldPathPlayer.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Services\WorldPathPointDrag.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\Services\WorldSceneState.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Views\ModelWorldSharpDXUC.ActionZones.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Views\ModelWorldSharpDXUC.FactoryActions.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\Views\ModelWorldSharpDXUC.Hosting.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Views\ModelWorldSharpDXUC.InternalPaths.cs — Internal editing, host actions, complete asset defaults and generated definitions.
+MOD ModelDesignerSharpDX\Views\ModelWorldSharpDXUC.MultiSelection.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+ADD ModelDesignerSharpDX\Views\ModelWorldSharpDXUC.Parts.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Views\ModelWorldSharpDXUC.PathInput.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Views\ModelWorldSharpDXUC.Paths.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Views\ModelWorldSharpDXUC.xaml — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD ModelDesignerSharpDX\Views\ModelWorldSharpDXUC.xaml.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD RoomDesignerSharpDX\Services\SceneWorldPathBinding.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+MOD RoomDesignerSharpDX\Views\StudioRoomSharpDXUC.xaml.cs — Generic cargo attachment/playback, scene persistence and Studio integration.
+ADD CatoriInterfaces\Parts\IPart3DCatalog.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD CatoriInterfaces\Parts\Part3DAssignment.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD CatoriInterfaces\Parts\Part3DCatalog.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD CatoriInterfaces\Parts\Part3DDocuments.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD CatoriInterfaces\Parts\Part3DJsonContext.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD CatoriInterfaces\Parts\Part3DPlacement.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD CatoriInterfaces\Parts\Part3DProgram.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD CatoriInterfaces\Parts\Part3DRecipe.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD CatoriInterfaces\Parts\Part3DRequirement.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD CatoriInterfaces\Parts\Part3DStock.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+ADD CatoriInterfaces\Parts\Part3DVisual.cs — 3D definitions, physical occurrences, catalog/BOM UI, validation, quantities or synchronization.
+DEL Catori.Studio.Dev\Views\PartEditWindow.cs — Replaced C# UI construction with XAML and dedicated controllers.
+DEL Catori.Studio.Dev\Views\PartListWindow.cs — Replaced C# UI construction with XAML and dedicated controllers.

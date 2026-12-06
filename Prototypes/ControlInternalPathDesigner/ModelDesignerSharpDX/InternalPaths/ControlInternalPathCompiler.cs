@@ -42,6 +42,10 @@ public static class ControlInternalPathCompiler
                 {
                     route.Points.Add(new WorldPathPoint { X = point.X, Y = point.Y, Z = point.Z });
                 }
+                foreach (var frame in source.Keyframes)
+                {
+                    route.Keyframes.Add(ControlInternalPathActions.Copy(frame, ownerId));
+                }
                 previous = source.Points[^1].Position;
                 direction = source.Points[^1].Position - source.Points[^2].Position;
             }

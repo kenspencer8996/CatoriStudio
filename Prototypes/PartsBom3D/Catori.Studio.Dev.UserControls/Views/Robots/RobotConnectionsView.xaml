@@ -1,0 +1,27 @@
+<Window x:Class="ViewDesignerUserControls.Views.RobotConnectionsView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Robot Path Assignments" Width="560" Height="390" WindowStartupLocation="CenterOwner">
+ <Grid Margin="14">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel Margin="0,0,0,12">
+   <TextBlock x:Name="RobotNameText" FontSize="18" FontWeight="Bold"/>
+   <TextBlock Text="Assign the conveyor paths used for this robot's two tasks." Foreground="#475569" Margin="0,4,0,0"/>
+  </StackPanel>
+  <Grid Grid.Row="1" Margin="0,12,0,0">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <TextBlock Text="Pickup path:" VerticalAlignment="Center" Margin="0,0,8,12"/>
+   <ComboBox x:Name="PickupPathComboBox" Grid.Column="1" Margin="0,0,0,12" DisplayMemberPath="TargetName" SelectedValuePath="TargetLayoutItemId"/>
+   <TextBlock Grid.Row="1" Text="Drop path:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+   <ComboBox x:Name="DropPathComboBox" Grid.Row="1" Grid.Column="1" DisplayMemberPath="TargetName" SelectedValuePath="TargetLayoutItemId"/>
+   <CheckBox x:Name="ReleasePartCheckBox" Grid.Row="2" Grid.Column="1" Content="Release part at drop" Margin="0,14,0,10" Checked="ReleasePart_Changed" Unchecked="ReleasePart_Changed"/>
+   <TextBlock Grid.Row="3" Text="Finished part:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+   <ComboBox x:Name="OutputPartComboBox" Grid.Row="3" Grid.Column="1" DisplayMemberPath="PartName" SelectedValuePath="PartId"/>
+  </Grid>
+  <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+   <Button Content="Cancel" Width="90" IsCancel="True" Margin="0,0,8,0"/>
+   <Button Content="Save Assignments" Width="130" IsDefault="True" Click="Save_Click"/>
+  </StackPanel>
+ </Grid>
+</Window>

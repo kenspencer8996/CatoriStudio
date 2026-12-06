@@ -46,15 +46,21 @@ public sealed class ControlInternalPathTestController : IDisposable
         root.SequenceEditor.Controller.Commit();
         var sequence = root.SequenceEditor.Controller.Selected ?? throw new InvalidOperationException("Choose a sequence.");
         var owner = root.Controller.Owner ?? throw new InvalidOperationException("Load a control first.");
-        if (sample is null || !root.PreviewWorld.Models.Items.Contains(sample))
-        {
-            sample = new WorldWidgetPlacementController(root.PreviewWorld).Add(new WorldModelInstance { Name = "Internal sequence sample", ModelPath = samplePath, SourceYUp = !samplePath.StartsWith("builtin:", StringComparison.OrdinalIgnoreCase) }, 1);
-        }
-        Player = new ControlInternalPathSequencePlayer(root.PreviewWorld.Models, root.PreviewWorld, owner.InstanceId, sample.InstanceId, root.Controller.Capture(), sequence.SequenceId);
+        var traveler = EnsureSample();
+        Player = new ControlInternalPathSequencePlayer(root.PreviewWorld.Models, root.PreviewWorld, owner.InstanceId, traveler.InstanceId, root.Controller.Capture(), sequence.SequenceId);
         Player.ProgressChanged += Refresh;
         view.InternalExecutionLog.ItemsSource = Player.Log;
         Player.Restart();
         Refresh();
+    }
+    public WorldModelInstance EnsureSample()
+    {
+        var root = editor ?? throw new InvalidOperationException("Load a control first.");
+        if (sample is null || !root.PreviewWorld.Models.Items.Contains(sample))
+        {
+            sample = new WorldWidgetPlacementController(root.PreviewWorld).Add(new WorldModelInstance { Name = "Internal sequence sample", ModelPath = samplePath, SourceYUp = !samplePath.StartsWith("builtin:", StringComparison.OrdinalIgnoreCase) }, 1);
+        }
+        return sample!;
     }
     public void Pause()
     {
@@ -95,6 +101,7 @@ public sealed class ControlInternalPathTestController : IDisposable
                 sample = null;
             }
             samplePath = dialog.FileName;
+            editor!.Controller.RefreshTraveler();
             view.InternalTestStatus.Text = "Sample: " + System.IO.Path.GetFileName(samplePath);
         }
     }

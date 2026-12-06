@@ -128,7 +128,7 @@ public sealed class ControlInternalPathSequencePlayer : IDisposable
             Guard(() => processor.Execute(frame.TargetInstanceId == Guid.Empty ? ownerId : frame.TargetInstanceId, frame.Json, Event(ControlInternalPathEventKind.StepEntered, true)));
             return Task.CompletedTask;
         })));
-        current = new WorldPathPlayer(world.GetControl(travelerId), step.Path, percent => runner.Advance(percent, 0, false, context), coordinateSpace);
+        current = new WorldPathPlayer(world.GetControl(travelerId), step.Path, percent => runner.Advance(percent, 0, false, context), coordinateSpace) { TargetWorld = world };
         current.ProgressChanged += Tick;
         Raise(ControlInternalPathEventKind.StepEntered, true);
         if (step.Kind == ControlInternalPathStepKind.Pause)

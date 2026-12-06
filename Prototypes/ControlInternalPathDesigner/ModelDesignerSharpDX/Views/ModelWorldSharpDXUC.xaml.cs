@@ -329,10 +329,27 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
         WorldPathsPanelOffset.Y = Math.Clamp(WorldPathsPanelOffset.Y + e.VerticalChange, 0, Math.Max(0, ActualHeight - WorldPathsPanel.ActualHeight - 24));
     }
     public ModelDesignerSharpDX.InternalPaths.WorldInternalPathController InternalPaths { get; private set; } = null!;
+    public ModelDesignerSharpDX.Parts.Part3DWorld Parts { get; private set; } = null!;
+    public event Action? PartsChanged;
+    public void UpdateRuntime(Action update)
+    {
+        bool previous = startingPlayback;
+        startingPlayback = true;
+        try
+        {
+            update();
+        }
+        finally
+        {
+            startingPlayback = previous;
+        }
+    }
     private void InitializePaths()
     {
         Playback = new WorldPathPlayback(Models, this);
         Playback.PathResolver = () => Paths.Items.ToArray();
+        Parts = new ModelDesignerSharpDX.Parts.Part3DWorld(this);
+        Parts.Changed += () => PartsChanged?.Invoke();
         InternalPaths = new ModelDesignerSharpDX.InternalPaths.WorldInternalPathController(this);
         wholePathDrag = new WorldPathDrag(EditorViewer.Viewport);
         pointDrag = new WorldPathPointDrag(EditorViewer.Viewport);
@@ -362,6 +379,20 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
             }
         }
         InternalPaths.Refresh();
+        foreach (var saved in ModelDesignerSharpDX.Parts.Part3DSceneDocument.ReadInstances(json))
+        {
+            var current = Models.Items.SingleOrDefault(item => item.InstanceId == saved.InstanceId);
+            if (current is not null)
+            {
+                current.PartKey = saved.PartKey;
+                current.PartRootInstanceId = saved.PartRootInstanceId;
+                current.PartInstanceKey = saved.PartInstanceKey;
+                current.ParentInstanceId = saved.ParentInstanceId;
+                current.AttachmentTransform = saved.AttachmentTransform;
+            }
+        }
+        Models.RefreshHierarchy();
+        Parts.Load(ModelDesignerSharpDX.Parts.Part3DSceneDocument.Read(json));
         if (ownsActionZones)
         {
             ActionZones.Load(ActionZoneDocument.Read(json));
@@ -630,14 +661,18 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
     {
         if (SelectedPath is { } path)
         {
-            var model = Models.Items.FirstOrDefault(item => item.InstanceId == path.TargetInstanceId);
+            Guid actionTarget = path.ActionTargetInstanceId == Guid.Empty ? path.TargetInstanceId : path.ActionTargetInstanceId;
+            var model = Models.Items.FirstOrDefault(item => item.InstanceId == actionTarget);
             var actions = WorldModelActionCatalog.Actions(model is null ? null : Models.GetControl(model.InstanceId));
             if (actions.Count == 0)
             {
                 WorldStatusText.Text = "Assign an animatable target before adding keyframes.";
                 return;
             }
-            path.Keyframes.Add(new WorldPathKeyframe { Action = actions[0] });
+            var frame = new WorldPathKeyframe { Action = actions[0], TargetInstanceId = actionTarget };
+            path.Keyframes.Add(frame);
+            WorldPathKeyframesGrid.SelectedItem = frame;
+            WorldStatusText.Text = "Added action for " + model!.Name + ".";
         }
     }
     private void WorldDeleteKeyframe_Click(object sender, RoutedEventArgs e)

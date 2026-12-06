@@ -16,6 +16,14 @@ public partial class ControlInternalPathEditorUC : UserControl, IDisposable
         Files = new ControlInternalPathFileController(this);
         InternalTestPlayer.Controller.Bind(this);
     }
+    private void SaveAssetDefault_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.Run(Controller.SaveAssetDefault);
+    }
+    private void RestoreAssetDefault_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.Run(Controller.RestoreAssetDefault);
+    }
     private void OpenDefinition_Click(object sender, RoutedEventArgs e)
     {
         Controller.Run(Files.Open);

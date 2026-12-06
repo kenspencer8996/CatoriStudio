@@ -67,12 +67,16 @@ public sealed class WorldPathPlayback : IDisposable
             var target = models.GetControl(path.TargetInstanceId);
             foreach (var frame in path.Keyframes)
             {
-                var actionTarget = frame.TargetInstanceId == Guid.Empty ? target : models.GetControl(frame.TargetInstanceId);
+                var actionTarget = models.GetControl(frame.TargetInstanceId == Guid.Empty ? path.EffectiveActionTargetInstanceId : frame.TargetInstanceId);
                 WorldModelActionCatalog.Validate(actionTarget, new[] { frame });
             }
-            prepared.Add(new WorldPathPlayer(target, path, KeyframeRunnerFactory?.Invoke(path)));
+            prepared.Add(new WorldPathPlayer(target, path, KeyframeRunnerFactory?.Invoke(path)) { TargetWorld = models });
         }
         Stop();
+        foreach (var path in paths.Where(path => path.ActionTargetInstanceId != Guid.Empty))
+        {
+            actionTargets.Add(path.ActionTargetInstanceId);
+        }
         foreach (var frame in paths.SelectMany(path => path.Keyframes).Where(frame => frame.TargetInstanceId != Guid.Empty && !paths.Any(path => path.TargetInstanceId == frame.TargetInstanceId)))
         {
             actionTargets.Add(frame.TargetInstanceId);
@@ -116,6 +120,20 @@ public sealed class WorldPathPlayback : IDisposable
     private void Notify()
     {
         Changed?.Invoke();
+    }
+    public void HoldTraveler(Guid travelerId)
+    {
+        foreach (var program in connected.Where(program => program.TravelerId == travelerId))
+        {
+            program.Hold();
+        }
+    }
+    public void ReleaseTraveler(Guid travelerId)
+    {
+        foreach (var program in connected.Where(program => program.TravelerId == travelerId))
+        {
+            program.ReleaseHold();
+        }
     }
     public void Pause()
     {

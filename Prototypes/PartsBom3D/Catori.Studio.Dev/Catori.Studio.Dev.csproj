@@ -1,0 +1,108 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Images\AddPngIcon.png" />
+    <None Remove="Images\AvatarBuilderIcon.png" />
+    <None Remove="Images\CleanUpOutsideIcon.png" />
+    <None Remove="Images\ClearIcon.png" />
+    <None Remove="Images\ConcaveEraserIcon.png" />
+    <None Remove="Images\Delete3DIcon.png" />
+    <None Remove="Images\DigActivityIcon.png" />
+    <None Remove="Images\EllipissIcon.png" />
+    <None Remove="Images\EraserIcon.png" />
+    <None Remove="Images\exportIcon.png" />
+    <None Remove="Images\EyedropperIcon.png" />
+    <None Remove="Images\IdleActivityIcon.png" />
+    <None Remove="Images\LoadIcon.png" />
+    <None Remove="Images\MagicWandIcon.png" />
+    <None Remove="Images\New3dIcon.png" />
+    <None Remove="Images\NewItemicpon.png" />
+    <None Remove="Images\OpenFileIcon.png" />
+    <None Remove="Images\PartsToggleIcon.png" />
+    <None Remove="Images\PencilIcon.png" />
+    <None Remove="Images\PolygonIcon.png" />
+    <None Remove="Images\RectangleIcon.png" />
+    <None Remove="Images\RepairIcon.png" />
+    <None Remove="Images\SaveIcon.png" />
+    <None Remove="Images\SaveProjectIcon.png" />
+    <None Remove="Images\SetPivotIcon.png" />
+    <None Remove="Images\SettingsIcon.png" />
+    <None Remove="Images\SitActivityIcon.png" />
+    <None Remove="Images\StopActivityIcon.png" />
+    <None Remove="Images\UndoIcon.png" />
+    <None Remove="Images\WalkActivityIcon.png" />
+    <None Remove="Images\WorkActivityIcon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.9" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.3" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Controllers\" />
+    <Folder Include="Enums\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StreetDesignerVisual\StreetDesignerVisual.csproj" />
+    <ProjectReference Include="..\CatoriApp.Resources\CatoriApp.Resources.csproj" />
+    <ProjectReference Include="..\Catori.Studio.Dev.Data\Catori.Studio.Dev.Data.csproj" />
+    <ProjectReference Include="..\Catori.Studio.Dev.UserControls\Catori.Studio.Dev.UserControls.csproj" />
+    <ProjectReference Include="..\CatoriInterfaces\CatoriInterfaces.csproj" />
+    <ProjectReference Include="..\CatoriShared\CatoriShared.csproj" />
+    <ProjectReference Include="..\CatoriUCLibrary\CatoriUCLibrary.csproj" />
+    <ProjectReference Include="..\Studio.Common\Studio.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\AddPngIcon.png" />
+    <Resource Include="Images\AvatarBuilderIcon.png" />
+    <Resource Include="Images\CleanUpOutsideIcon.png" />
+    <Resource Include="Images\ClearIcon.png" />
+    <Resource Include="Images\ConcaveEraserIcon.png" />
+    <Resource Include="Images\Delete3DIcon.png" />
+    <Resource Include="Images\DigActivityIcon.png" />
+    <Resource Include="Images\EllipissIcon.png" />
+    <Resource Include="Images\EraserIcon.png" />
+    <Resource Include="Images\exportIcon.png" />
+    <Resource Include="Images\EyedropperIcon.png" />
+    <Resource Include="Images\IdleActivityIcon.png" />
+    <Resource Include="Images\LoadIcon.png" />
+    <Resource Include="Images\MagicWandIcon.png" />
+    <Resource Include="Images\New3dIcon.png" />
+    <Resource Include="Images\NewItemicpon.png" />
+    <Resource Include="Images\OpenFileIcon.png" />
+    <Resource Include="Images\PartsToggleIcon.png" />
+    <Resource Include="Images\PencilIcon.png" />
+    <Resource Include="Images\PolygonIcon.png" />
+    <Resource Include="Images\RectangleIcon.png" />
+    <Resource Include="Images\RepairIcon.png" />
+    <Resource Include="Images\SaveIcon.png" />
+    <Resource Include="Images\SaveProjectIcon.png" />
+    <Resource Include="Images\SetPivotIcon.png" />
+    <Resource Include="Images\SettingsIcon.png" />
+    <Resource Include="Images\SitActivityIcon.png" />
+    <Resource Include="Images\StopActivityIcon.png" />
+    <Resource Include="Images\UndoIcon.png" />
+    <Resource Include="Images\WalkActivityIcon.png" />
+    <Resource Include="Images\WorkActivityIcon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

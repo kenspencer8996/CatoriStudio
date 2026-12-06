@@ -21,7 +21,9 @@
             <MenuItem x:Name="WorldContextMoveY" Header="Move on Y" Tag="Y" Click="ContextMove_Click" />
             <MenuItem x:Name="WorldContextMoveZ" Header="Move on Z" Tag="Z" Click="ContextMove_Click" />
             <MenuItem x:Name="WorldContextMoveXY" Header="Move on XY" Tag="XY" Click="ContextMove_Click" />
+            <MenuItem x:Name="WorldPartTools" Header="Parts / BOM / cargo…" Click="WorldPartTools_Click" />
             <MenuItem x:Name="WorldSetControlName" Header="Set name…" Click="SetControlName_Click" />
+            <MenuItem x:Name="WorldRestoreInternalDefault" Header="Restore Default Internal Path" Click="RestoreControlInternalDefault_Click" />
             <MenuItem x:Name="WorldControlInternalPaths" Header="Control internal paths…" Click="ControlInternalPaths_Click" />
             <MenuItem x:Name="WorldAddOwnedPath" Header="Add Path (if missing)" Click="AddOwnedPath_Click" />
             <MenuItem x:Name="WorldContextSize" Header="Show size" Click="ContextSize_Click" />
@@ -260,10 +262,10 @@
                         <Button x:Name="WorldPlayPathButton" Style="{StaticResource WorldImageButton}" Click="WorldPlayPath_Click" ToolTip="Play selected path">
                             <Image Source="/ModelDesignerSharpDX;component/Images/path-play.png" Width="28" Height="28" />
                         </Button>
-                        <Button x:Name="WorldPausePathButton" Style="{StaticResource WorldImageButton}" Click="WorldPausePath_Click" ToolTip="Pause path and aircraft actions">
+                        <Button x:Name="WorldPausePathButton" Style="{StaticResource WorldImageButton}" Click="WorldPausePath_Click" ToolTip="Pause path and control actions">
                             <Image Source="/ModelDesignerSharpDX;component/Images/path-pause.png" Width="28" Height="28" />
                         </Button>
-                        <Button x:Name="WorldResumePathButton" Style="{StaticResource WorldImageButton}" Click="WorldResumePath_Click" ToolTip="Resume path and aircraft actions">
+                        <Button x:Name="WorldResumePathButton" Style="{StaticResource WorldImageButton}" Click="WorldResumePath_Click" ToolTip="Resume path and control actions">
                             <Image Source="/ModelDesignerSharpDX;component/Images/path-resume.png" Width="28" Height="28" />
                         </Button>
                         <Button x:Name="WorldStopPathButton" Style="{StaticResource WorldImageButton}" Click="WorldStopPath_Click" ToolTip="Stop and restore authored position">
@@ -286,7 +288,7 @@
                             </ComboBox>
                             <Rectangle Width="20" Height="20" Fill="{Binding Color}" Stroke="White" />
                         </WrapPanel>
-                        <TextBlock Text="Model to animate" Foreground="White" Margin="0,4,0,0" />
+                        <TextBlock x:Name="WorldPathTargetLabel" Text="Model to animate" Foreground="White" Margin="0,4,0,0" />
                         <ComboBox x:Name="WorldPathTargetSelector" SelectionChanged="WorldTargetAction_SelectionChanged" DisplayMemberPath="Name" SelectedValuePath="InstanceId" SelectedValue="{Binding TargetInstanceId}" />
                         <WrapPanel Margin="0,4">
                             <TextBlock Text="Seconds" Foreground="White" VerticalAlignment="Center" />
@@ -300,10 +302,12 @@
                             <ComboBox x:Name="WorldPathPointAxisSelector" SelectedIndex="0" SelectedValuePath="Content" SelectionChanged="PathPointAxis_SelectionChanged" Width="75" Margin="6,0">
                                 <ComboBoxItem x:Name="WorldPathPointAutoOption" Content="Auto" />
                                 <ComboBoxItem x:Name="WorldPathPointXYOption" Content="XY" />
+                                <ComboBoxItem x:Name="WorldPathPointXZOption" Content="XZ" />
+                                <ComboBoxItem x:Name="WorldPathPointYZOption" Content="YZ" />
                                 <ComboBoxItem x:Name="WorldPathPointZOption" Content="Z" />
                             </ComboBox>
                         </WrapPanel>
-                        <TextBlock Text="Left-click to draw; above/below uses the drawing height and side views use a vertical plane through the last point. Right-click to finish. Drag the path line to move the whole path, or an orange point to move one point. Auto edits altitude from the side and XY from above or below. Manual XY and Z remain available. Ctrl-drag edits a keyframe when its marker overlaps a point. Whole-path dragging uses XY unless Z is selected; the grid also edits coordinates." Foreground="LightSkyBlue" TextWrapping="Wrap" Margin="0,4" />
+                        <TextBlock Text="Left-click to draw; right-click to finish. Orange points drag in XY from above/below and XZ or YZ from side views, so height and length can both change. Choose XY, XZ, YZ or Z for constraints. Ctrl-drag edits an overlapping action marker. The grid edits exact coordinates." Foreground="LightSkyBlue" TextWrapping="Wrap" Margin="0,4" />
                         <DataGrid x:Name="WorldPathPointsGrid" Height="150" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single" SelectionChanged="WorldPathPoint_SelectionChanged">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="X" Binding="{Binding X, ValidatesOnExceptions=True}" Width="*" />
@@ -332,7 +336,7 @@
                             </DataGrid.Columns>
                         </DataGrid>
                         <WrapPanel>
-                            <Button x:Name="WorldAddKeyframeButton" Style="{StaticResource WorldImageButton}" Click="WorldAddKeyframe_Click" ToolTip="Add aircraft keyframe">
+                            <Button x:Name="WorldAddKeyframeButton" Style="{StaticResource WorldImageButton}" Click="WorldAddKeyframe_Click" ToolTip="Add action">
                                 <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="28" Height="28" />
                             </Button>
                             <Button x:Name="WorldDeleteKeyframeButton" Style="{StaticResource WorldImageButton}" Click="WorldDeleteKeyframe_Click" ToolTip="Delete selected keyframe">

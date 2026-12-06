@@ -11,7 +11,8 @@ public sealed class WorldPathPlayer : Animatable, IDisposable
         nameof(Position), typeof(Point3D), typeof(WorldPathPlayer), new PropertyMetadata(new Point3D(), PositionChanged));
     public Point3D Position => (Point3D)GetValue(PositionProperty);
     private readonly IWorldPathCoordinateSpace? coordinateSpace;
-    private readonly ModelInstanceControl target;
+    private ModelInstanceControl target;
+    public ModelWorld? TargetWorld { get; set; }
     private readonly WorldPathDefinition path;
     private readonly Point3D[] points;
     private readonly double[] distances;
@@ -118,6 +119,19 @@ public sealed class WorldPathPlayer : Animatable, IDisposable
     }
     private void ApplyPose()
     {
+        if (TargetWorld is not null)
+        {
+            var resolved = TargetWorld.GetControl(target.Definition.InstanceId);
+            if (!ReferenceEquals(resolved, target))
+            {
+                target = resolved;
+                previousPosition = null;
+                foreach (var observer in target.Children.OfType<CatoriInterfaces.IPathMotionObserver>())
+                {
+                    observer.BeginPathMotion();
+                }
+            }
+        }
         int segment = 1;
         double distance = Progress * distances[^1];
         while (segment < points.Length - 1 && distances[segment] <= distance)
@@ -127,9 +141,9 @@ public sealed class WorldPathPlayer : Animatable, IDisposable
         var tangent = path.IsPause ? new Vector3D(path.PauseDirectionX, path.PauseDirectionY, path.PauseDirectionZ) : points[segment] - points[segment - 1];
         var position = Position;
         var observedPosition = Position;
-        if (coordinateSpace is not null)
+        if (coordinateSpace is not null || !target.AttachmentFrame.IsIdentity)
         {
-            var frame = coordinateSpace.Transform;
+            var frame = coordinateSpace?.Transform ?? Matrix3D.Identity;
             observedPosition = frame.Transform(Position);
             var attachment = target.AttachmentFrame;
             if (!attachment.HasInverse)

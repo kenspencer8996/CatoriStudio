@@ -1,0 +1,9 @@
+﻿<UserControl x:Class="RoomDesignerSharpDX.Views.ModelSceneBackgroundSharpDXUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:room="clr-namespace:RoomDesignerSharpDX.Views">
+    <Grid>
+        <room:StudioRoomSharpDXUC x:Name="BackgroundScene" />
+        <TextBlock x:Name="BackgroundModelStatusText" Foreground="#243B53" Background="#E6FFFFFF" TextWrapping="Wrap" Margin="16" Padding="8" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" />
+    </Grid>
+</UserControl>

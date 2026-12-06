@@ -1,0 +1,305 @@
+<Window FontSize="14" x:Class="ModelDesignerSharpDX.Views.StreetDesignerWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ModelDesignerSharpDX.Views" Title="3D Street Designer — feet, Z-up" Width="1480" Height="940" MinWidth="1100" MinHeight="700" WindowStartupLocation="CenterOwner" Background="#E8EDF2">
+    <Window.Resources>
+        <Style x:Key="StreetImageButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Padding" Value="5"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="MinWidth" Value="70"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="MinWidth" Value="100"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="8">
+        <WrapPanel DockPanel.Dock="Top">
+            <Button x:Name="StreetNewButton" Style="{StaticResource StreetImageButton}" Tag="New" Click="Command_Click" ToolTip="New street / block">
+                <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="32" Height="32"/>
+            </Button>
+            <Button x:Name="StreetOpenButton" Style="{StaticResource StreetImageButton}" Tag="Open" Click="Command_Click" ToolTip="Open street / block">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="32" Height="32"/>
+            </Button>
+            <Button x:Name="StreetSaveButton" Style="{StaticResource StreetImageButton}" Tag="Save" Click="Command_Click" ToolTip="Save JSON and apply to current scene, then close">
+                <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="32" Height="32"/>
+            </Button>
+            <Button x:Name="StreetSaveAsButton" Style="{StaticResource StreetImageButton}" Tag="SaveAs" Click="Command_Click" ToolTip="Save a new definition and add to current scene, then close">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="32" Height="32"/>
+            </Button>
+            <Button x:Name="StreetDuplicateButton" Style="{StaticResource StreetImageButton}" Tag="Duplicate" Click="Command_Click" ToolTip="Duplicate street / block">
+                <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="32" Height="32"/>
+            </Button>
+            <Button x:Name="StreetDeleteFileButton" Style="{StaticResource StreetImageButton}" Tag="DeleteFile" Click="Command_Click" ToolTip="DeleteFile street / block">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world-delete.png" Width="32" Height="32"/>
+            </Button>
+            <Button x:Name="StreetFitButton" Style="{StaticResource StreetImageButton}" Tag="Fit" Click="Command_Click" ToolTip="Fit street / block">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world-fit.png" Width="32" Height="32"/>
+            </Button>
+            <Button x:Name="StreetAcceptButton" Style="{StaticResource StreetImageButton}" Tag="Accept" Click="Command_Click" ToolTip="Save and apply to current scene, then close">
+                <Image Source="/ModelDesignerSharpDX;component/Images/path-play.png" Width="32" Height="32"/>
+            </Button>
+            <Button x:Name="StreetCenterlineToolbarButton" Style="{StaticResource StreetImageButton}" Tag="EditPoints" Click="Command_Click" ToolTip="Edit centerline points — open the existing Paths panel">
+                <Image Source="/ModelDesignerSharpDX;component/Images/Glossy Blue Path Editor Icon.png" Width="32" Height="32"/>
+            </Button>
+            <TextBlock Text="Block name" VerticalAlignment="Center"/>
+            <TextBox x:Name="StreetBlockName" Width="200" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock Text="Layout preset" VerticalAlignment="Center"/>
+            <ComboBox x:Name="StreetShapeSelector" SelectedIndex="0">
+                <ComboBoxItem Content="Straight street"/>
+                <ComboBoxItem Content="Curved street"/>
+                <ComboBoxItem Content="Intersection"/>
+                <ComboBoxItem Content="T-intersection"/>
+                <ComboBoxItem Content="Cul-de-sac"/>
+                <ComboBoxItem Content="Dead end"/>
+                <ComboBoxItem Content="Rectangular block"/>
+            </ComboBox>
+        </WrapPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Choose Curved street, Intersection or T-intersection in Layout preset, then click New (the first toolbar icon). This replaces the open design. For a custom curve, edit at least three non-collinear Points and enable Smooth curves on the Street tab. Save applies the design to the current scene and closes this window; save the scene afterward to keep it on disk." TextWrapping="Wrap" Margin="6"/>
+        <TextBlock x:Name="StreetStatus" DockPanel.Dock="Bottom" TextWrapping="Wrap" Margin="6" MinHeight="40"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="480"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Top">
+                    <Button x:Name="StreetAddSegmentButton" Content="Add connected street" Tag="AddStreet" Click="Command_Click" Margin="3"/>
+                    <Button x:Name="StreetCopySegmentButton" Content="Copy street" Tag="CopyStreet" Click="Command_Click" Margin="3"/>
+                    <Button x:Name="StreetDeleteSegmentButton" Content="Delete street" Tag="DeleteStreet" Click="Command_Click" Margin="3"/>
+                </WrapPanel>
+                <ListBox x:Name="StreetList" DockPanel.Dock="Top" Height="90" DisplayMemberPath="Name" SelectionChanged="Street_SelectionChanged"/>
+                <TabControl x:Name="StreetDetailsTabs">
+                    <TabItem Header="Street">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="StreetProperties">
+                                <DockPanel>
+                                    <TextBlock Text="Name" Width="185" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="StreetNameInput" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Street type" Width="185"/>
+                                    <ComboBox x:Name="StreetTypeSelector" IsEditable="True" Text="{Binding StreetType, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DockPanel>
+                                <Button x:Name="StreetApplyDefaultsButton" Content="Apply type defaults (keeps centerline)" Tag="ApplyDefaults" Click="Command_Click"/>
+                                <DockPanel>
+                                    <TextBlock Text="Length (ft)" Width="185"/>
+                                    <TextBox x:Name="StreetLength"/>
+                                    <Button x:Name="StreetSetLengthButton" Content="Apply" Tag="SetLength" Click="Command_Click"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Rotate about first point (°)" Width="185"/>
+                                    <TextBox x:Name="StreetRotation" Text="90"/>
+                                    <Button x:Name="StreetRotateButton" Content="Rotate" Tag="RotateStreet" Click="Command_Click"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Road width (ft)" Width="185" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="StreetWidthInput" Text="{Binding Width, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Number of lanes" Width="185" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="StreetLanesInput" Text="{Binding Lanes, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Lane width (ft)" Width="185" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="StreetLaneWidthInput" Text="{Binding LaneWidth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Shoulder width (ft)" Width="185" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="StreetShoulderWidthInput" Text="{Binding ShoulderWidth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Street elevation (ft)" Width="185" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="StreetElevationInput" Text="{Binding Elevation, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Green space width (ft)" Width="185" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="StreetGreenSpaceWidthInput" Text="{Binding GreenSpaceWidth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Available lot depth (ft)" Width="185" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="StreetLotDepthInput" Text="{Binding LotDepth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Frontage spacing (ft)" Width="185" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="StreetFrontageSpacingInput" Text="{Binding FrontageSpacing, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="TrafficDirection" Width="185" VerticalAlignment="Center"/>
+                                    <ComboBox x:Name="StreetTrafficDirectionInput" SelectedValuePath="Content" SelectedValue="{Binding TrafficDirection, UpdateSourceTrigger=PropertyChanged}">
+                                        <ComboBoxItem Content="One-way forward"/>
+                                        <ComboBoxItem Content="One-way reverse"/>
+                                        <ComboBoxItem Content="Two-way"/>
+                                    </ComboBox>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="SurfaceMaterial" Width="185" VerticalAlignment="Center"/>
+                                    <ComboBox x:Name="StreetSurfaceMaterialInput" SelectedValuePath="Content" SelectedValue="{Binding SurfaceMaterial, UpdateSourceTrigger=PropertyChanged}">
+                                        <ComboBoxItem Content="Asphalt"/>
+                                        <ComboBoxItem Content="Concrete"/>
+                                        <ComboBoxItem Content="Pavers"/>
+                                        <ComboBoxItem Content="Gravel"/>
+                                    </ComboBox>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="SurfaceColor" Width="185" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="StreetSurfaceColorInput" Text="{Binding SurfaceColor, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </DockPanel>
+                                <CheckBox x:Name="StreetCurvedInput" Content="Smooth curves through centerline points" IsChecked="{Binding Curved}"/>
+                                <CheckBox x:Name="StreetCulDeSacInput" Content="Cul-de-sac bulb at end" IsChecked="{Binding CulDeSac}"/>
+                                <DockPanel>
+                                    <TextBlock Text="BulbRadius" Width="185" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="StreetBulbRadiusInput" Text="{Binding BulbRadius, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </DockPanel>
+                                <GroupBox Header="Road markings">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="CenterlineStyle" Width="185" VerticalAlignment="Center"/>
+                                            <ComboBox x:Name="StreetCenterlineStyleInput" SelectedValuePath="Content" SelectedValue="{Binding CenterlineStyle, UpdateSourceTrigger=PropertyChanged}">
+                                                <ComboBoxItem Content="None"/>
+                                                <ComboBoxItem Content="Solid"/>
+                                                <ComboBoxItem Content="Dashed"/>
+                                                <ComboBoxItem Content="Double"/>
+                                            </ComboBox>
+                                        </DockPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="CenterlineColor" Width="185" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="StreetCenterlineColorInput" Text="{Binding CenterlineColor, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                        </DockPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="DividerColor" Width="185" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="StreetDividerColorInput" Text="{Binding DividerColor, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                        </DockPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="LineWidth" Width="185" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="StreetLineWidthInput" Text="{Binding LineWidth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                        </DockPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="DashLength" Width="185" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="StreetDashLengthInput" Text="{Binding DashLength, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                        </DockPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="DashSpacing" Width="185" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="StreetDashSpacingInput" Text="{Binding DashSpacing, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                        </DockPanel>
+                                        <CheckBox x:Name="StreetLaneDividersInput" Content="LaneDividers" IsChecked="{Binding LaneDividers}"/>
+                                        <CheckBox x:Name="StreetEdgeLinesInput" Content="EdgeLines" IsChecked="{Binding EdgeLines}"/>
+                                        <CheckBox x:Name="StreetStopLinesInput" Content="StopLines" IsChecked="{Binding StopLines}"/>
+                                        <CheckBox x:Name="StreetCrosswalksInput" Content="Crosswalks" IsChecked="{Binding Crosswalks}"/>
+                                        <CheckBox x:Name="StreetArrowsInput" Content="Arrows" IsChecked="{Binding Arrows}"/>
+                                        <CheckBox x:Name="StreetParkingMarkingsInput" Content="ParkingMarkings" IsChecked="{Binding ParkingMarkings}"/>
+                                    </StackPanel>
+                                </GroupBox>
+                                <GroupBox Header="Sidewalk / curb">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="SidewalkSides" Width="185" VerticalAlignment="Center"/>
+                                            <ComboBox x:Name="StreetSidewalkSidesInput" SelectedValuePath="Content" SelectedValue="{Binding SidewalkSides, UpdateSourceTrigger=PropertyChanged}">
+                                                <ComboBoxItem Content="Neither"/>
+                                                <ComboBoxItem Content="Left"/>
+                                                <ComboBoxItem Content="Right"/>
+                                                <ComboBoxItem Content="Both"/>
+                                            </ComboBox>
+                                        </DockPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="SidewalkWidth" Width="185" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="StreetSidewalkWidthInput" Text="{Binding SidewalkWidth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                        </DockPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="SidewalkMaterial" Width="185" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="StreetSidewalkMaterialInput" Text="{Binding SidewalkMaterial, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                        </DockPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="SidewalkColor" Width="185" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="StreetSidewalkColorInput" Text="{Binding SidewalkColor, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                        </DockPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="SidewalkElevation" Width="185" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="StreetSidewalkElevationInput" Text="{Binding SidewalkElevation, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                        </DockPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="SidewalkDistance" Width="185" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="StreetSidewalkDistanceInput" Text="{Binding SidewalkDistance, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                        </DockPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="CurbHeight" Width="185" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="StreetCurbHeightInput" Text="{Binding CurbHeight, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                        </DockPanel>
+                                        <CheckBox x:Name="StreetCurbsInput" Content="Curbs" IsChecked="{Binding Curbs}"/>
+                                    </StackPanel>
+                                </GroupBox>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem Header="Points">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Edit XYZ here, or open Paths in the preview and drag the selected centerline. Curves follow these points. Z is the actual road elevation in feet. Connection paths are also listed there." TextWrapping="Wrap" Margin="5"/>
+                            <WrapPanel DockPanel.Dock="Top">
+                                <Button x:Name="StreetAddPointButton" Content="Add point" Tag="AddPoint" Click="Command_Click"/>
+                                <Button x:Name="StreetRemovePointButton" Content="Remove point" Tag="RemovePoint" Click="Command_Click"/>
+                                <Button x:Name="StreetEditPointsButton" Content="Open Paths" Tag="EditPoints" Click="Command_Click"/>
+                            </WrapPanel>
+                            <DataGrid x:Name="StreetPointsGrid" SelectionChanged="StreetPoint_SelectionChanged" AutoGenerateColumns="False" CanUserAddRows="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="X (ft)" Binding="{Binding X, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                    <DataGridTextColumn Header="Y (ft)" Binding="{Binding Y, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                    <DataGridTextColumn Header="Z (ft)" Binding="{Binding Z, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem Header="Connections">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top">
+                                <TextBlock Text="Connect street ends. Intersection mouths must be within 150 ft at matching elevations. Draw/edit driveway and pedestrian links using the preview Paths panel." TextWrapping="Wrap" Margin="4"/>
+                                <ComboBox x:Name="ConnectionFromSelector" DisplayMemberPath="Name"/>
+                                <CheckBox x:Name="ConnectionFromEnd" Content="From end (unchecked = start)" IsChecked="True"/>
+                                <TextBlock Text="Target street (optional for external links)"/>
+                                <ComboBox x:Name="ConnectionToSelector" DisplayMemberPath="Name"/>
+                                <CheckBox x:Name="ConnectionToEnd" Content="To end (unchecked = start)"/>
+                                <ComboBox x:Name="StreetConnectionKind" SelectedIndex="0">
+                                    <ComboBoxItem Content="Intersection"/>
+                                    <ComboBoxItem Content="T-intersection"/>
+                                    <ComboBoxItem Content="Driveway"/>
+                                    <ComboBoxItem Content="Parking lot"/>
+                                    <ComboBoxItem Content="Building entrance"/>
+                                    <ComboBoxItem Content="Sidewalk"/>
+                                </ComboBox>
+                                <TextBlock Text="External target X / Y / Z (feet; leave target street empty)"/>
+                                <WrapPanel>
+                                    <TextBox x:Name="StreetConnectionTargetX" Text="320"/>
+                                    <TextBox x:Name="StreetConnectionTargetY" Text="40"/>
+                                    <TextBox x:Name="StreetConnectionTargetZ" Text="0.5"/>
+                                </WrapPanel>
+                                <WrapPanel>
+                                    <Button x:Name="StreetConnectButton" Content="Connect" Tag="Connect" Click="Command_Click"/>
+                                    <Button x:Name="StreetDeleteConnectionButton" Content="Delete connection" Tag="DeleteConnection" Click="Command_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                            <DataGrid x:Name="StreetConnectionsGrid" AutoGenerateColumns="False" CanUserAddRows="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Kind" Binding="{Binding Kind}"/>
+                                    <DataGridCheckBoxColumn Header="From end" Binding="{Binding FromEnd}"/>
+                                    <DataGridCheckBoxColumn Header="To end" Binding="{Binding ToEnd}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem Header="Frontage">
+                        <DataGrid x:Name="StreetFrontageGrid" IsReadOnly="True" CanUserAddRows="False" AutoGenerateColumns="True"/>
+                    </TabItem>
+                    <TabItem Header="Accessories">
+                        <DataGrid x:Name="StreetAccessoryGrid" IsReadOnly="True" CanUserAddRows="False" AutoGenerateColumns="True"/>
+                    </TabItem>
+                </TabControl>
+            </DockPanel>
+            <GridSplitter x:Name="StreetPaneSplitter" Grid.Column="1" Width="6" HorizontalAlignment="Stretch"/>
+            <local:ModelWorldSharpDXUC x:Name="StreetPreview" Grid.Column="2" IsEditing="True" ShowToolButtons="False" AllowModelManipulation="False"/>
+        </Grid>
+    </DockPanel>
+</Window>

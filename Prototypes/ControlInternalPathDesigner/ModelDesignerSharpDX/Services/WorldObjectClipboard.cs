@@ -20,6 +20,7 @@ public static class WorldObjectClipboard
         } while (expanded);
         var data = new WorldObjectClipboardData
         {
+            PartProgram = world.Parts.Capture(),
             Models = world.Models.Items.Where(m => ids.Contains(m.InstanceId)).ToList(),
             Paths = world.Paths.Items.Where(p => ids.Contains(p.TargetInstanceId) || p.OwnerInstanceId is Guid pathOwner && ids.Contains(pathOwner) || p.StreetInstanceId is Guid owner && ids.Contains(owner)).ToList()
         };
@@ -41,6 +42,7 @@ public static class WorldObjectClipboard
         WorldPathSerialization.Validate(data.Paths);
         WorldAttachment.Validate(data.Models);
         var ids = data.Models.ToDictionary(m => m.InstanceId, _ => Guid.NewGuid());
+        var partProgram = ModelDesignerSharpDX.Parts.Part3DClipboard.Prepare(world.Parts.Capture(), data, ids);
         var pathIds = data.Paths.ToDictionary(path => path.PathId, _ => Guid.NewGuid());
         ModelDesignerSharpDX.InternalPaths.ControlInternalPathClipboard.Remap(data.Paths, ids, pathIds);
         var definitionIds = new Dictionary<Guid, Dictionary<Guid, Guid>>();
@@ -92,6 +94,7 @@ public static class WorldObjectClipboard
             path.PathId = pathIds[path.PathId];
             path.Name += " copy";
             path.TargetInstanceId = ids.GetValueOrDefault(path.TargetInstanceId);
+            path.ActionTargetInstanceId = ids.GetValueOrDefault(path.ActionTargetInstanceId);
             if (path.StreetInstanceId is Guid owner)
             {
                 path.StreetInstanceId = ids.TryGetValue(owner, out var newOwner) ? newOwner : null;
@@ -137,6 +140,7 @@ public static class WorldObjectClipboard
             }
             throw;
         }
+        world.Parts.Load(partProgram);
         return data.Models;
     }
     public static int Delete(ModelWorldSharpDXUC world, IEnumerable<Guid> selected)

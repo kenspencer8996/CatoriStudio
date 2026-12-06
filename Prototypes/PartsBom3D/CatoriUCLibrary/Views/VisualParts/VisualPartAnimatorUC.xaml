@@ -1,0 +1,6 @@
+﻿<controlViews:UserControlWithProperties xmlns:controlViews="clr-namespace:CatoriUCLibrary.Views" xmlns:controlBase="clr-namespace:CatoriUCLibrary.Objects" x:Class="CatoriUCLibrary.Views.VisualPartAnimatorUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <Grid x:Name="VisualPartAnimatorRoot" Background="Transparent"/>
+</controlViews:UserControlWithProperties>

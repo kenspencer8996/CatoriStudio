@@ -17,6 +17,22 @@ public sealed class WorldConnectedPathPlayer : IDisposable
     private bool switching;
     private bool stepping;
     private bool disposed;
+    public Guid TravelerId => route.TargetInstanceId;
+    public bool IsHeld
+    {
+        get;
+        private set;
+    }
+    public void Hold()
+    {
+        IsHeld = true;
+        Pause();
+    }
+    public void ReleaseHold()
+    {
+        IsHeld = false;
+        Resume();
+    }
     public WorldPathPlayer? Current => internalPlayer?.CurrentPlayer ?? external;
     public Guid ExecutionId { get; } = Guid.NewGuid();
     public ControlInternalPathPlaybackState State {
@@ -40,7 +56,7 @@ public sealed class WorldConnectedPathPlayer : IDisposable
         {
             foreach (var frame in path.Keyframes)
             {
-                Guid target = frame.TargetInstanceId == Guid.Empty ? path.TargetInstanceId : frame.TargetInstanceId;
+                Guid target = frame.TargetInstanceId == Guid.Empty ? path.EffectiveActionTargetInstanceId : frame.TargetInstanceId;
                 KeyframeCommands.Validate(world.GetControl(target), KeyframeCommands.Read(frame.Json));
                 actionTargets.Add(target);
             }
@@ -49,7 +65,7 @@ public sealed class WorldConnectedPathPlayer : IDisposable
                 actionTargets.Add(link.ControlInstanceId);
                 foreach (var frame in link.InheritedKeyframes)
                 {
-                    actionTargets.Add(frame.TargetInstanceId == Guid.Empty ? path.TargetInstanceId : frame.TargetInstanceId);
+                    actionTargets.Add(frame.TargetInstanceId == Guid.Empty ? path.EffectiveActionTargetInstanceId : frame.TargetInstanceId);
                 }
             }
         }
@@ -84,12 +100,12 @@ public sealed class WorldConnectedPathPlayer : IDisposable
         {
             var crossings = new PathKeyframeRunner(route.Keyframes.Select(frame => new PathKeyframeTrigger(frame.PositionPercent, _ =>
             {
-                Guard(() => world.GetControl(frame.TargetInstanceId == Guid.Empty ? route.TargetInstanceId : frame.TargetInstanceId).ExecuteKeyframe(frame.Json));
+                Guard(() => world.GetControl(frame.TargetInstanceId == Guid.Empty ? route.EffectiveActionTargetInstanceId : frame.TargetInstanceId).ExecuteKeyframe(frame.Json));
                 return Task.CompletedTask;
             })));
             runner = percent => crossings.Advance(percent, 0, false, context);
         }
-        external = new WorldPathPlayer(world.GetControl(route.TargetInstanceId), route, runner);
+        external = new WorldPathPlayer(world.GetControl(route.TargetInstanceId), route, runner) { TargetWorld = world };
         external.ProgressChanged += Tick;
         external.Play(false);
         if (State == ControlInternalPathPlaybackState.Paused)
@@ -179,7 +195,7 @@ public sealed class WorldConnectedPathPlayer : IDisposable
     }
     public void Resume()
     {
-        if (State != ControlInternalPathPlaybackState.Paused)
+        if (IsHeld || State != ControlInternalPathPlaybackState.Paused)
         {
             return;
         }
@@ -200,7 +216,7 @@ public sealed class WorldConnectedPathPlayer : IDisposable
         }
         Guard(() =>
         {
-            while (seconds > .0000001 && State == ControlInternalPathPlaybackState.Paused)
+            while (seconds > .0000001 && State == ControlInternalPathPlaybackState.Paused && !IsHeld)
             {
                 double remaining = internalPlayer?.RemainingSeconds ?? route.Seconds * (1 - (external?.Progress ?? 0));
                 double increment = Math.Min(remaining, seconds);

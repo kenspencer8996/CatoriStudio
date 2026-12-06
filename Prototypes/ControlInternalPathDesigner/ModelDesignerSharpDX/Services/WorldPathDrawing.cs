@@ -30,7 +30,7 @@ public static class WorldPathDrawing
             return false;
         }
         Point3D? point;
-        if (WorldPathPointDrag.ResolveAxis("Auto", camera.LookDirection) == "Z")
+        if (WorldPathPointDrag.ResolveAxis("Auto", camera.LookDirection) != "XY")
         {
             var previous = path.Points.LastOrDefault();
             var focus = camera.Position + camera.LookDirection;

@@ -1,0 +1,50 @@
+<Window x:Class="Catori.Studio.Dev.UserControls.Views.PlacementItemFilterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Filter placement items" Width="540" Height="730" MinWidth="430" MinHeight="500"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource MainGradient}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/CatoriApp.Resources;component/CatoriAppResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="18">
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock x:Name="PlacementFilterErrorText" TextWrapping="Wrap" Foreground="DarkRed" Margin="0,8" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="ResetPlacementFieldsButton" Content="Clear fields" Click="Reset_Click" Padding="12,6" Margin="4" />
+                <Button x:Name="ApplyPlacementFieldsButton" Content="OK" Click="Apply_Click" IsDefault="True" Padding="12,6" Margin="4" />
+                <Button x:Name="CancelPlacementFieldsButton" Content="Cancel" IsCancel="True" Padding="12,6" Margin="4" />
+            </StackPanel>
+        </StackPanel>
+        <ScrollViewer x:Name="PlacementFieldsScrollViewer" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Enter one or more fields. Items must match every filled field. Leave fields blank to ignore them." TextWrapping="Wrap" Margin="0,0,0,12" />
+                <TextBlock Text="Name contains" />
+                <TextBox x:Name="PlacementFilterNameBox" Margin="0,4,0,10" />
+                <TextBlock Text="Description contains" />
+                <TextBox x:Name="PlacementFilterDescriptionBox" Height="65" AcceptsReturn="True" TextWrapping="Wrap" Margin="0,4,0,10" />
+                <TextBlock Text="Tags contains (comma-separated; match all)" />
+                <TextBox x:Name="PlacementFilterTagsBox" TextWrapping="Wrap" Margin="0,4,0,10" />
+                <TextBlock Text="Item type contains (select or type)" />
+                <ComboBox x:Name="PlacementFilterTypeBox" IsEditable="True" IsTextSearchEnabled="True" Margin="0,4,0,10" />
+                <TextBlock Text="Shelf width equals (0 = automatic)" />
+                <TextBox x:Name="PlacementFilterShelfWidthBox" Margin="0,4,0,10" />
+                <TextBlock Text="Shelf height equals (0 = automatic)" />
+                <TextBox x:Name="PlacementFilterShelfHeightBox" Margin="0,4,0,10" />
+                <TextBlock Text="Placed width equals (0 = automatic)" />
+                <TextBox x:Name="PlacementFilterPlacedWidthBox" Margin="0,4,0,10" />
+                <TextBlock Text="Placed height equals (0 = automatic)" />
+                <TextBox x:Name="PlacementFilterPlacedHeightBox" Margin="0,4,0,10" />
+                <TextBlock Text="Price equals" />
+                <TextBox x:Name="PlacementFilterPriceBox" Margin="0,4,0,10" />
+                <TextBlock Text="Quantity per drop equals" />
+                <TextBox x:Name="PlacementFilterQuantityBox" Margin="0,4,0,10" />
+                <TextBlock Text="Weight equals" />
+                <TextBox x:Name="PlacementFilterWeightBox" Margin="0,4,0,10" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

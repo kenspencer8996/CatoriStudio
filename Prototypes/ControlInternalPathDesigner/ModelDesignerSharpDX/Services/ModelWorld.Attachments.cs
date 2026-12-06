@@ -11,6 +11,16 @@ public sealed partial class ModelWorld
         {
             throw new ArgumentException("Drop a component onto a different building.");
         }
+        Attach(childId, buildingId);
+    }
+    public void Attach(Guid childId, Guid buildingId, bool preserveWorld = true)
+    {
+        if (childId == buildingId)
+        {
+            throw new ArgumentException("An object cannot attach to itself.");
+        }
+        var child = GetControl(childId);
+        var parent = GetControl(buildingId);
         for (var ancestor = parent.Definition; ancestor.ParentInstanceId != Guid.Empty; ancestor = GetControl(ancestor.ParentInstanceId).Definition)
         {
             if (ancestor.ParentInstanceId == childId)
@@ -18,12 +28,22 @@ public sealed partial class ModelWorld
                 throw new ArgumentException("A building cannot become a child of its own component.");
             }
         }
-        var inverse = parent.Transform.Value;
-        inverse.Invert();
-        var binding = child.AttachmentFrame;
-        binding.Append(inverse);
+        var binding = preserveWorld ? child.AttachmentFrame : WorldAttachment.Read(child.Definition.AttachmentTransform);
+        if (preserveWorld)
+        {
+            var inverse = parent.Transform.Value;
+            inverse.Invert();
+            binding.Append(inverse);
+        }
         child.Definition.ParentInstanceId = buildingId;
         child.Definition.AttachmentTransform = WorldAttachment.Write(binding);
+        RefreshAttachments();
+        TransformChanged?.Invoke();
+        Notify();
+    }
+    public void RefreshHierarchy()
+    {
+        WorldAttachment.Validate(items);
         RefreshAttachments();
         TransformChanged?.Invoke();
         Notify();
@@ -37,7 +57,7 @@ public sealed partial class ModelWorld
         TransformChanged?.Invoke();
         Notify();
     }
-    private void RefreshAttachments(Guid? changed = null)
+    private void RefreshAttachments(Guid? changed = null, bool preserveChangedPose = false)
     {
         var affected = changed.HasValue ? new HashSet<Guid> { changed.Value } : items.Select(item => item.InstanceId).ToHashSet();
         bool expanded;
@@ -69,7 +89,10 @@ public sealed partial class ModelWorld
                 frame.Append(parent.Transform.Value);
                 visible = parent.Visibility == System.Windows.Visibility.Visible;
             }
-            GetControl(data.InstanceId).SetAttachmentFrame(frame, visible);
+            if (!preserveChangedPose || data.InstanceId != changed)
+            {
+                GetControl(data.InstanceId).SetAttachmentFrame(frame, visible);
+            }
             visiting.Remove(data.InstanceId);
             updated.Add(data.InstanceId);
         }

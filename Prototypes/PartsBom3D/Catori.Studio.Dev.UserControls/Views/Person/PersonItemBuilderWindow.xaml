@@ -1,0 +1,29 @@
+<Window x:Class="Catori.Studio.Dev.UserControls.Views.PersonItemBuilderWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:items="clr-namespace:CatoriUCLibrary.Views;assembly=CatoriUCLibrary"
+ Title="Person item creator" Width="450" Height="580" MinHeight="480" MinWidth="400" Background="#172431" WindowStartupLocation="CenterOwner">
+ <DockPanel Margin="16">
+  <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+   <Button x:Name="SavePersonItemButton" Content="Save &amp; add to layout" Click="SaveItem_Click" IsDefault="True" IsEnabled="False" Padding="12,6" Margin="0,0,8,0"/>
+   <Button x:Name="CancelPersonItemButton" Content="Cancel" Click="Cancel_Click" IsCancel="True" Padding="12,6"/>
+  </StackPanel>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+   <StackPanel>
+  <TextBlock Text="ITEM NAME" Foreground="White"/>
+  <TextBox x:Name="PersonItemBuilderName" Text="New item" TextChanged="ItemSettingsChanged" Margin="0,5,0,12"/>
+  <TextBlock Text="IMAGE" Foreground="White"/>
+  <DockPanel Margin="0,5,0,12">
+   <Button x:Name="BrowsePersonItemImageButton" DockPanel.Dock="Right" Click="BrowseImage_Click" ToolTip="Choose item image" Padding="5"><Image Source="/CatoriUCLibrary;component/Images/ClothesTree.png" Width="28" Height="28"/></Button>
+   <TextBox x:Name="PersonItemBuilderImagePath" TextChanged="ItemSettingsChanged"/>
+  </DockPanel>
+  <CheckBox x:Name="PersonItemBuilderContainer" Content="Container (bag or backpack)" Foreground="White" Checked="ContainerSettingsChanged" Unchecked="ContainerSettingsChanged"/>
+  <TextBlock Text="Capacity (0 = unlimited)" Foreground="White" Margin="0,10,0,4"/>
+  <TextBox x:Name="PersonItemBuilderCapacity" Text="0" TextChanged="ItemSettingsChanged"/>
+  <TextBlock x:Name="PersonItemBuilderStatus" Foreground="#FFD67B" TextWrapping="Wrap" Margin="0,12"/>
+  <items:PersonItemUC x:Name="PersonItemBuilderPreview" Width="150" Height="160" HorizontalAlignment="Center"/>
+   </StackPanel>
+  </ScrollViewer>
+ </DockPanel>
+</Window>
+
+

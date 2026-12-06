@@ -1,0 +1,32 @@
+<UserControl x:Class="ViewDesignerUserControls.Views.GenericLabels.GenericLabelUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ViewDesignerUserControls.Views.GenericLabels">
+    <StackPanel Orientation="Horizontal">
+        <Rectangle Margin="0,0,6,0"
+                   Width="{Binding ActualHeight, ElementName=IndicatorText}"
+                   Height="{Binding ActualHeight, ElementName=IndicatorText}"
+                   Fill="{Binding Color, RelativeSource={RelativeSource AncestorType={x:Type local:GenericLabelUC}}}"
+                   VerticalAlignment="Center" />
+        <TextBlock x:Name="IndicatorText"
+                   Text="{Binding Indicator, RelativeSource={RelativeSource AncestorType={x:Type local:GenericLabelUC}}}"
+                   Foreground="{Binding Color, RelativeSource={RelativeSource AncestorType={x:Type local:GenericLabelUC}}}"
+                   VerticalAlignment="Center" FontSize="30"/>
+        <TextBlock Margin="6,0,0,0"
+                   Text="{Binding LabelName, RelativeSource={RelativeSource AncestorType={x:Type local:GenericLabelUC}}}"
+                   Foreground="{Binding Color, RelativeSource={RelativeSource AncestorType={x:Type local:GenericLabelUC}}}"
+                   VerticalAlignment="Center" FontSize="20">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Visible" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ShowOnlyIndicator, RelativeSource={RelativeSource AncestorType={x:Type local:GenericLabelUC}}}"
+                                     Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+    </StackPanel>
+</UserControl>

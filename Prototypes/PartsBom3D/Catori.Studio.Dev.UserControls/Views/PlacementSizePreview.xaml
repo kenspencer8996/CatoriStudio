@@ -1,0 +1,58 @@
+<UserControl x:Class="Catori.Studio.Dev.UserControls.Views.PlacementSizePreview"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="SizePreviewRoot" MinWidth="230">
+    <StackPanel>
+        <TextBlock Text="Shelf and placed previews" FontWeight="SemiBold" Margin="0,8" />
+        <TextBlock x:Name="PreviewSourceInfo" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Grid.ColumnSpan" Value="2" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SideBySide, ElementName=SizePreviewRoot}" Value="True">
+                                <Setter Property="Grid.ColumnSpan" Value="1" />
+                                <Setter Property="Margin" Value="0,0,8,0" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="Shelf" FontWeight="SemiBold" />
+                <Border Background="#30405060" BorderBrush="#7790A0" BorderThickness="1" Height="150" Margin="0,4">
+                    <Image x:Name="ShelfSizePreviewImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock x:Name="ShelfSizePreviewInfo" TextWrapping="Wrap" Margin="0,0,0,8" />
+            </StackPanel>
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Grid.Row" Value="1" />
+                        <Setter Property="Grid.ColumnSpan" Value="2" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SideBySide, ElementName=SizePreviewRoot}" Value="True">
+                                <Setter Property="Grid.Row" Value="0" />
+                                <Setter Property="Grid.Column" Value="1" />
+                                <Setter Property="Grid.ColumnSpan" Value="1" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="Placed" FontWeight="SemiBold" />
+                <Border Background="#30405060" BorderBrush="#7790A0" BorderThickness="1" Height="150" Margin="0,4">
+                    <Image x:Name="PlacedSizePreviewImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock x:Name="PlacedSizePreviewInfo" TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+        <TextBlock Text="Both previews use the same scale. Width and height are maximum bounds; the image never stretches. Blank sizes are automatic (shelf preview assumes 80 px height). Shelf layout may shrink further to fit." TextWrapping="Wrap" Margin="0,8" />
+        <TextBlock x:Name="SizePreviewError" Foreground="DarkRed" TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>

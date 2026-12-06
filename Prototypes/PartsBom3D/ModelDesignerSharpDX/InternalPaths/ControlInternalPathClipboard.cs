@@ -1,0 +1,39 @@
+using ModelDesignerSharpDX.Models;
+namespace ModelDesignerSharpDX.InternalPaths;
+public static class ControlInternalPathClipboard
+{
+    public static void Remap(IEnumerable<WorldPathDefinition> paths, IReadOnlyDictionary<Guid, Guid> models, IReadOnlyDictionary<Guid, Guid> pathIds)
+    {
+        foreach (var path in paths)
+        {
+            foreach (var connection in new[] { path.StartConnection, path.EndConnection }.OfType<WorldPathControlConnection>())
+            {
+                if (!models.TryGetValue(connection.ControlInstanceId, out Guid owner))
+                {
+                    throw new ArgumentException("Copy the linked control and traveler together to preserve their internal path connections.");
+                }
+                connection.ControlInstanceId = owner;
+            }
+            if (path.InternalTraversal is { } link)
+            {
+                if (!models.TryGetValue(link.ControlInstanceId, out Guid owner) || !pathIds.TryGetValue(link.ResumePathId, out Guid next))
+                {
+                    throw new ArgumentException("Copy the linked control, traveler and complete route together.");
+                }
+                link.ControlInstanceId = owner;
+                link.ResumePathId = next;
+                foreach (var frame in link.InheritedKeyframes)
+                {
+                    if (frame.TargetInstanceId != Guid.Empty)
+                    {
+                        if (!models.TryGetValue(frame.TargetInstanceId, out Guid target))
+                        {
+                            throw new ArgumentException("Include inherited keyframe targets when copying a connected route.");
+                        }
+                        frame.TargetInstanceId = target;
+                    }
+                }
+            }
+        }
+    }
+}

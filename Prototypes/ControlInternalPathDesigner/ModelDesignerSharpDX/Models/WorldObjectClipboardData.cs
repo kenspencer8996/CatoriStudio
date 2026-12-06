@@ -1,6 +1,7 @@
 namespace ModelDesignerSharpDX.Models;
 public sealed class WorldObjectClipboardData
 {
+    public CatoriInterfaces.Parts.Part3DProgram? PartProgram { get; set; }
     public int Version
     {
         get;

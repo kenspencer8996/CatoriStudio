@@ -20,6 +20,21 @@
               <Image Source="/ModelDesignerSharpDX;component/Images/world-save-as.png" Width="24" Height="24" />
             </Button>
           </WrapPanel>
+          <WrapPanel>
+            <Button x:Name="SaveAssetInternalPathDefaultButton" Click="SaveAssetDefault_Click" ToolTip="Save all paths, ordered steps, pauses, keyframes, events, durations and connection points as this asset's default" Padding="4" Margin="2">
+              <StackPanel Orientation="Horizontal">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world-save-as.png" Width="24" Height="24" />
+                <TextBlock Text="Save asset default" Margin="5,0" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="RestoreAssetInternalPathDefaultButton" Click="RestoreAssetDefault_Click" ToolTip="Replace the staged definition with an independent copy of the asset's saved default" Padding="4" Margin="2">
+              <StackPanel Orientation="Horizontal">
+                <Image Source="/ModelDesignerSharpDX;component/Images/path-resume.png" Width="24" Height="24" />
+                <TextBlock Text="Restore default" Margin="5,0" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+          <TextBlock Text="Defaults are saved by asset reference. Existing instances keep their customized copies." TextWrapping="Wrap" Margin="0,4" />
           <TextBlock x:Name="PreviewControlName" Text="{Binding Name, TargetNullValue=Load a control to begin}" TextWrapping="Wrap" />
           <WrapPanel Margin="0,12">
             <Button x:Name="AddInternalPathButton" Click="AddPath_Click" ToolTip="Add a named internal path and open the existing path editor" Padding="6" Margin="2">
@@ -35,7 +50,7 @@
               <Image Source="/ModelDesignerSharpDX;component/Images/world-fit.png" Width="30" Height="30" />
             </Button>
           </WrapPanel>
-          <TextBlock Text="Use Paths to draw and edit points. Drawing height sets Z. Use Widgets to move, rotate or resize the control. Camera rotation, pan and zoom use the existing viewport tools." TextWrapping="Wrap" Margin="0,0,0,12" />
+          <TextBlock Text="Use Paths to draw and edit points. The preview sample is the traveler; actions animate this hosting control. Drawing height sets Z. Use Widgets to move, rotate or resize the control. Camera rotation, pan and zoom use the existing viewport tools." TextWrapping="Wrap" Margin="0,0,0,12" />
           <TextBlock Text="Paths are stored in control-relative feet at the authored reference size. Moving, rotating or scaling the control keeps its paths attached." TextWrapping="Wrap" Margin="0,0,0,12" />
           <TextBlock Text="Supported control action" FontWeight="Bold" />
           <ComboBox x:Name="InternalControlActionSelector" SelectionChanged="Action_Changed" Margin="0,6" />

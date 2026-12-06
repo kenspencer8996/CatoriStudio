@@ -10,6 +10,7 @@ public sealed class ControlInternalPathEditorController : IDisposable
     private readonly Dictionary<Guid, Guid> localIdentities = new();
     private ControlInternalPathDefinition definition = new();
     private bool changing;
+    private Guid previewTravelerId;
     public event Action? Invalidating;
     public WorldModelInstance? Owner
     {
@@ -32,6 +33,7 @@ public sealed class ControlInternalPathEditorController : IDisposable
             view.PreviewWorld.Models.Clear();
             view.PreviewWorld.Paths.Items.Clear();
             localIdentities.Clear();
+            previewTravelerId = Guid.Empty;
             Owner = new WorldModelInstance
             {
                 Name = source.Name,
@@ -49,6 +51,7 @@ public sealed class ControlInternalPathEditorController : IDisposable
             {
                 view.PreviewWorld.Models.Add(Owner);
             }
+            stored ??= string.IsNullOrWhiteSpace(Owner.InternalPathDefinitionJson) ? null : ControlInternalPathPersistence.Read(Owner.InternalPathDefinitionJson);
             definition = stored is null ? new ControlInternalPathDefinition
             {
                 Name = source.Name + " internal paths",
@@ -62,11 +65,15 @@ public sealed class ControlInternalPathEditorController : IDisposable
                 var frame = ControlInternalPathCoordinates.Frame(view.PreviewWorld.Models.GetControl(Owner.InstanceId), definition);
                 foreach (var path in definition.Paths)
                 {
-                    var displayed = new WorldPathDefinition { Name = path.Name, AutoNameFromControl = path.AutoNameFromControl, OwnerInstanceId = Owner.InstanceId, Seconds = 2 };
+                    var displayed = new WorldPathDefinition { Name = path.Name, AutoNameFromControl = path.AutoNameFromControl, OwnerInstanceId = Owner.InstanceId, Seconds = path.Seconds };
                     foreach (var point in path.Points)
                     {
                         var position = frame.Transform(point.Position);
                         displayed.Points.Add(new WorldPathPoint { X = position.X, Y = position.Y, Z = position.Z });
+                    }
+                    foreach (var keyframe in path.Keyframes)
+                    {
+                        displayed.Keyframes.Add(ControlInternalPathActions.Copy(keyframe, Owner.InstanceId));
                     }
                     localIdentities.Add(displayed.PathId, path.PathId);
                     view.PreviewWorld.Paths.Items.Add(displayed);
@@ -81,6 +88,8 @@ public sealed class ControlInternalPathEditorController : IDisposable
         {
             changing = false;
         }
+        ControlInternalPathPreviewController.Configure(view.PreviewWorld);
+        RefreshTraveler();
         PathsChanged();
         view.InternalSequenceEditor.Controller.Bind(definition, this);
     }
@@ -92,6 +101,36 @@ public sealed class ControlInternalPathEditorController : IDisposable
         view.PreviewWorld.WorldPathSelector.SelectedItem = path;
         view.PreviewWorld.OpenPathsPanel();
         return path;
+    }
+    public double SelectedPathSeconds => view.PreviewWorld.SelectedWorldPath?.Seconds ?? 2;
+    public Guid? SelectedLocalPathId => view.PreviewWorld.SelectedWorldPath is { } path && localIdentities.TryGetValue(path.PathId, out Guid id) ? id : null;
+    public void RefreshTraveler()
+    {
+        previewTravelerId = view.TestPlayer.Controller.EnsureSample().InstanceId;
+        if (Owner is not null)
+        {
+            view.PreviewWorld.Models.Select(Owner);
+        }
+        PathsChanged();
+    }
+    public void SaveAssetDefault()
+    {
+        view.SequenceEditor.Controller.Commit();
+        var captured = Capture();
+        foreach (var sequence in captured.Sequences)
+        {
+            var plan = ControlInternalPathCompiler.Compile(captured, sequence.SequenceId, Owner!.InstanceId, previewTravelerId);
+            ControlInternalPathActionValidation.Validate(view.PreviewWorld.Models, Owner.InstanceId, sequence, plan);
+        }
+        ControlInternalPathDefaults.Save(Owner!.ModelPath, captured);
+        view.InternalPathStatus.Text = "Saved complete asset default for " + Owner.ModelPath + ". Existing world instances retain their copies.";
+    }
+    public void RestoreAssetDefault()
+    {
+        var owner = Owner ?? throw new InvalidOperationException("Load a control first.");
+        var restored = ControlInternalPathDefaults.CreateFor(owner) ?? throw new InvalidOperationException("This asset has no saved default internal path.");
+        SetControl(owner, restored);
+        view.InternalPathStatus.Text = "Restored all paths, steps, actions, durations and connection points from the asset default. Apply to save this instance.";
     }
     public void DeletePath()
     {
@@ -112,7 +151,12 @@ public sealed class ControlInternalPathEditorController : IDisposable
             foreach (var path in view.PreviewWorld.Paths.Items)
             {
                 path.OwnerInstanceId = Owner.InstanceId;
-                path.TargetInstanceId = Guid.Empty;
+                path.TargetInstanceId = previewTravelerId;
+                path.ActionTargetInstanceId = Owner.InstanceId;
+                foreach (var frame in path.Keyframes)
+                {
+                    frame.TargetInstanceId = Owner.InstanceId;
+                }
                 if (!localIdentities.ContainsKey(path.PathId) && !path.AutoNameFromControl)
                 {
                     path.Name = WorldControlPathNames.Next(Owner.Name, view.PreviewWorld.Paths.Items.Where(other => other != path).Select(other => other.Name));
@@ -148,6 +192,8 @@ public sealed class ControlInternalPathEditorController : IDisposable
             PathId = localIdentities[path.PathId],
             Name = path.Name,
             AutoNameFromControl = path.AutoNameFromControl,
+            Seconds = path.Seconds,
+            Keyframes = path.Keyframes.Select(frame => ControlInternalPathActions.Copy(frame, Guid.Empty)).ToList(),
             Points = path.Points.Select(point =>
             {
                 var local = inverse.Transform(point.Position);

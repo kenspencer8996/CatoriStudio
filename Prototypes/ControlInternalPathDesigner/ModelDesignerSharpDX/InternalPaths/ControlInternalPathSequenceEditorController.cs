@@ -61,10 +61,14 @@ public sealed class ControlInternalPathSequenceEditorController
     }
     public void AddMovement()
     {
-        AddStep(new ControlInternalPathStep { Name = "Movement", Kind = ControlInternalPathStepKind.Movement, PathId = editor?.Capture().Paths.FirstOrDefault()?.PathId ?? Guid.Empty, Seconds = 2 });
+        AddStep(new ControlInternalPathStep { Name = "Movement", Kind = ControlInternalPathStepKind.Movement, PathId = editor?.SelectedLocalPathId ?? editor?.Capture().Paths.FirstOrDefault()?.PathId ?? Guid.Empty, Seconds = editor?.SelectedPathSeconds ?? 2 });
     }
     public void AddPause()
     {
+        if (Selected is null || Selected.Steps.Count == 0)
+        {
+            throw new InvalidOperationException("Add a movement step first, then Add pause to wait at its endpoint. Set the pause duration in Seconds.");
+        }
         AddStep(new ControlInternalPathStep { Name = "Pause", Kind = ControlInternalPathStepKind.Pause, Seconds = 5 });
     }
     private void AddStep(ControlInternalPathStep step)

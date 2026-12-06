@@ -49,7 +49,7 @@ public static class ControlInternalPathPersistence
         {
             throw new ArgumentException("Reference scales must be finite and greater than zero.");
         }
-        if (definition.Paths.Any(path => path is null || path.PathId == Guid.Empty || string.IsNullOrWhiteSpace(path.Name) || path.Points is null)
+        if (definition.Paths.Any(path => path is null || path.PathId == Guid.Empty || string.IsNullOrWhiteSpace(path.Name) || path.Points is null || path.Keyframes is null)
             || definition.Paths.Select(path => path.PathId).Distinct().Count() != definition.Paths.Count
             || definition.Sequences.Any(sequence => sequence is null || sequence.SequenceId == Guid.Empty || sequence.Steps is null || sequence.Events is null)
             || definition.Sequences.Select(sequence => sequence.SequenceId).Distinct().Count() != definition.Sequences.Count)
@@ -58,6 +58,14 @@ public static class ControlInternalPathPersistence
         }
         foreach (var path in definition.Paths)
         {
+            if (!double.IsFinite(path.Seconds) || path.Seconds <= 0 || path.Seconds > 86400)
+            {
+                throw new ArgumentException("Path preview duration must be positive and at most 86,400 seconds.");
+            }
+            foreach (var frame in path.Keyframes)
+            {
+                _ = CatoriInterfaces.KeyframeCommands.Read(frame.Json);
+            }
             if (path.Points.Any(point => point is null || !double.IsFinite(point.X) || !double.IsFinite(point.Y) || !double.IsFinite(point.Z)))
             {
                 throw new ArgumentException("Path coordinates must be finite.");

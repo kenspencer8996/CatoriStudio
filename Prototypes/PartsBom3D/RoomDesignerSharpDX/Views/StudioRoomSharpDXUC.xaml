@@ -1,0 +1,121 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="RoomDesignerSharpDX.Views.StudioRoomSharpDXUC" x:Name="RoomSceneRoot" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:h="http://helix-toolkit.org/wpf" Background="#E5EDF4" PreviewKeyDown="Room_PreviewKeyDown" PreviewKeyUp="Room_PreviewKeyUp" PreviewMouseDown="Interior_MouseDown" PreviewMouseUp="Interior_MouseUp" PreviewMouseWheel="Interior_MouseWheel" LostKeyboardFocus="Room_LostKeyboardFocus">
+  <UserControl.Resources>
+        <native:GroupModel3D x:Key="ActionZoneVisuals" xmlns:native="http://helix-toolkit.org/wpf/SharpDX">
+            <native:LineGeometryModel3D Color="Cyan" Thickness="2" IsHitTestVisible="False" />
+            <native:LineGeometryModel3D Color="Gold" Thickness="3" IsHitTestVisible="False" />
+            <native:LineGeometryModel3D Color="Lime" Thickness="3" IsHitTestVisible="False" />
+        </native:GroupModel3D>
+
+    <dx:GroupModel3D x:Key="RoomInspectionVisuals" xmlns:dx="http://helix-toolkit.org/wpf/SharpDX">
+      <dx:LineGeometryModel3D x:Name="RoomMeasurementLine" Color="Yellow" Thickness="4" IsHitTestVisible="False" />
+      <dx:LineGeometryModel3D x:Name="RoomSizeBounds" Color="Gold" Thickness="2" IsHitTestVisible="False" />
+    </dx:GroupModel3D>
+    <ContextMenu x:Key="RoomObjectMenu" x:Name="RoomObjectContextMenu">
+      <MenuItem x:Name="RoomContextPosition" Header="Edit X, Y, Z position" Click="RoomPosition_Click" />
+      <MenuItem x:Name="RoomContextSize" Header="Show size" Click="RoomSize_Click" />
+      <MenuItem x:Name="RoomContextDelete" Header="Delete selected object" Click="RoomDelete_Click" />
+    </ContextMenu>
+    <TranslateTransform3D OffsetX="-2.5" x:Key="CharacterPosition" />
+    <ModelVisual3D x:Key="SceneChildrenVisual" />
+    <ModelVisual3D x:Key="SceneDrawingPreviewVisual" />
+    <h:SphereVisual3D Radius="0.09" Fill="DeepSkyBlue" x:Key="ResizeHandle0" />
+    <h:SphereVisual3D Radius="0.09" Fill="DeepSkyBlue" x:Key="ResizeHandle1" />
+    <h:SphereVisual3D Radius="0.09" Fill="DeepSkyBlue" x:Key="ResizeHandle2" />
+    <h:SphereVisual3D Radius="0.09" Fill="DeepSkyBlue" x:Key="ResizeHandle3" />
+    <h:SphereVisual3D Radius="0.09" Fill="DeepSkyBlue" x:Key="ResizeHandle4" />
+    <h:SphereVisual3D Radius="0.09" Fill="DeepSkyBlue" x:Key="ResizeHandle5" />
+    <h:SphereVisual3D Radius="0.09" Fill="DeepSkyBlue" x:Key="ResizeHandle6" />
+    <h:SphereVisual3D Radius="0.09" Fill="DeepSkyBlue" x:Key="ResizeHandle7" />
+    <h:SphereVisual3D Radius="0" Fill="LimeGreen" x:Key="ChildMoveHandle" />
+    <h:TubeVisual3D Diameter="0.07" ThetaDiv="12" Fill="DarkOrange" x:Key="ChildRotationArc" />
+    <h:ArrowVisual3D Diameter="0.09" Fill="DarkOrange" x:Key="ChildRotationArrow" />
+    <h:BoundingBoxVisual3D Diameter="0.015" Fill="Gold" x:Key="ChildSelectionBounds" />
+    <ModelVisual3D x:Key="SampleEnvironment">
+      <h:BoxVisual3D Center="0,0,-0.1" Length="8" Width="6" Height="0.2" Fill="#A78156" />
+      <h:BoxVisual3D Center="-4,0,1.5" Length="0.15" Width="6" Height="3" Fill="#737C86" />
+      <h:BoxVisual3D Center="-2.4,3,1.5" Length="3.2" Width="0.15" Height="3" Fill="#737C86" />
+      <h:BoxVisual3D Center="2.4,3,1.5" Length="3.2" Width="0.15" Height="3" Fill="#737C86" />
+      <h:BoxVisual3D Center="0,3,2.7" Length="1.6" Width="0.15" Height="0.6" Fill="#737C86" />
+    </ModelVisual3D>
+    <ModelVisual3D x:Key="ImportedEnvironment" />
+    <ModelVisual3D x:Key="SampleDemonstration">
+      <h:TubeVisual3D Path="-2.5,0,0.035 2.5,0,0.035" Diameter="0.04" ThetaDiv="10" Fill="DarkOrange" />
+      <h:SphereVisual3D Center="-2.5,0,0.035" Radius="0.08" Fill="LimeGreen" />
+      <h:SphereVisual3D Center="2.5,0,0.035" Radius="0.08" Fill="DarkOrange" />
+      <ModelVisual3D>
+        <ModelVisual3D.Transform>
+          <StaticResource ResourceKey="CharacterPosition" />
+        </ModelVisual3D.Transform>
+        <h:BoxVisual3D Center="-0.12,0,0.3" Length="0.17" Width="0.25" Height="0.6" Fill="#244A78" />
+        <h:BoxVisual3D Center="0.12,0,0.3" Length="0.17" Width="0.25" Height="0.6" Fill="#244A78" />
+        <h:BoxVisual3D Center="0,0,0.9" Length="0.5" Width="0.28" Height="0.6" Fill="#DF9540" />
+        <h:SphereVisual3D Center="0,0,1.4" Radius="0.2" Fill="#E8BA8F" />
+      </ModelVisual3D>
+    </ModelVisual3D>
+    <ModelVisual3D x:Key="SampleFurniture">
+      <h:BoxVisual3D Center="1.7,1.5,0.8" Length="1.5" Width="0.8" Height="0.12" Fill="#81572F" />
+      <h:BoxVisual3D Center="1.15,1.25,0.38" Length="0.1" Width="0.1" Height="0.76" Fill="#81572F" />
+      <h:BoxVisual3D Center="2.25,1.25,0.38" Length="0.1" Width="0.1" Height="0.76" Fill="#81572F" />
+      <h:BoxVisual3D Center="1.15,1.75,0.38" Length="0.1" Width="0.1" Height="0.76" Fill="#81572F" />
+      <h:BoxVisual3D Center="2.25,1.75,0.38" Length="0.1" Width="0.1" Height="0.76" Fill="#81572F" />
+    </ModelVisual3D>
+    <ModelVisual3D x:Key="RoomGeometrySource">
+      <StaticResource ResourceKey="SceneChildrenVisual" />
+      <StaticResource ResourceKey="SceneDrawingPreviewVisual" />
+      <StaticResource ResourceKey="ResizeHandle0" />
+      <StaticResource ResourceKey="ResizeHandle1" />
+      <StaticResource ResourceKey="ResizeHandle2" />
+      <StaticResource ResourceKey="ResizeHandle3" />
+      <StaticResource ResourceKey="ResizeHandle4" />
+      <StaticResource ResourceKey="ResizeHandle5" />
+      <StaticResource ResourceKey="ResizeHandle6" />
+      <StaticResource ResourceKey="ResizeHandle7" />
+      <StaticResource ResourceKey="ChildMoveHandle" />
+      <StaticResource ResourceKey="ChildRotationArc" />
+      <StaticResource ResourceKey="ChildRotationArrow" />
+      <StaticResource ResourceKey="ChildSelectionBounds" />
+      <h:GridLinesVisual3D Width="20" Length="20" MinorDistance="1" MajorDistance="5" Thickness="0.015" Center="0,0,-0.12" Fill="#AEBED0" />
+      <StaticResource ResourceKey="SampleEnvironment" />
+      <StaticResource ResourceKey="ImportedEnvironment" />
+      <StaticResource ResourceKey="SampleDemonstration" />
+      <StaticResource ResourceKey="SampleFurniture" />
+    </ModelVisual3D>
+  </UserControl.Resources>
+  <Grid>
+    <dx:ModelDesignerSharpDXUC x:Name="RoomViewport" Focusable="True" PreviewMouseRightButtonDown="Room_RightDown" PreviewMouseRightButtonUp="Room_RightUp" PreviewMouseLeftButtonDown="Room_MouseDown" PreviewMouseMove="Room_MouseMove" PreviewMouseLeftButtonUp="Room_MouseUp" LostMouseCapture="Room_LostCapture" AllowDrop="True" PreviewDragEnter="Room_DragOver" PreviewDragOver="Room_DragOver" PreviewDrop="Room_Drop" DragLeave="Room_DragLeave" xmlns:dx="clr-namespace:ModelDesignerSharpDX.Views;assembly=ModelDesignerSharpDX" />
+    <Border x:Name="SceneInformationOverlay" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20" Padding="14" Background="#E6142033" IsHitTestVisible="False">
+      <StackPanel>
+        <TextBlock Text="3D scene" Foreground="White" FontSize="22" />
+        <TextBlock Text="OBJ environment Â· child models Â· named lines and scene hotspots" Foreground="LightSkyBlue" />
+        <TextBlock x:Name="ModelStatusText" Foreground="LightSkyBlue" TextWrapping="Wrap" MaxWidth="650" />
+      </StackPanel>
+    </Border>
+    <world:ModelWorldSharpDXUC x:Name="RoomNativeEditor" xmlns:world="clr-namespace:ModelDesignerSharpDX.Views;assembly=ModelDesignerSharpDX" />
+    <Border x:Name="RoomEditingPanel" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" Padding="8" Background="#E020242A">
+      <StackPanel>
+        <WrapPanel>
+          <ComboBox x:Name="RoomGestureSelector" SelectedIndex="0" SelectedValuePath="Content" Width="90">
+            <ComboBoxItem x:Name="RoomMoveChoice" Content="Move" />
+            <ComboBoxItem x:Name="RoomPanChoice" Content="Pan" />
+            <ComboBoxItem x:Name="RoomMeasureChoice" Content="Measure" />
+          </ComboBox>
+          <TextBlock Text=" X " Foreground="White" />
+          <TextBox x:Name="RoomPositionX" Width="65" />
+          <TextBlock Text=" Y " Foreground="White" />
+          <TextBox x:Name="RoomPositionY" Width="65" />
+          <TextBlock Text=" Z " Foreground="White" />
+          <TextBox x:Name="RoomPositionZ" Width="65" />
+          <Button x:Name="RoomApplyPosition" Content="Apply position" Click="RoomApplyPosition_Click" />
+        </WrapPanel>
+        <CheckBox x:Name="RoomShowSize" Content="Show selected object size" Foreground="White" Checked="RoomShowSize_Changed" Unchecked="RoomShowSize_Changed" />
+        <TextBlock x:Name="RoomSizeText" Foreground="Gold" />
+        <TextBox x:Name="RoomDistanceText" IsReadOnly="True" Text="Choose Measure, then click start and end on a surface." />
+        <Button x:Name="RoomCopyDistance" Content="Copy distance" HorizontalAlignment="Left" Click="RoomCopyDistance_Click" />
+      </StackPanel>
+    </Border>
+    <Border x:Name="ChildDragIndicator" Visibility="Collapsed" Background="#EF007CB8" Padding="14" CornerRadius="6" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
+      <TextBlock x:Name="ChildDragLabel" Foreground="White" FontSize="20" Text="Drop to place object" />
+    </Border>
+  </Grid>
+</UserControl>

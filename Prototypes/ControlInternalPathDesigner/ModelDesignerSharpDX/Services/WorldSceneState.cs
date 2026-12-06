@@ -19,6 +19,7 @@ public static class WorldSceneState
         string json = string.IsNullOrWhiteSpace(previous) ? "{}" : previous;
         json = ActionZoneDocument.Write(json, world.ActionZones.Items);
         json = SceneWorldDocument.Write(json, world.Models.Items, world.Paths.Items);
+        json = ModelDesignerSharpDX.Parts.Part3DSceneDocument.Write(json, world.Parts.Capture(), world.Models.Items);
         return SceneDesignCameraDocument.Write(json, world.ActionZones.Camera.Capture());
     }
     public static void Load(ModelWorldSharpDXUC world, string json)
@@ -26,6 +27,7 @@ public static class WorldSceneState
         json = string.IsNullOrWhiteSpace(json) ? Empty : json;
         var models = SceneWorldDocument.ReadModels(json);
         string paths = ActionZoneDocument.WriteWorld(SceneWorldDocument.ReadPaths(json), ActionZoneDocument.Read(json), models.Where(m => m.IsAvatar).Select(m => m.InstanceId));
+        paths = ModelDesignerSharpDX.Parts.Part3DSceneDocument.Write(paths, ModelDesignerSharpDX.Parts.Part3DSceneDocument.Read(json));
         _ = WorldPathSerialization.Read(paths);
         var camera = SceneDesignCameraDocument.Read(json);
         world.CloseToolPanels();

@@ -1,0 +1,15 @@
+Street placement fixes - December 3, 2026
+
+Changes for architect review:
+Controllers/StreetNetworkController.cs: ResetPlacementCamera sets an overhead Z-up camera with sufficient clipping range. Place centers new preset geometry and leaves new drops unsnapped.
+Services/StreetToolboxPlacement.cs (new): Prepares level geometry, uses an S bend matching the curve icon, and centers component boundaries around the drop anchor. Existing saved designs are untouched.
+Views/StreetNetworkWindow.xaml: Handles PreviewDragOver and PreviewDrop before child controls can consume toolbox drops.
+Services/PrototypeChecks.cs: Adds camera, level curve, S bend, placement anchor and no-snap checks; existing connection checks now request snapping explicitly.
+README.txt: Updates placement behavior and check count.
+StreetDesignerVisual.csproj: This isolated distribution references copied binaries under lib; it has no source links to Studio.
+
+Dependencies: Existing ModelDesignerSharpDX/CatoriInterfaces binaries and HelixToolkit 3.1.2. Binary dependencies are copied to lib. No production Studio or game code changed.
+
+Integration: Apply the controller, placement service, XAML event attributes and checks to the existing standalone StreetDesignerVisual prototype after architect review. Production designer integration and game generation are outside this prototype fix.
+
+Verification: Build succeeded with zero warnings/errors. 70 automated checks passed. Mouse drags verified visible straight street, S curve, and centered four-way intersection without an extra straight component. Save/reopen and path ownership are covered by the automated checks.

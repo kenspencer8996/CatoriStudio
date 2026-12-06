@@ -1,0 +1,134 @@
+<Window x:Class="Catori.Studio.Dev.UserControls.Views.RouteSceneViewDesignerView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Route Scene View Designer" Width="1000" Height="800" MinWidth="850" MinHeight="500"
+        PreviewKeyDown="ConnectionPreviewKeyDown" WindowState="Maximized" WindowStartupLocation="CenterOwner" Background="{DynamicResource MainGradient}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/CatoriApp.Resources;component/CatoriAppResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="Button">
+                <Setter Property="Margin" Value="0,0,8,0" />
+                <Setter Property="Padding" Value="12,6" />
+                <Setter Property="Background" Value="{DynamicResource ButtonBackground}" />
+                <Setter Property="Foreground" Value="{DynamicResource ButtonForeground}" />
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Margin="0,0,0,12" Text="Drag scenes to arrange them. Drag the teal connection handle onto another scene to make it next in the route. Escape cancels." />
+        <ScrollViewer x:Name="SceneScrollViewer" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" CanContentScroll="False" PreviewMouseWheel="SceneScrollViewer_PreviewMouseWheel" ScrollChanged="SceneScrollViewer_ScrollChanged">
+            <Canvas x:Name="SceneCanvas" Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" Background="#20242A">
+                <TextBlock Canvas.Left="30" Canvas.Top="12" Text="Route sequence" Foreground="White" FontWeight="Bold" />
+                <TextBlock Canvas.Left="{Binding UnconnectedColumnX}" Canvas.Top="12" Text="Unconnected scenes" Foreground="White" FontWeight="Bold" />
+                <ItemsControl x:Name="SceneConnectionsItemsControl" ItemsSource="{Binding Connections}" IsHitTestVisible="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Line X1="{Binding X1}" Y1="{Binding Y1}" X2="{Binding X2}" Y2="{Binding Y2}" Stroke="#80CBC4" StrokeThickness="3" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ListBox x:Name="SceneThumbnailsListBox" ItemsSource="{Binding Nodes}" Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}"
+                         Background="Transparent" Padding="0" BorderThickness="0" SelectionMode="Single" SelectionChanged="SceneThumbnailsListBox_SelectionChanged"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Canvas.Left" Value="{Binding X}" />
+                            <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Grid>
+                                            <ContentPresenter />
+                                            <Border x:Name="SelectionBorder" BorderThickness="3" BorderBrush="Transparent" IsHitTestVisible="False" />
+
+                            </Grid>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="SelectionBorder" Property="BorderBrush" Value="#FFD54F" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Width="200" Height="200" Background="#39424D" ToolTip="{Binding Scene.BackgroundImagePath}">
+                                <TextBlock Text="No image available" Foreground="#CCD2D8" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                                <Border VerticalAlignment="Bottom" Background="#DD101820" Padding="10">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Scene.SceneName}" Foreground="White" TextWrapping="Wrap" FontWeight="Bold" />
+                                        <TextBlock Text="{Binding Caption}" Foreground="#CCD2D8" />
+                                    </StackPanel>
+                                </Border>
+                                <Thumb x:Name="ThumbnailDragThumb" Cursor="SizeAll" Focusable="False"
+                                       DragStarted="ThumbnailDragThumb_DragStarted" DragDelta="ThumbnailDragThumb_DragDelta"
+                                       DragCompleted="ThumbnailDragThumb_DragCompleted">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border Background="Transparent" />
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                                <Thumb x:Name="SceneConnectionThumb" Width="28" Height="28" Margin="0,8,8,0"
+                                       HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="Cross" Focusable="False"
+                                       ToolTip="Drag onto the next scene in this route"
+                                       DragStarted="SceneConnectionThumb_DragStarted" DragDelta="SceneConnectionThumb_DragDelta"
+                                       DragCompleted="SceneConnectionThumb_DragCompleted">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Grid>
+                                                <Ellipse Fill="#00897B" Stroke="White" StrokeThickness="2" />
+                                                <Ellipse Width="8" Height="8" Fill="White" />
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <Line x:Name="ConnectionPreviewLine" Stroke="#FFD54F" StrokeThickness="3" StrokeDashArray="3,2"
+                      Visibility="Collapsed" IsHitTestVisible="False" Panel.ZIndex="10" />
+                <Border x:Name="ConnectionTargetBorder" Width="200" Height="200" BorderBrush="#80CBC4" BorderThickness="4"
+                        Visibility="Collapsed" IsHitTestVisible="False" Panel.ZIndex="11" />
+            </Canvas>
+        </ScrollViewer>
+        <TextBlock Grid.Row="2" Text="{Binding StatusText}" Margin="0,10" />
+        <DockPanel Grid.Row="3">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="DesignerOkButton" Content="OK" IsDefault="True" Click="DesignerOkButton_Click" />
+                <Button x:Name="DesignerCancelButton" Content="Cancel" IsCancel="True" Click="DesignerCancelButton_Click" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="ConnectSceneButton" Content="Connect" Click="ConnectSceneButton_Click" IsEnabled="False" />
+                <Button x:Name="DisconnectSceneButton" Content="Disconnect" Click="DisconnectSceneButton_Click" IsEnabled="False" />
+                <Button x:Name="MoveSceneEarlierButton" Content="Move earlier" Click="MoveSceneEarlierButton_Click" IsEnabled="False" />
+                <Button x:Name="MoveSceneLaterButton" Content="Move later" Click="MoveSceneLaterButton_Click" IsEnabled="False" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>
+
+
+
+

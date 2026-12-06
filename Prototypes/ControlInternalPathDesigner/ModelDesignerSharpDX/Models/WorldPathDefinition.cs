@@ -68,6 +68,14 @@ public sealed class WorldPathDefinition : INotifyPropertyChanged
         get;
         set;
     }
+    private Guid actionTargetInstanceId;
+    public Guid ActionTargetInstanceId
+    {
+        get => actionTargetInstanceId;
+        set => Set(ref actionTargetInstanceId, value);
+    }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Guid EffectiveActionTargetInstanceId => ActionTargetInstanceId == Guid.Empty ? TargetInstanceId : ActionTargetInstanceId;
     private string name = "3D path";
     private string color = "DeepSkyBlue";
     private Guid targetInstanceId;

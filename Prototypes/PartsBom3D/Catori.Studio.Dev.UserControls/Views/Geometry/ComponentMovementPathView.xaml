@@ -1,0 +1,7 @@
+<Window x:Class="ViewDesignerUserControls.Views.ComponentMovementPathView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Assign Movement Path" Width="460" Height="260" WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+<Grid Margin="16"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<TextBlock x:Name="ComponentNameText" FontWeight="Bold" FontSize="18" Margin="0,0,0,12"/>
+<TextBlock x:Name="CurrentMovementPathText" Grid.Row="1" Margin="0,0,0,12"/>
+<ComboBox x:Name="MovementPathComboBox" Grid.Row="2" VerticalAlignment="Top" DisplayMemberPath="ItemName"/>
+<StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right"><Button x:Name="CancelMovementAssignmentButton" Content="Cancel" IsCancel="True" Width="85" Margin="0,0,8,0"/><Button x:Name="SaveMovementAssignmentButton" Content="Assign Path" Width="100" Click="Save_Click"/></StackPanel>
+</Grid></Window>

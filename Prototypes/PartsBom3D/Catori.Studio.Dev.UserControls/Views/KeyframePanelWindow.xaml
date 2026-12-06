@@ -1,0 +1,20 @@
+﻿<Window x:Class="Catori.Studio.Dev.UserControls.Views.KeyframePanelWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Keyframe Panel" Width="360" SizeToContent="Height" ResizeMode="NoResize"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="18">
+        <TextBlock x:Name="PanelPathText" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock x:Name="PanelDistanceText" Margin="0,6,0,10" />
+        <TextBlock x:Name="PanelPitchText" Foreground="#00839B" Margin="0,3" />
+        <TextBlock x:Name="PanelRollText" Foreground="#C7352B" Margin="0,3" />
+        <TextBlock x:Name="PanelHeadingText" Foreground="#866500" Margin="0,3" TextWrapping="Wrap" ToolTip="Clockwise angle of the rendered nose on screen, including the current camera and pitch." />
+        <TextBlock x:Name="PanelYawHeadingText" Foreground="#866500" Margin="0,3" ToolTip="The existing ground-plane heading convention used by saved SetHeading actions." />
+        <TextBlock x:Name="PanelExistingText" Margin="0,10,0,0" TextWrapping="Wrap" />
+        <TextBlock x:Name="PanelStatusText" Margin="0,10,0,14" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="AddRotationKeyframeButton" Content="Add" MinWidth="80" Padding="10,5" Click="AddClicked" Margin="0,0,8,0" />
+            <Button x:Name="CancelRotationKeyframeButton" Content="Cancel" MinWidth="80" Padding="10,5" Click="CancelClicked" />
+        </StackPanel>
+    </StackPanel>
+</Window>

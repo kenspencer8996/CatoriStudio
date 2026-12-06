@@ -29,6 +29,14 @@ public sealed partial class ModelWorld : IDisposable
     }
     public void Add(WorldModelInstance data)
     {
+        Add(data, true);
+    }
+    public void Add(WorldModelInstance data, bool applyAssetDefault)
+    {
+        if (applyAssetDefault)
+        {
+            ModelDesignerSharpDX.InternalPaths.ControlInternalPathDefaults.ApplyToNew(data);
+        }
         viewer.Dispatcher.VerifyAccess();
         if (data.InstanceId == Guid.Empty || instances.ContainsKey(data.InstanceId))
         {
@@ -36,6 +44,7 @@ public sealed partial class ModelWorld : IDisposable
         }
         var control = new ModelInstanceControl(data);
         BindKiosk(control);
+        control.PoseChanged += RefreshLiveAttachments;
         instances.Add(data.InstanceId, control);
         viewer.AddObject(control);
         data.PropertyChanged += InstanceChanged;
@@ -61,9 +70,11 @@ public sealed partial class ModelWorld : IDisposable
             throw;
         }
         BindKiosk(replacement);
+        replacement.PoseChanged += RefreshLiveAttachments;
         viewer.RemoveObject(old);
         instances[id] = replacement;
         viewer.AddObject(replacement);
+        old.PoseChanged -= RefreshLiveAttachments;
         old.Actions.Dispose();
         old.Dispose();
         RefreshAttachments();
@@ -104,6 +115,7 @@ public sealed partial class ModelWorld : IDisposable
             {
                 var entry = control.Definition;
                 BindKiosk(control);
+        control.PoseChanged += RefreshLiveAttachments;
                 instances.Add(entry.InstanceId, control);
                 viewer.AddObject(control);
                 entry.PropertyChanged += InstanceChanged;
@@ -134,6 +146,10 @@ public sealed partial class ModelWorld : IDisposable
             node = node.Parent;
         }
         return null;
+    }
+    private void RefreshLiveAttachments(Guid instanceId)
+    {
+        RefreshAttachments(instanceId, true);
     }
     private void BindKiosk(ModelInstanceControl control)
     {
@@ -181,6 +197,7 @@ public sealed partial class ModelWorld : IDisposable
         Removing?.Invoke();
         var control = GetControl(id);
 
+        control.PoseChanged -= RefreshLiveAttachments;
         control.Definition.PropertyChanged -= InstanceChanged;
         viewer.RemoveObject(control);
         control.Actions.Dispose();
