@@ -1385,3 +1385,5 @@ Studio.Common/XInputController.cs
 Verify.ps1
 Parts3D.Checks/Part3DEmptySceneChecks.cs
 EMPTY-SCENE-JSON-FIX.txt
+ModelDesignerSharpDX/Controllers/WorldPathKeyframeActionController.cs
+KEYFRAME-ACTION-DROPDOWN.txt

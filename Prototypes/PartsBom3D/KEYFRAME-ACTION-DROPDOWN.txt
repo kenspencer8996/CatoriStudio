@@ -1,0 +1,21 @@
+Keyframe action selection improvement
+
+Cause: In the compact path panel, the large Action target and Parameters JSON columns preceded a star-sized Action column, squeezing it nearly out of view. The default grid combo also required entering edit mode before selection. This made supported actions look disconnected from keyframes.
+
+Behavior: Each keyframe row now displays a persistent Select action dropdown immediately after its percentage. Choices come from the current control's existing action catalog/GetActions(). Selection updates the existing Action field immediately; persistence, keyframe JSON execution, angle, duration and existing parameter values remain unchanged. Internal path rows target their host control and hide the redundant target column. Optional parameters are available through Show action parameters (advanced). The right-side list is labeled Test control action (preview only), with guidance to schedule actions in the keyframe or sequence editor.
+
+Production changes (also synchronized to the standalone and earlier development prototype):
+- ModelDesignerSharpDX/Views/ModelWorldSharpDXUC.xaml: visible templated action dropdown, reordered columns and named advanced-parameters toggle.
+- ModelDesignerSharpDX/Views/ModelWorldSharpDXUC.FactoryActions.cs: minimal forwarding to the dedicated keyframe action controller.
+- ModelDesignerSharpDX/Controllers/WorldPathKeyframeActionController.cs: current-control action choices and optional-parameter visibility. Uses existing interfaces/catalog, with no concrete-control logic.
+- ModelDesignerSharpDX/InternalPaths/ControlInternalPathPreviewController.cs: hides the fixed host target column in internal previews.
+- ModelDesignerSharpDX/InternalPaths/ControlInternalPathEditorUC.xaml: distinguishes immediate control-action preview from scheduled keyframe actions.
+
+Test/documentation changes:
+- Parts3D.Checks/InternalPathEditorFixChecks.cs: operates the actual rendered ComboBox, verifies host actions, immediate binding, compact column ordering and optional parameters; existing capture and playback checks verify persistence and host execution.
+- SOURCE-INVENTORY.txt: new controller and this report.
+- KEYFRAME-ACTION-DROPDOWN.txt: this report.
+
+Verification: prototype and production solution builds passed; all 63 feature checks passed against production-built assemblies; fresh source-exported runtime build and all 12 runtime checks passed. The exporter already includes the shared XAML/controller sources, so no separate animation or action implementation was needed. Backups of replaced production files are under ignored ProductionBackup/KeyframeActionDropdown-*.
+
+Stop the existing Studio/debugging session, rebuild the normal Studio output, and relaunch to see the new dropdown. The verified isolated production executable is also available at ProductionAcceptance/Build/bin/Catori.Studio.Dev/debug/Catori.Studio.Dev.exe. No saved definitions or live database contents were changed by this UI improvement.

@@ -7,6 +7,7 @@ public sealed class ControlInternalPathPreviewController
     {
         world.WorldPathTargetLabel.Text = "Traveler: preview sample (incoming model during scene playback)";
         world.WorldPathTargetSelector.IsEnabled = false;
+        world.WorldKeyframeTargetColumn.Visibility = System.Windows.Visibility.Collapsed;
         var menu = (System.Windows.Controls.ContextMenu)world.Resources["WorldObjectMenu"];
         foreach (var item in menu.Items.OfType<System.Windows.Controls.MenuItem>())
         {

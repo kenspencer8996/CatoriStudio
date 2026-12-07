@@ -325,14 +325,21 @@
                         </WrapPanel>
                         <TextBlock Text="Keyframes: position is percent of the complete path" Foreground="White" Margin="0,6" />
                         <TextBlock Text="Green points are keyframes. Hover for percent, action and duration; drag along the line to move; right-click to remove. For overlapping actions, select the action in the grid or right-click picker first." Foreground="LightGreen" TextWrapping="Wrap" Margin="0,4" />
+                        <CheckBox x:Name="WorldShowKeyframeParametersCheck" Content="Show action parameters (advanced)" Foreground="White" Checked="WorldKeyframeParameters_Changed" Unchecked="WorldKeyframeParameters_Changed" ToolTip="Optional JSON parameters for actions requiring extra values" Margin="0,4" />
                         <DataGrid x:Name="WorldPathKeyframesGrid" SelectionChanged="WorldKeyframe_SelectionChanged" Height="150" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="%" Binding="{Binding PositionPercent, ValidatesOnExceptions=True}" Width="50" />
+                                <DataGridTemplateColumn x:Name="WorldKeyframeActionColumn" Header="Select action" Width="*" MinWidth="170">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox x:Name="WorldKeyframeActionSelector" ItemsSource="{Binding KeyframeActions.Actions, RelativeSource={RelativeSource AncestorType={x:Type local:ModelWorldSharpDXUC}}}" SelectedItem="{Binding Action, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" MinWidth="160" ToolTip="Select an action supported by this keyframe's control" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                                 <DataGridComboBoxColumn x:Name="WorldKeyframeTargetColumn" Header="Action target" DisplayMemberPath="Name" SelectedValuePath="InstanceId" SelectedValueBinding="{Binding TargetInstanceId}" Width="140" />
-                                <DataGridTextColumn Header="Parameters JSON" Binding="{Binding ParametersJson, ValidatesOnExceptions=True}" Width="150" />
-                                <DataGridComboBoxColumn x:Name="WorldKeyframeActionColumn" Header="Action" SelectedItemBinding="{Binding Action}" Width="*" />
                                 <DataGridTextColumn Header="Angle" Binding="{Binding Angle, ValidatesOnExceptions=True}" Width="65" />
                                 <DataGridTextColumn Header="Seconds" Binding="{Binding Duration, ValidatesOnExceptions=True}" Width="65" />
+                                <DataGridTextColumn x:Name="WorldKeyframeParametersColumn" Header="Parameters (JSON)" Binding="{Binding ParametersJson, ValidatesOnExceptions=True}" Width="220" Visibility="Collapsed" />
                             </DataGrid.Columns>
                         </DataGrid>
                         <WrapPanel>

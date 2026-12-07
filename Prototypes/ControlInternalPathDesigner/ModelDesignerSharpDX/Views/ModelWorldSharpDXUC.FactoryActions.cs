@@ -22,22 +22,21 @@ public partial class ModelWorldSharpDXUC
         }
         return false;
     }
+    public ModelDesignerSharpDX.Controllers.WorldPathKeyframeActionController KeyframeActions
+    {
+        get;
+    } = new();
     private void RefreshActionChoices()
     {
         if (WorldKeyframeActionColumn is null)
         {
             return;
         }
-        Guid host = SelectedPath?.ActionTargetInstanceId ?? Guid.Empty;
-        WorldKeyframeTargetColumn.ItemsSource = host == Guid.Empty ? Models.Items : Models.Items.Where(item => item.InstanceId == host).ToArray();
-        var frameTarget = (WorldPathKeyframesGrid.SelectedItem as WorldPathKeyframe)?.TargetInstanceId ?? Guid.Empty;
-        var model = Models.Items.FirstOrDefault(item => item.InstanceId == frameTarget);
-        model ??= Models.Items.FirstOrDefault(item => item.InstanceId == host);
-        model ??= WorldPathTargetSelector.SelectedItem as WorldModelInstance;
-        model ??= Models.Items.FirstOrDefault(item => item.InstanceId == SelectedPath?.TargetInstanceId);
-        WorldKeyframeActionColumn.ItemsSource = WorldModelActionCatalog.Actions(model is null ? null : Models.GetControl(model.InstanceId))
-
-            .Concat(SelectedPath?.Keyframes.Select(frame => frame.Action) ?? Enumerable.Empty<string>()).Distinct().ToArray();
+        KeyframeActions.Refresh(this, SelectedPath, WorldPathKeyframesGrid.SelectedItem as WorldPathKeyframe);
+    }
+    private void WorldKeyframeParameters_Changed(object sender, RoutedEventArgs e)
+    {
+        KeyframeActions.ShowParameters(this, WorldShowKeyframeParametersCheck.IsChecked == true);
     }
     private void WorldKeyframe_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {

@@ -36,7 +36,21 @@ public static class InternalPathEditorFixChecks
             check(first.TargetInstanceId != Guid.Empty && first.TargetInstanceId != owner.InstanceId && first.ActionTargetInstanceId == owner.InstanceId, "Internal preview provides a separate traveler container and targets host actions independently");
             ((Button)world.FindName("WorldAddKeyframeButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var action = first.Keyframes.Single();
-            action.Action = "StartPainting";
+            var grid = (DataGrid)world.FindName("WorldPathKeyframesGrid");
+            grid.ScrollIntoView(action);
+            host.UpdateLayout();
+            grid.UpdateLayout();
+            var selector = FindActionSelector(grid) ?? throw new InvalidOperationException("Visible keyframe action dropdown was not rendered.");
+            check(selector.Items.Contains("StartPainting") && selector.Items.Contains("StopPainting") && !selector.Items.Contains("StartEngine1"), "Keyframe rows visibly offer the hosting control's supported actions instead of an aircraft action or JSON entry");
+            selector.SelectedItem = "StopPainting";
+            check(action.Action == "StopPainting", "Selecting a keyframe action immediately updates the saved keyframe binding");
+            selector.SelectedItem = "StartPainting";
+            var parameters = grid.Columns.Single(column => Equals(column.Header, "Parameters (JSON)"));
+            var advanced = (CheckBox)world.FindName("WorldShowKeyframeParametersCheck");
+            check(grid.Columns[1].Header.Equals("Select action") && parameters.Visibility == Visibility.Collapsed, "The action selector precedes optional parameters and remains visible in the compact editor");
+            advanced.IsChecked = true;
+            check(parameters.Visibility == Visibility.Visible, "Advanced action parameters remain available without replacing the action dropdown");
+            advanced.IsChecked = false;
             action.PositionPercent = 50;
             check(action.TargetInstanceId == owner.InstanceId && ((Button)world.FindName("WorldAddKeyframeButton")).ToolTip.ToString() == "Add action", "Add action works without a scene traveler and uses the hosting control's GetActions");
             var definition = editor.Controller.Capture();
@@ -95,6 +109,22 @@ public static class InternalPathEditorFixChecks
             ControlInternalPathDefaults.ClearRegistered();
             ControlInternalPathDefaults.DirectoryOverride = previousDirectory;
         }
+    }
+    private static ComboBox? FindActionSelector(DependencyObject root)
+    {
+        if (root is ComboBox selector && selector.Name == "WorldKeyframeActionSelector")
+        {
+            return selector;
+        }
+        for (int index = 0; index < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var found = FindActionSelector(System.Windows.Media.VisualTreeHelper.GetChild(root, index));
+            if (found is not null)
+            {
+                return found;
+            }
+        }
+        return null;
     }
     private static void Add(WorldPathDefinition path, Point3D point)
     {

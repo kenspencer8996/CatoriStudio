@@ -52,7 +52,8 @@
           </WrapPanel>
           <TextBlock Text="Use Paths to draw and edit points. The preview sample is the traveler; actions animate this hosting control. Drawing height sets Z. Use Widgets to move, rotate or resize the control. Camera rotation, pan and zoom use the existing viewport tools." TextWrapping="Wrap" Margin="0,0,0,12" />
           <TextBlock Text="Paths are stored in control-relative feet at the authored reference size. Moving, rotating or scaling the control keeps its paths attached." TextWrapping="Wrap" Margin="0,0,0,12" />
-          <TextBlock Text="Supported control action" FontWeight="Bold" />
+          <TextBlock Text="Test control action (preview only)" FontWeight="Bold" />
+          <TextBlock Text="To schedule an action, select it in a keyframe row or the sequence action editor. This list only tests the control immediately." TextWrapping="Wrap" Margin="0,4" />
           <ComboBox x:Name="InternalControlActionSelector" SelectionChanged="Action_Changed" Margin="0,6" />
           <TextBox x:Name="InternalControlActionInput" MinHeight="65" TextWrapping="Wrap" AcceptsReturn="True" ToolTip="Action name, action JSON or multiple actions JSON" />
           <Button x:Name="TestInternalControlActionButton" Click="TestAction_Click" ToolTip="Execute the selected control action through IKeyframeAnimatable" Padding="6" Margin="0,6" HorizontalAlignment="Left">
