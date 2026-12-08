@@ -140,10 +140,10 @@ public partial class Scene3DToolbarUC
                     // Missing assets remain selectable so they can be removed without losing other scene data.
                 }
             }
-            ModelActionComboBox.ItemsSource = control?.ActionMap.Mappings;
+            ModelActionComboBox.ItemsSource = control?.GetActions();
             ModelActionComboBox.SelectedValue = selected?.ActionName;
             ReloadModelActionsButton.IsEnabled = control is not null;
-            PlayModelActionButton.IsEnabled = control is not null && control.ActionMap.Mappings.Any(mapping => string.Equals(mapping.ActionName, selected?.ActionName, StringComparison.OrdinalIgnoreCase));
+            PlayModelActionButton.IsEnabled = control is not null && control.GetActions().Contains(selected?.ActionName ?? "", StringComparer.OrdinalIgnoreCase);
             PauseModelActionButton.IsEnabled = control?.IsPlaying == true;
             StopModelActionButton.IsEnabled = control is not null;
             FitAnimatedModelButton.IsEnabled = control?.IsPrepared == true;

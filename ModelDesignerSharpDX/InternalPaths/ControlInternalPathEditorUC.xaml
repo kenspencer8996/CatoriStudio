@@ -1,0 +1,69 @@
+<UserControl x:Class="ModelDesignerSharpDX.InternalPaths.ControlInternalPathEditorUC" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:world="clr-namespace:ModelDesignerSharpDX.Views" xmlns:local="clr-namespace:ModelDesignerSharpDX.InternalPaths" FontSize="14" Background="#E8EDF2">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="440" />
+    </Grid.ColumnDefinitions>
+    <world:ModelWorldSharpDXUC x:Name="PreviewSurface" IsEditing="True" />
+    <Border Grid.Column="1" Padding="12" Background="#F4F7FA">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <TextBlock Text="Control internal paths" FontSize="19" FontWeight="Bold" Margin="0,0,0,12" />
+          <WrapPanel>
+            <Button x:Name="OpenInternalDefinitionButton" Click="OpenDefinition_Click" ToolTip="Open an existing internal path definition" Padding="4" Margin="2">
+              <Image Source="/ModelDesignerSharpDX;component/Images/world-open.png" Width="24" Height="24" />
+            </Button>
+            <Button x:Name="SaveInternalDefinitionButton" Click="SaveDefinition_Click" ToolTip="Save this internal path definition" Padding="4" Margin="2">
+              <Image Source="/ModelDesignerSharpDX;component/Images/world-save.png" Width="24" Height="24" />
+            </Button>
+            <Button x:Name="SaveInternalDefinitionAsButton" Click="SaveDefinitionAs_Click" ToolTip="Save this definition to another file" Padding="4" Margin="2">
+              <Image Source="/ModelDesignerSharpDX;component/Images/world-save-as.png" Width="24" Height="24" />
+            </Button>
+          </WrapPanel>
+          <WrapPanel>
+            <Button x:Name="SaveAssetInternalPathDefaultButton" Click="SaveAssetDefault_Click" ToolTip="Save all paths, ordered steps, pauses, keyframes, events, durations and connection points as this asset's default" Padding="4" Margin="2">
+              <StackPanel Orientation="Horizontal">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world-save-as.png" Width="24" Height="24" />
+                <TextBlock Text="Save asset default" Margin="5,0" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="RestoreAssetInternalPathDefaultButton" Click="RestoreAssetDefault_Click" ToolTip="Replace the staged definition with an independent copy of the asset's saved default" Padding="4" Margin="2">
+              <StackPanel Orientation="Horizontal">
+                <Image Source="/ModelDesignerSharpDX;component/Images/path-resume.png" Width="24" Height="24" />
+                <TextBlock Text="Restore default" Margin="5,0" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+          <TextBlock Text="Defaults are saved by asset reference. Existing instances keep their customized copies." TextWrapping="Wrap" Margin="0,4" />
+          <TextBlock x:Name="PreviewControlName" Text="{Binding Name, TargetNullValue=Load a control to begin}" TextWrapping="Wrap" />
+          <WrapPanel Margin="0,12">
+            <Button x:Name="AddInternalPathButton" Click="AddPath_Click" ToolTip="Add a named internal path and open the existing path editor" Padding="6" Margin="2">
+              <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="30" Height="30" />
+            </Button>
+            <Button x:Name="EditInternalPathsButton" Click="EditPaths_Click" ToolTip="Open the existing 3D path and point editor" Padding="6" Margin="2">
+              <Image Source="/ModelDesignerSharpDX;component/Images/Glossy Blue Path Editor Icon.png" Width="30" Height="30" />
+            </Button>
+            <Button x:Name="DeleteInternalPathButton" Click="DeletePath_Click" ToolTip="Delete the selected internal path" Padding="6" Margin="2">
+              <Image Source="/ModelDesignerSharpDX;component/Images/world-delete.png" Width="30" Height="30" />
+            </Button>
+            <Button x:Name="FitInternalControlButton" Click="Fit_Click" ToolTip="Fit the live control in the preview" Padding="6" Margin="2">
+              <Image Source="/ModelDesignerSharpDX;component/Images/world-fit.png" Width="30" Height="30" />
+            </Button>
+          </WrapPanel>
+          <TextBlock Text="Use Paths to draw and edit points. The preview sample is the traveler; actions animate this hosting control. Drawing height sets Z. Use Widgets to move, rotate or resize the control. Camera rotation, pan and zoom use the existing viewport tools." TextWrapping="Wrap" Margin="0,0,0,12" />
+          <TextBlock Text="Paths are stored in control-relative feet at the authored reference size. Moving, rotating or scaling the control keeps its paths attached." TextWrapping="Wrap" Margin="0,0,0,12" />
+          <TextBlock Text="Test control action (preview only)" FontWeight="Bold" />
+          <TextBlock Text="To schedule an action, select it in a keyframe row or the sequence action editor. This list only tests the control immediately." TextWrapping="Wrap" Margin="0,4" />
+          <ComboBox x:Name="InternalControlActionSelector" SelectionChanged="Action_Changed" Margin="0,6" />
+          <TextBox x:Name="InternalControlActionInput" MinHeight="65" TextWrapping="Wrap" AcceptsReturn="True" ToolTip="Action name, action JSON or multiple actions JSON" />
+          <Button x:Name="TestInternalControlActionButton" Click="TestAction_Click" ToolTip="Execute the selected control action through IKeyframeAnimatable" Padding="6" Margin="0,6" HorizontalAlignment="Left">
+            <Image Source="/ModelDesignerSharpDX;component/Images/path-resume.png" Width="30" Height="30" />
+          </Button>
+          <local:ControlInternalPathSequenceEditorUC x:Name="InternalSequenceEditor" />
+          <local:ControlInternalPathTestUC x:Name="InternalTestPlayer" />
+          <TextBlock x:Name="InternalPathStatus" Text="Ready" TextWrapping="Wrap" Margin="0,10" Foreground="#22567D" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

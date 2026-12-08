@@ -104,6 +104,10 @@ public partial class StreetNetworkWindow : Window
     {
         Controller.Files.Save(true);
     }
+    private void FrameAll_Click(object sender, RoutedEventArgs e)
+    {
+        Controller.Camera.FrameAll();
+    }
     private void Open_Click(object sender, RoutedEventArgs e)
     {
         Controller.Files.Open();

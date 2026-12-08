@@ -21,7 +21,7 @@ public sealed class GenerationRunLog : IDisposable
 
     private GenerationRunLog()
     {
-        LogPath = Path.Combine(@"C:\Logs\Studio.Dev", $"Generate-{DateTime.Now:yyyyMMdd-HHmmss-fff}-{Guid.NewGuid():N}.log");
+        LogPath = Path.Combine(@"C:\StudioData\Logs", $"Generate-{DateTime.Now:yyyyMMdd-HHmmss-fff}-{Guid.NewGuid():N}.log");
         LastLogPath = LogPath;
     }
 

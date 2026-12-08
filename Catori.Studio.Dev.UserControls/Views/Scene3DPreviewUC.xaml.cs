@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -22,6 +22,12 @@ public partial class Scene3DPreviewUC : UserControl
         return SceneHost.Content is RoomDesignerSharpDX.Views.ModelSceneBackgroundSharpDXUC background ? background.SaveDefinition() : Scene.SaveDefinition();
     }
 
+    public string SaveDefinition(string previous)
+    {
+        string saved = SaveDefinition();
+        return ModelDesignerSharpDX.Services.WorldSceneState.HasLegacyImport(previous)
+            ? ModelDesignerSharpDX.Services.WorldSceneState.MarkLegacyImport(saved) : saved;
+    }
     public Scene3DPreviewUC()
     {
         InitializeComponent();
@@ -31,6 +37,7 @@ public partial class Scene3DPreviewUC : UserControl
         WorldPathKeyframeBinding.Configure(RoomWorldEditor);
         RoomWorldEditor.Models.Changed += () => Changed?.Invoke();
         RoomWorldEditor.Paths.Changed += () => Changed?.Invoke();
+        RoomWorldEditor.PartsChanged += () => Changed?.Invoke();
         RoomWorldEditor.Playback.Changed += () => PlaybackChanged?.Invoke();
         RoomScene.UsesWorldEditing = true;
         RoomScene.IsEditing = true;
@@ -40,6 +47,7 @@ public partial class Scene3DPreviewUC : UserControl
 
     public bool ShowScene(string path, string modelPath = "", bool sourceYUp = true, string definitionJson = "")
     {
+        path = SceneUserControlSource.ResolvePath(path);
         WorldEditor?.CloseToolPanels();
         WorldEditor?.Playback.Stop();
         bool supported = Supports(path);
@@ -62,6 +70,7 @@ public partial class Scene3DPreviewUC : UserControl
                 WorldPathKeyframeBinding.Configure(modelBackground.WorldEditor);
                 modelBackground.WorldEditor.Models.Changed += () => Changed?.Invoke();
                 modelBackground.WorldEditor.Paths.Changed += () => Changed?.Invoke();
+                modelBackground.WorldEditor.PartsChanged += () => Changed?.Invoke();
                 modelBackground.WorldEditor.Playback.Changed += () => PlaybackChanged?.Invoke();
                 modelBackground.Scene.Changed += () => Changed?.Invoke();
                 modelBackground.SceneTransitionRequested += id => SceneTransitionRequested?.Invoke(id);
@@ -75,13 +84,11 @@ public partial class Scene3DPreviewUC : UserControl
             SceneHost.Content = RoomSceneSurface;
             RoomScene.ConfigureModel(modelPath, sourceYUp);
         }
-        if (Scene.SceneDefinitionJson == definitionJson && Scene.IsLoaded)
+        bool unchanged = Scene.SceneDefinitionJson == definitionJson;
+        Scene.SetCurrentValue(RoomDesignerSharpDX.Views.StudioRoomSharpDXUC.SceneDefinitionJsonProperty, definitionJson);
+        if (unchanged || !Scene.IsLoaded)
         {
             Scene.ReloadDefinition();
-        }
-        else
-        {
-            Scene.SetCurrentValue(RoomDesignerSharpDX.Views.StudioRoomSharpDXUC.SceneDefinitionJsonProperty, definitionJson);
         }
         Scene.ResetScene();
         if (source.IsModelBackground)
@@ -93,6 +100,7 @@ public partial class Scene3DPreviewUC : UserControl
     }
     public static bool Supports(string path)
     {
+        path = SceneUserControlSource.ResolvePath(path);
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
         {
             return false;

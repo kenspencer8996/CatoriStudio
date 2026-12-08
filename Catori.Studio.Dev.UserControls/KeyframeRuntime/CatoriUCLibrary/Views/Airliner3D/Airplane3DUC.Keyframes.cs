@@ -8,15 +8,7 @@ public partial class Airplane3DUC : CatoriInterfaces.IKeyframeAnimatable
         {
             throw new ArgumentNullException(nameof(json));
         }
-        var keyframe = System.Text.Json.JsonSerializer.Deserialize<KeyframeActionsEntity>(json,
-            new System.Text.Json.JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true,
-                Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
-            }) ?? throw new InvalidOperationException("Empty keyframe action JSON.");
-
-
-
+        var keyframe = AirlinerKeyframeInput.Parse(json);
         foreach (var action in keyframe.Actions)
         {
             double actionDuration = -1;
@@ -50,12 +42,10 @@ public partial class Airplane3DUC : CatoriInterfaces.IKeyframeAnimatable
                     //speed = keyframe.Speed;
                     break;
                 case ActionEnum.GearUp:
-                    if (actionDuration > -1)
-                        _ = SetLandingGearAsync(false);
+                    _ = SetLandingGearAsync(false);
                     break;
                 case ActionEnum.GearDown:
-                    if (actionDuration > -1)
-                        _ = SetLandingGearAsync(true);
+                    _ = SetLandingGearAsync(true);
                     break;
                 case ActionEnum.FlapUp:
                     if (actionDuration > -1)
@@ -131,5 +121,10 @@ public partial class Airplane3DUC : CatoriInterfaces.IKeyframeAnimatable
         double current = YawRotation.Angle;
         ApplyPlaybackAnimation(YawRotation, System.Windows.Media.Media3D.AxisAngleRotation3D.AngleProperty, null);
         YawRotation.Angle = current;
+    }
+
+    public List<string> GetActions()
+    {
+        return Enum.GetNames<ActionEnum>().ToList();
     }
 }

@@ -1,4 +1,4 @@
-﻿using Catori.Studio.Dev.Data.Entities;
+using Catori.Studio.Dev.Data.Entities;
 using System.Security;
 using System.Xml.Linq;
 
@@ -10,6 +10,17 @@ public static class SceneBackgroundGenerator
     {
         if (string.IsNullOrWhiteSpace(scene.UserControlXamlPath))
         {
+            if (ModelDesignerSharpDX.Services.WorldSceneState.IsSceneDocument(scene.Scene3DJson))
+            {
+                string native = CodeGeneratorBase.RenderTemplate("SceneUserControlBackground",
+                    ("CanvasName", canvasName), ("ControlType", "ModelWorldSharpDXUC"),
+                    ("ControlNamespace", "ModelDesignerSharpDX.Views"), ("ControlAssembly", "ModelDesignerSharpDX"));
+                var wrapper = XElement.Parse("<Root xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">" + native + "</Root>");
+                var world = wrapper.Elements().Single();
+                world.SetAttributeValue("SceneDefinitionJson", "{}" + ModelDesignerSharpDX.Parts.Part3DSceneDocument.WithoutProgram(scene.Scene3DJson));
+                world.SetAttributeValue("IsEditing", false);
+                return world.ToString(SaveOptions.DisableFormatting) + Environment.NewLine;
+            }
             return CodeGeneratorBase.RenderTemplate("SceneImageBackground",
                 ("CanvasName", canvasName), ("ImagePath", SecurityElement.Escape(scene.BackgroundImagePath) ?? string.Empty));
         }
@@ -32,7 +43,7 @@ public static class SceneBackgroundGenerator
             control.SetAttributeValue("SourceYUp", scene.SceneModelYUp);
             if (!string.IsNullOrWhiteSpace(scene.Scene3DJson))
             {
-                control.SetAttributeValue("SceneDefinitionJson", "{}" + ModelDesignerSharpDX.Services.ModelSceneDocument.RoomOnly(scene.Scene3DJson));
+                control.SetAttributeValue("SceneDefinitionJson", "{}" + ModelDesignerSharpDX.Parts.Part3DSceneDocument.WithoutProgram(ModelDesignerSharpDX.Services.ModelSceneDocument.RoomOnly(scene.Scene3DJson)));
             }
             rendered = control.ToString(SaveOptions.DisableFormatting) + Environment.NewLine;
         }

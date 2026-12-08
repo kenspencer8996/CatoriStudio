@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
@@ -11,8 +11,60 @@ public sealed record SceneUserControlSource(string Namespace, string ClassName, 
     public bool IsBuildingScene => Namespace == "RoomDesignerSharpDX.Views" && ClassName == "BuildingSceneSharpDXUC";
     public bool IsSharpDX => IsRoom || IsModelBackground || Namespace == "RoomDesignerSharpDX.Views" && ClassName == "StudioRoomSharpDXUC";
 
+    public static string ResolvePath(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || File.Exists(path))
+        {
+            return path;
+        }
+        string file = Path.GetFileName(path);
+        string? relative = file switch
+        {
+            "StudioRoomSharpDXUC.xaml" or "ModelSceneBackgroundSharpDXUC.xaml" or "BuildingSceneSharpDXUC.xaml" => Path.Combine("RoomDesignerSharpDX", "Views", file),
+            "Room3DSceneUC.xaml" => Path.Combine("CatoriUCLibrary", "Views", "Room3D", file),
+            _ => null
+        };
+        if (relative is null)
+        {
+            return path;
+        }
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            foreach (string candidate in new[] { Path.Combine(directory.FullName, relative), Path.Combine(directory.FullName, "ModelRuntime", relative) })
+            {
+                if (File.Exists(candidate))
+                {
+                    return candidate;
+                }
+            }
+        }
+        return path;
+    }
+    private static SceneUserControlSource? ReadPackagedBuiltin(string path, string type)
+    {
+        string? relative = type switch
+        {
+            "CatoriUCLibrary.Views.Room3DSceneUC" => Path.Combine("CatoriUCLibrary", "Views", "Room3D", "Room3DSceneUC.xaml"),
+            "RoomDesignerSharpDX.Views.StudioRoomSharpDXUC" => Path.Combine("RoomDesignerSharpDX", "Views", "StudioRoomSharpDXUC.xaml"),
+            "RoomDesignerSharpDX.Views.ModelSceneBackgroundSharpDXUC" => Path.Combine("RoomDesignerSharpDX", "Views", "ModelSceneBackgroundSharpDXUC.xaml"),
+            "RoomDesignerSharpDX.Views.BuildingSceneSharpDXUC" => Path.Combine("RoomDesignerSharpDX", "Views", "BuildingSceneSharpDXUC.xaml"),
+            _ => null
+        };
+        if (relative is null) return null;
+        string full = Path.GetFullPath(path);
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            string expected = Path.Combine(directory.FullName, "ModelRuntime", relative);
+            if (!string.Equals(full, expected, StringComparison.OrdinalIgnoreCase)) continue;
+            int separator = type.LastIndexOf('.');
+            string assembly = type.StartsWith("CatoriUCLibrary.", StringComparison.Ordinal) ? "CatoriUCLibrary" : "RoomDesignerSharpDX";
+            return new SceneUserControlSource(type[..separator], type[(separator + 1)..], assembly, string.Empty);
+        }
+        return null;
+    }
     public static SceneUserControlSource Read(string path)
     {
+        path = ResolvePath(path);
         if (!File.Exists(path))
         {
             throw new InvalidOperationException("Select an existing UserControl .xaml file.");
@@ -27,6 +79,10 @@ public sealed record SceneUserControlSource(string Namespace, string ClassName, 
         {
             throw new InvalidOperationException("The UserControl must have a valid fully qualified x:Class.");
         }
+        // Built-in SharpDX scenes are compiled into Studio. Their packaged XAML
+        // identifies the control; a source project is not needed at runtime.
+        var packaged = ReadPackagedBuiltin(path, type);
+        if (packaged is not null) return packaged;
         var directory = new DirectoryInfo(Path.GetDirectoryName(Path.GetFullPath(path))!);
         while (directory != null)
         {

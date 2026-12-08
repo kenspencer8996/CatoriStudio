@@ -1,0 +1,466 @@
+<Window FontSize="14" x:Class="ModelDesignerSharpDX.Views.BuildingBuilderWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ModelDesignerSharpDX.Views" xmlns:models="clr-namespace:ModelDesignerSharpDX.Models" PreviewKeyDown="Building_KeyDown" Title="Building Builder — dimensions in feet" Width="1350" Height="900" MinWidth="1050" MinHeight="650" WindowStartupLocation="CenterOwner" Background="#E8EDF2">
+    <Window.Resources>
+        <x:Array x:Key="BuildingColorChoices" Type="{x:Type sys:String}" xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+            <sys:String>White</sys:String>
+            <sys:String>Ivory</sys:String>
+            <sys:String>Beige</sys:String>
+            <sys:String>Tan</sys:String>
+            <sys:String>LightGray</sys:String>
+            <sys:String>SlateGray</sys:String>
+            <sys:String>Firebrick</sys:String>
+            <sys:String>Brown</sys:String>
+            <sys:String>SteelBlue</sys:String>
+            <sys:String>DarkGreen</sys:String>
+            <sys:String>Black</sys:String>
+        </x:Array>
+        <Style x:Key="BuildingImageButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="5" />
+            <Setter Property="Margin" Value="3" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="MinWidth" Value="65" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="MinWidth" Value="130" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="10">
+        <WrapPanel DockPanel.Dock="Top">
+            <Button x:Name="BuildingNewButton" Style="{StaticResource BuildingImageButton}" Click="New_Click" ToolTip="New building">
+                <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="32" Height="32" />
+            </Button>
+            <Button x:Name="BuildingOpenButton" Style="{StaticResource BuildingImageButton}" Click="Open_Click" ToolTip="Open saved building">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="32" Height="32" />
+            </Button>
+            <Button x:Name="BuildingSaveButton" Style="{StaticResource BuildingImageButton}" Click="Save_Click" ToolTip="Save building">
+                <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="32" Height="32" />
+            </Button>
+            <Button x:Name="BuildingSaveAsButton" Style="{StaticResource BuildingImageButton}" Click="SaveAs_Click" ToolTip="Save as a new definition">
+                <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="32" Height="32" />
+            </Button>
+            <Button x:Name="BuildingDuplicateButton" Style="{StaticResource BuildingImageButton}" Click="Duplicate_Click" ToolTip="Duplicate definition with new IDs">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="32" Height="32" />
+            </Button>
+            <Button x:Name="BuildingFitButton" Style="{StaticResource BuildingImageButton}" Click="Fit_Click" ToolTip="Fit building to viewport">
+                <Image Source="/ModelDesignerSharpDX;component/Images/world-fit.png" Width="32" Height="32" />
+            </Button>
+            <CheckBox x:Name="BuildingShowRoofCheckBox" Content="Show roof" IsChecked="True" VerticalAlignment="Center" Margin="12,0" Checked="ShowRoof_Changed" Unchecked="ShowRoof_Changed" ToolTip="Temporarily hide the roof for interior design; the saved building keeps its roof" />
+        </WrapPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock x:Name="BuildingStatus" TextWrapping="Wrap" Margin="4" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BuildingAcceptButton" Content="Save and use building" Click="Accept_Click" Padding="14,6" Margin="4" />
+                <Button x:Name="BuildingCancelButton" Content="Cancel" IsCancel="True" Padding="14,6" Margin="4" />
+            </StackPanel>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="570" />
+            </Grid.ColumnDefinitions>
+            <local:ModelDesignerSharpDXUC x:Name="BuildingPreview" PreviewMouseLeftButtonDown="Opening_MouseDown" PreviewMouseMove="Opening_MouseMove" PreviewMouseLeftButtonUp="Opening_MouseUp" LostMouseCapture="Opening_LostCapture" />
+            <GridSplitter x:Name="BuildingPanelSplitter" Grid.Column="1" Width="6" HorizontalAlignment="Stretch" />
+            <ScrollViewer x:Name="BuildingPropertyScroll" Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="8">
+                    <Expander Header="Lot, driveway, parking and green areas" IsExpanded="True" Margin="0,8"><StackPanel>
+<TextBlock Text="Dimensions are in feet. Auto size uses the available lot space; the building keeps its dimensions. Use Fit site to nearest street lot in the community to connect paths." TextWrapping="Wrap" Margin="3"/>
+<CheckBox Content="Design surroundings" IsChecked="{Binding Site.Enabled, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
+<CheckBox Content="Auto size to lot" IsChecked="{Binding Site.AutoSize, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
+<CheckBox Content="Green area around building" IsChecked="{Binding Site.GreenArea, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
+<CheckBox Content="Driveway" IsChecked="{Binding Site.Driveway, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
+<CheckBox Content="Parking spaces and travel lane" IsChecked="{Binding Site.Parking, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
+<CheckBox Content="Truck loading area" IsChecked="{Binding Site.Loading, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
+<DockPanel><TextBlock Text="Lot Width" Width="160" VerticalAlignment="Center"/><TextBox Text="{Binding Site.LotWidth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/></DockPanel>
+<DockPanel><TextBlock Text="Lot Depth" Width="160" VerticalAlignment="Center"/><TextBox Text="{Binding Site.LotDepth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/></DockPanel>
+<DockPanel><TextBlock Text="Parking Width" Width="160" VerticalAlignment="Center"/><TextBox Text="{Binding Site.ParkingWidth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/></DockPanel>
+<DockPanel><TextBlock Text="Parking Depth" Width="160" VerticalAlignment="Center"/><TextBox Text="{Binding Site.ParkingDepth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/></DockPanel>
+<DockPanel><TextBlock Text="Space Width" Width="160" VerticalAlignment="Center"/><TextBox Text="{Binding Site.SpaceWidth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/></DockPanel>
+<DockPanel><TextBlock Text="Space Depth" Width="160" VerticalAlignment="Center"/><TextBox Text="{Binding Site.SpaceDepth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/></DockPanel>
+<DockPanel><TextBlock Text="Lane Width" Width="160" VerticalAlignment="Center"/><TextBox Text="{Binding Site.LaneWidth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/></DockPanel>
+<DockPanel><TextBlock Text="Driveway Width" Width="160" VerticalAlignment="Center"/><TextBox Text="{Binding Site.DrivewayWidth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/></DockPanel>
+<DockPanel><TextBlock Text="Loading Width" Width="160" VerticalAlignment="Center"/><TextBox Text="{Binding Site.LoadingWidth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/></DockPanel>
+<DockPanel><TextBlock Text="Loading Depth" Width="160" VerticalAlignment="Center"/><TextBox Text="{Binding Site.LoadingDepth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/></DockPanel>
+<DockPanel><TextBlock Text="Requested Spaces" Width="160" VerticalAlignment="Center"/><TextBox Text="{Binding Site.RequestedSpaces, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/></DockPanel>
+</StackPanel></Expander>
+<TextBlock Text="General — X width, Y depth, Z altitude (feet)" FontWeight="Bold" />
+                    <DockPanel>
+                        <TextBlock Text="Name" Width="160" VerticalAlignment="Center" />
+                        <TextBox x:Name="BuildingNameInput" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Building type" Width="160" VerticalAlignment="Center" />
+                        <ComboBox x:Name="BuildingTypeSelector" SelectedItem="{Binding BuildingType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="Types come from BuildingCatalog/BuildingTypes.json" />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Building subtype" Width="160" VerticalAlignment="Center" />
+                        <ComboBox x:Name="BuildingSubtypeSelector" SelectedItem="{Binding BuildingSubtype, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="Selecting a preset replaces dimensions, roof, doors and windows. Custom subtypes without a preset retain the current design." />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Width (X)" Width="160" VerticalAlignment="Center" />
+                        <TextBox x:Name="BuildingWidthInput" Text="{Binding Width, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Depth (Y)" Width="160" VerticalAlignment="Center" />
+                        <TextBox x:Name="BuildingDepthInput" Text="{Binding Depth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Wall height (Z)" Width="160" VerticalAlignment="Center" />
+                        <TextBox x:Name="BuildingHeightInput" Text="{Binding Height, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Wall thickness" Width="160" VerticalAlignment="Center" />
+                        <TextBox x:Name="BuildingWallThicknessInput" Text="{Binding WallThickness, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Foundation height" Width="160" VerticalAlignment="Center" />
+                        <TextBox x:Name="BuildingFoundationHeightInput" Text="{Binding FoundationHeight, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Building color" Width="160" VerticalAlignment="Center" />
+                        <ComboBox x:Name="BuildingColorInput" IsEditable="True" ItemsSource="{StaticResource BuildingColorChoices}" Text="{Binding Color, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" ToolTip="Choose a color, or type a color name or #RRGGBB. Blank wall color inherits the building color." />
+                    </DockPanel>
+                    <TextBlock Text="Roof" FontWeight="Bold" Margin="0,12,0,4" />
+                    <DockPanel>
+                        <TextBlock Text="Type" Width="160" VerticalAlignment="Center" />
+                        <ComboBox x:Name="BuildingRoofTypeSelector" SelectedItem="{Binding Roof.Type}">
+                            <models:BuildingRoofType>Flat</models:BuildingRoofType>
+                            <models:BuildingRoofType>Gable</models:BuildingRoofType>
+                        </ComboBox>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Color" Width="160" VerticalAlignment="Center" />
+                        <TextBox x:Name="BuildingRoofColorInput" Text="{Binding Roof.Color, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Thickness" Width="160" VerticalAlignment="Center" />
+                        <TextBox x:Name="BuildingRoofThicknessInput" Text="{Binding Roof.Thickness, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Overhang" Width="160" VerticalAlignment="Center" />
+                        <TextBox x:Name="BuildingRoofOverhangInput" Text="{Binding Roof.Overhang, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    </DockPanel>
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Roof.Type}" Value="{x:Static models:BuildingRoofType.Gable}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <DockPanel>
+                            <TextBlock Text="Peak height" Width="160" VerticalAlignment="Center" />
+                            <TextBox x:Name="BuildingRoofPeakHeightInput" Text="{Binding Roof.PeakHeight, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Gable Direction" Width="160" VerticalAlignment="Center" />
+                            <ComboBox x:Name="BuildingRoofPeakDirectionSelector" SelectedItem="{Binding Roof.PeakDirection}" ToolTip="Direction of the gable ridge relative to the front wall">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="Front to Back" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding}" Value="{x:Static models:BuildingPeakDirection.X}">
+                                                            <Setter Property="Text" Value="Side to Side" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                                <models:BuildingPeakDirection>X</models:BuildingPeakDirection>
+                                <models:BuildingPeakDirection>Y</models:BuildingPeakDirection>
+                            </ComboBox>
+                        </DockPanel>
+                    </StackPanel>
+                    <TextBlock Text="Front doors / windows — position is centered on front wall" FontWeight="Bold" Margin="0,12,0,4" />
+                    <WrapPanel>
+                        <TextBlock Text="Doors" VerticalAlignment="Center" />
+                        <TextBox x:Name="BuildingDoorCount" Text="1" Width="65" />
+                        <TextBlock Text="Windows" VerticalAlignment="Center" />
+                        <TextBox x:Name="BuildingWindowCount" Text="0" Width="65" />
+                        <Button x:Name="BuildingApplyCountsButton" Content="Apply counts" Click="Counts_Click" Margin="4" />
+                        <Button x:Name="BuildingDistributeWindowsButton" Content="Distribute windows" Click="Distribute_Click" Margin="4" />
+                    </WrapPanel>
+                    <DataGrid x:Name="BuildingDoorsGrid" ItemsSource="{Binding Doors}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" Height="150" Margin="0,4">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Position" Binding="{Binding Position, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
+                            <DataGridTextColumn Header="Width" Binding="{Binding Width, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
+                            <DataGridTextColumn Header="Height" Binding="{Binding Height, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
+                            <DataGridTextColumn Header="Door color" Binding="{Binding Color, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
+                            <DataGridTextColumn Header="Frame" Binding="{Binding FrameColor, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
+                            <DataGridTemplateColumn Header="Type" Width="155">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ComboBox x:Name="BuildingDoorsTypeSelector" SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged}">
+                                            <models:BuildingDoorType>Single</models:BuildingDoorType>
+                                            <models:BuildingDoorType>Double</models:BuildingDoorType>
+                                            <models:BuildingDoorType>GlassStorefront</models:BuildingDoorType>
+                                            <models:BuildingDoorType>Garage</models:BuildingDoorType>
+                                            <models:BuildingDoorType>Loading</models:BuildingDoorType>
+                                            <models:BuildingDoorType>Shipping</models:BuildingDoorType>
+                                        </ComboBox>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <DataGrid x:Name="BuildingWindowsGrid" ItemsSource="{Binding Windows}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" Height="150" Margin="0,4">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Position" Binding="{Binding Position, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
+                            <DataGridTextColumn Header="Ground Z" Binding="{Binding HeightAboveGround, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
+                            <DataGridTextColumn Header="Width" Binding="{Binding Width, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
+                            <DataGridTextColumn Header="Height" Binding="{Binding Height, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
+                            <DataGridTextColumn Header="Frame" Binding="{Binding FrameColor, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
+                            <DataGridTextColumn Header="Glass" Binding="{Binding GlassColor, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
+                            <DataGridTextColumn Header="Opacity 0–1" Binding="{Binding GlassOpacity, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
+                            <DataGridTemplateColumn Header="Type" Width="155">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ComboBox x:Name="BuildingWindowsTypeSelector" SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged}">
+                                            <models:BuildingWindowType>Single</models:BuildingWindowType>
+                                            <models:BuildingWindowType>Double</models:BuildingWindowType>
+                                            <models:BuildingWindowType>Storefront</models:BuildingWindowType>
+                                        </ComboBox>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="Wall appearances — blank color inherits building color" FontWeight="Bold" Margin="0,12,0,4" />
+                    <TextBlock Text="Changing a wall color or appearance overrides front inheritance and replaces its texture." TextWrapping="Wrap" />
+                    <Expander x:Name="BuildingFrontWallExpander" Header="Front wall" IsExpanded="True">
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock Text="Appearance" Width="160" VerticalAlignment="Center" />
+                                <ComboBox x:Name="BuildingFrontAppearanceSelector" SelectedItem="{Binding Front.Appearance}">
+                                    <models:BuildingWallAppearance>Smooth</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>Brick</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>HorizontalSiding</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>VerticalSiding</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>Stone</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>Concrete</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>GlassStorefront</models:BuildingWallAppearance>
+                                </ComboBox>
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Wall color" Width="160" VerticalAlignment="Center" />
+                                <ComboBox x:Name="BuildingFrontColorInput" IsEditable="True" ItemsSource="{StaticResource BuildingColorChoices}" Text="{Binding Front.Color, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" ToolTip="Choose a color, or type a color name or #RRGGBB. Blank wall color inherits the building color." />
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Texture PNG/JPG" Width="160" VerticalAlignment="Center" />
+                                <TextBox x:Name="BuildingFrontTexturePathInput" Text="{Binding Front.TexturePath, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                            </DockPanel>
+                            <Button x:Name="BuildingTextureBrowseButton" Content="Choose front wall texture…" Click="Texture_Click" />
+                        </StackPanel>
+                    </Expander>
+                    <Expander x:Name="BuildingRearWallExpander" Header="Rear wall" IsExpanded="False">
+                        <StackPanel>
+                            <CheckBox x:Name="BuildingRearInheritFront" Content="Inherit front wall appearance" IsChecked="{Binding Rear.InheritFront}" />
+                            <DockPanel>
+                                <TextBlock Text="Appearance" Width="160" VerticalAlignment="Center" />
+                                <ComboBox x:Name="BuildingRearAppearanceSelector" SelectedItem="{Binding Rear.Appearance}">
+                                    <models:BuildingWallAppearance>Smooth</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>Brick</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>HorizontalSiding</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>VerticalSiding</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>Stone</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>Concrete</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>GlassStorefront</models:BuildingWallAppearance>
+                                </ComboBox>
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Wall color" Width="160" VerticalAlignment="Center" />
+                                <ComboBox x:Name="BuildingRearColorInput" IsEditable="True" ItemsSource="{StaticResource BuildingColorChoices}" Text="{Binding Rear.Color, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" ToolTip="Choose a color, or type a color name or #RRGGBB. Blank wall color inherits the building color." />
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Texture PNG/JPG" Width="160" VerticalAlignment="Center" />
+                                <TextBox x:Name="BuildingRearTexturePathInput" Text="{Binding Rear.TexturePath, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Expander>
+                    <Expander x:Name="BuildingLeftWallExpander" Header="Left wall" IsExpanded="False">
+                        <StackPanel>
+                            <CheckBox x:Name="BuildingLeftInheritFront" Content="Inherit front wall appearance" IsChecked="{Binding Left.InheritFront}" />
+                            <DockPanel>
+                                <TextBlock Text="Appearance" Width="160" VerticalAlignment="Center" />
+                                <ComboBox x:Name="BuildingLeftAppearanceSelector" SelectedItem="{Binding Left.Appearance}">
+                                    <models:BuildingWallAppearance>Smooth</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>Brick</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>HorizontalSiding</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>VerticalSiding</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>Stone</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>Concrete</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>GlassStorefront</models:BuildingWallAppearance>
+                                </ComboBox>
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Wall color" Width="160" VerticalAlignment="Center" />
+                                <ComboBox x:Name="BuildingLeftColorInput" IsEditable="True" ItemsSource="{StaticResource BuildingColorChoices}" Text="{Binding Left.Color, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" ToolTip="Choose a color, or type a color name or #RRGGBB. Blank wall color inherits the building color." />
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Texture PNG/JPG" Width="160" VerticalAlignment="Center" />
+                                <TextBox x:Name="BuildingLeftTexturePathInput" Text="{Binding Left.TexturePath, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Expander>
+                    <Expander x:Name="BuildingRightWallExpander" Header="Right wall" IsExpanded="False">
+                        <StackPanel>
+                            <CheckBox x:Name="BuildingRightInheritFront" Content="Inherit front wall appearance" IsChecked="{Binding Right.InheritFront}" />
+                            <DockPanel>
+                                <TextBlock Text="Appearance" Width="160" VerticalAlignment="Center" />
+                                <ComboBox x:Name="BuildingRightAppearanceSelector" SelectedItem="{Binding Right.Appearance}">
+                                    <models:BuildingWallAppearance>Smooth</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>Brick</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>HorizontalSiding</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>VerticalSiding</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>Stone</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>Concrete</models:BuildingWallAppearance>
+                                    <models:BuildingWallAppearance>GlassStorefront</models:BuildingWallAppearance>
+                                </ComboBox>
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Wall color" Width="160" VerticalAlignment="Center" />
+                                <ComboBox x:Name="BuildingRightColorInput" IsEditable="True" ItemsSource="{StaticResource BuildingColorChoices}" Text="{Binding Right.Color, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" ToolTip="Choose a color, or type a color name or #RRGGBB. Blank wall color inherits the building color." />
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Texture PNG/JPG" Width="160" VerticalAlignment="Center" />
+                                <TextBox x:Name="BuildingRightTexturePathInput" Text="{Binding Right.TexturePath, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Expander>
+                    <TextBlock Text="Front porch" FontWeight="Bold" Margin="0,12,0,4" />
+                    <DockPanel>
+                        <TextBlock Text="Type" Width="160" VerticalAlignment="Center" />
+                        <ComboBox x:Name="BuildingPorchTypeSelector" SelectedItem="{Binding Porch.Type}">
+                            <models:BuildingPorchType>None</models:BuildingPorchType>
+                            <models:BuildingPorchType>Platform</models:BuildingPorchType>
+                            <models:BuildingPorchType>Covered</models:BuildingPorchType>
+                            <models:BuildingPorchType>Columns</models:BuildingPorchType>
+                            <models:BuildingPorchType>Railings</models:BuildingPorchType>
+                        </ComboBox>
+                    </DockPanel>
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Porch.Type}" Value="{x:Static models:BuildingPorchType.None}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <DockPanel>
+                            <TextBlock Text="Width" Width="160" VerticalAlignment="Center" />
+                            <TextBox x:Name="BuildingPorchWidthInput" Text="{Binding Porch.Width, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Depth" Width="160" VerticalAlignment="Center" />
+                            <TextBox x:Name="BuildingPorchDepthInput" Text="{Binding Porch.Depth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Floor height" Width="160" VerticalAlignment="Center" />
+                            <TextBox x:Name="BuildingPorchFloorHeightInput" Text="{Binding Porch.FloorHeight, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Floor thickness" Width="160" VerticalAlignment="Center" />
+                            <TextBox x:Name="BuildingPorchFloorThicknessInput" Text="{Binding Porch.FloorThickness, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Floor color" Width="160" VerticalAlignment="Center" />
+                            <TextBox x:Name="BuildingPorchFloorColorInput" Text="{Binding Porch.FloorColor, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                        </DockPanel>
+                        <CheckBox x:Name="BuildingPorchStepsInput" Content="Front steps when elevated" IsChecked="{Binding Porch.Steps}" />
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Porch.Type}" Value="{x:Static models:BuildingPorchType.Covered}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Porch.Type}" Value="{x:Static models:BuildingPorchType.Columns}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Porch.Type}" Value="{x:Static models:BuildingPorchType.Railings}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <DockPanel>
+                                <TextBlock Text="Roof height" Width="160" VerticalAlignment="Center" />
+                                <TextBox x:Name="BuildingPorchRoofHeightInput" Text="{Binding Porch.RoofHeight, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Roof thickness" Width="160" VerticalAlignment="Center" />
+                                <TextBox x:Name="BuildingPorchRoofThicknessInput" Text="{Binding Porch.RoofThickness, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Roof color" Width="160" VerticalAlignment="Center" />
+                                <TextBox x:Name="BuildingPorchRoofColorInput" Text="{Binding Porch.RoofColor, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                            </DockPanel>
+                        </StackPanel>
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Porch.Type}" Value="{x:Static models:BuildingPorchType.Columns}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Porch.Type}" Value="{x:Static models:BuildingPorchType.Railings}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <DockPanel>
+                                <TextBlock Text="Column count" Width="160" VerticalAlignment="Center" />
+                                <TextBox x:Name="BuildingPorchColumnCountInput" Text="{Binding Porch.ColumnCount, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Column width" Width="160" VerticalAlignment="Center" />
+                                <TextBox x:Name="BuildingPorchColumnWidthInput" Text="{Binding Porch.ColumnWidth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Column depth" Width="160" VerticalAlignment="Center" />
+                                <TextBox x:Name="BuildingPorchColumnDepthInput" Text="{Binding Porch.ColumnDepth, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Column color" Width="160" VerticalAlignment="Center" />
+                                <TextBox x:Name="BuildingPorchColumnColorInput" Text="{Binding Porch.ColumnColor, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                            </DockPanel>
+                        </StackPanel>
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Porch.Type}" Value="{x:Static models:BuildingPorchType.Railings}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <DockPanel>
+                                <TextBlock Text="Railing height" Width="160" VerticalAlignment="Center" />
+                                <TextBox x:Name="BuildingPorchRailingHeightInput" Text="{Binding Porch.RailingHeight, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                            </DockPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</Window>

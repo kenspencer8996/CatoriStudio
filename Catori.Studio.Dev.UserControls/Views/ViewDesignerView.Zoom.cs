@@ -9,6 +9,8 @@ public partial class ViewDesignerView
 {
     private double sceneViewScale = 1;
     private int zoomRevision;
+    private Point? zoomCanvasAnchor;
+    private Point zoomViewportAnchor;
 
     private void InitializeDesignerZoom()
     {
@@ -36,7 +38,7 @@ public partial class ViewDesignerView
 
     private void DesignerZoom_MouseWheel(object sender, MouseWheelEventArgs e)
     {
-        if ((Keyboard.Modifiers & ModifierKeys.Control) == 0)
+        if (IsNativeViewportInput(e.OriginalSource) || (Keyboard.Modifiers & ModifierKeys.Control) == 0)
         {
             return;
         }
@@ -46,6 +48,8 @@ public partial class ViewDesignerView
             : choices.LastOrDefault(value => ParseDesignerZoom(value) < sceneViewScale - .001);
         if (next != null)
         {
+            zoomCanvasAnchor = e.GetPosition(DesignCanvas);
+            zoomViewportAnchor = e.GetPosition(DesignerSceneScrollViewer);
             DesignerZoomSelector.SelectedItem = next;
         }
         e.Handled = true;
@@ -65,8 +69,10 @@ public partial class ViewDesignerView
             return;
         }
         bool fit = zoom == "Fit";
-        double width = Math.Max(1, DesignerSceneScrollViewer.ActualWidth - 1);
-        double height = Math.Max(1, DesignerSceneScrollViewer.ActualHeight - 1);
+        DesignerSceneScrollViewer.HorizontalScrollBarVisibility = fit ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+        DesignerSceneScrollViewer.VerticalScrollBarVisibility = fit ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+        double width = Math.Max(1, DesignerSceneScrollViewer.ViewportWidth > 0 ? DesignerSceneScrollViewer.ViewportWidth : DesignerSceneScrollViewer.ActualWidth - 2);
+        double height = Math.Max(1, DesignerSceneScrollViewer.ViewportHeight > 0 ? DesignerSceneScrollViewer.ViewportHeight : DesignerSceneScrollViewer.ActualHeight - 2);
         double scale = fit ? Math.Min(width / scene.Width, height / scene.Height) : ParseDesignerZoom(zoom);
         double centerX = DesignerSceneScrollViewer.ScrollableWidth > 0
             ? (DesignerSceneScrollViewer.HorizontalOffset + DesignerSceneScrollViewer.ViewportWidth / 2) / sceneViewScale : scene.Width / 2;
@@ -81,11 +87,22 @@ public partial class ViewDesignerView
         // Scale the host only. Canvas dimensions, geometry and mouse positions stay in scene coordinates.
         DesignerSceneViewbox.Width = scene.Width * scale;
         DesignerSceneViewbox.Height = scene.Height * scale;
+        var anchor = zoomCanvasAnchor;
+        var viewportAnchor = zoomViewportAnchor;
+        zoomCanvasAnchor = null;
         int revision = ++zoomRevision;
         Dispatcher.BeginInvoke(new Action(() =>
         {
             if (revision != zoomRevision || !IsVisible)
             {
+                return;
+            }
+            if (!fit && anchor is Point point)
+            {
+                DesignerSceneScrollViewer.UpdateLayout();
+                var actual = DesignCanvas.TransformToAncestor(DesignerSceneScrollViewer).Transform(point);
+                DesignerSceneScrollViewer.ScrollToHorizontalOffset(DesignerSceneScrollViewer.HorizontalOffset + actual.X - viewportAnchor.X);
+                DesignerSceneScrollViewer.ScrollToVerticalOffset(DesignerSceneScrollViewer.VerticalOffset + actual.Y - viewportAnchor.Y);
                 return;
             }
             DesignerSceneScrollViewer.ScrollToHorizontalOffset(fit ? 0 : centerX * scale - DesignerSceneScrollViewer.ViewportWidth / 2);

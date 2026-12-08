@@ -40,8 +40,7 @@ public sealed class OutfitBuilderSettingsStore
             ?? throw new InvalidDataException("The saved outfit settings are empty.");
     }
     private static string SettingsPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "CatoriStudio", "OutfitBuilder", "last-template.json");
+        CatoriInterfaces.CatoriDataPaths.StudioRoot, "OutfitBuilder", "last-template.json");
     public string? ReadLastTemplate()
     {
         try

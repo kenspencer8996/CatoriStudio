@@ -8,7 +8,7 @@ namespace ViewDesignerTool;
 internal static class StudioFileLogger
 {
     private static readonly object SyncRoot = new();
-    private static readonly string SessionLogFilePath = StudioLogFiles.CreateSessionPath(@"C:\Logs\Studio.Dev");
+    private static readonly string SessionLogFilePath = StudioLogFiles.CreateSessionPath(@"C:\StudioData\Logs");
 
     public static string LogFilePath => SessionLogFilePath;
 

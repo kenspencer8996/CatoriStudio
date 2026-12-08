@@ -423,7 +423,7 @@ public partial class OutfitBuilderWindow : Window, INotifyPropertyChanged
             throw new InvalidOperationException("Load an avatar template and a dressed image before saving.");
         }
         BitmapSource aligned = _exporter.Align(_dressed, _template.Width, _template.Height, ImageScale, ImageX, ImageY);
-        string workspace = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CatoriStudio", "OutfitBuilder", Guid.NewGuid().ToString("N"));
+        string workspace = Path.Combine(CatoriInterfaces.CatoriDataPaths.StudioRoot, "OutfitBuilder", Guid.NewGuid().ToString("N"));
         _workingProject = _exporter.Extract(_template, aligned, workspace);
         MarkDirty();
         UpdateButtons();
@@ -462,7 +462,7 @@ public partial class OutfitBuilderWindow : Window, INotifyPropertyChanged
     {
         if (_packageFolder == null)
         {
-            string components = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CatoriApp", "Wardrobe", "Components");
+            string components = Path.Combine(CatoriInterfaces.CatoriDataPaths.Root, "Wardrobe", "Components");
             Directory.CreateDirectory(components);
             var dialog = new OpenFolderDialog { Title = "Choose wardrobe Components folder (a new package subfolder will be created)", InitialDirectory = components };
             if (dialog.ShowDialog(this) != true)

@@ -43,6 +43,7 @@ public sealed class StreetNetworkFileController
         {
             connections.Suspended = false;
             view.Controller.Hints.Refresh();
+            view.Controller.Camera.EnsureVisible();
         }
     }
     public void Save(bool saveAs)
@@ -70,7 +71,7 @@ public sealed class StreetNetworkFileController
     }
     public void Open()
     {
-        var picker = new OpenFileDialog { Filter = "Street networks and existing definitions|*.streetnetwork.json;*.street.json;*.streetblock.json|JSON documents|*.json" };
+        var picker = new OpenFileDialog { Filter = "Street networks and existing definitions|*.streetnetwork.json;*.streetnetworktest.json;*.street.json;*.streetblock.json|JSON documents|*.json" };
         if (picker.ShowDialog(view) != true)
         {
             return;
@@ -78,7 +79,7 @@ public sealed class StreetNetworkFileController
         try
         {
             Restore(StreetNetworkDocument.Import(picker.FileName));
-            FilePath = picker.FileName.EndsWith(".streetnetwork.json", StringComparison.OrdinalIgnoreCase) ? picker.FileName : "";
+            FilePath = WorldSceneState.IsSceneDocument(File.ReadAllText(picker.FileName)) ? picker.FileName : "";
             view.NetworkStatus.Text = "Restored components, connections, paths and keyframes.";
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or FormatException or KeyNotFoundException or System.Text.Json.JsonException)

@@ -14,12 +14,15 @@ public static class PrototypeChecks
         {
             foreach (var item in StreetToolboxCatalog.Items)
             {
-                Check(Application.GetResourceStream(new Uri("/StreetDesignerVisual;component" + item.Icon, UriKind.Relative)) is not null, "PNG resource: " + item.Label, results);
+                Check(Application.GetResourceStream(new Uri(item.IconSource, UriKind.Relative)) is not null, "PNG resource: " + item.Label, results);
                 var block = StreetPresets.Create(item.Preset);
                 StreetValidation.Validate(block);
                 Check(block.Streets.Count > 0, "Supported preset: " + item.Preset, results);
             }
             view = new StreetNetworkWindow();
+            view.Controller.ResetPlacementCamera();
+            var camera = (HelixToolkit.Wpf.SharpDX.ProjectionCamera)view.NetworkSurface.Designer.Viewport.Camera!;
+            Check(camera.LookDirection.Z < -1000 && camera.UpDirection.Y == 1 && camera.FarPlaneDistance > camera.Position.Z, "Starting camera looks down on the street plane within clipping range", results);
             Check(view.Controller.Input.CanTransform, "Native component transforms take priority with Paths panel closed", results);
             view.NetworkSurface.TogglePathsPanel();
             Check(!view.Controller.Input.CanTransform, "Explicit Paths panel keeps native path/keyframe editing available", results);
@@ -93,7 +96,12 @@ public static class PrototypeChecks
             view.Controller.Editing.Delete();
             Check(view.Controller.Connections.Connections.Count == 0, "Deleting a connected component removes references", results);
             var curve = view.Controller.Place("Curved street", new Point3D(7000, 2000, 0));
-            // Match elevations for the curve's elevated midpoint without changing the endpoint elevation.
+            var curveDefinition = StreetDocument.Read(curve.ModelPath);
+            Check(curveDefinition.Streets[0].Centerline.Points.All(p => p.Z == 0), "Toolbox curve stays level", results);
+            var curveSample = StreetLayout.Sample(curveDefinition.Streets[0]);
+            Check(StreetLayout.Tangent(curveSample, curveSample.Points.Count / 2).Y > StreetLayout.Tangent(curveSample, 0).Y, "Toolbox curve has the S bend shown by its icon", results);
+            var curveBounds = StreetLayout.Information(curveDefinition).Boundaries.Values.SelectMany(p => p).ToArray();
+            Check(Math.Abs(curveBounds.Min(p => p.X) + curveBounds.Max(p => p.X)) < .001 && Math.Abs(curveBounds.Min(p => p.Y) + curveBounds.Max(p => p.Y)) < .001, "Visible curve is centered on its placement anchor", results);
             var freeTarget = StreetEndpointGeometry.Read(view.NetworkSurface, junction).OrderByDescending(p => p.Position.Y).First();
             var curveStart = StreetEndpointGeometry.Read(view.NetworkSurface, curve).First();
             var curveOffset = freeTarget.Position - curveStart.Position + freeTarget.Outward * 15;
@@ -170,16 +178,29 @@ public static class PrototypeChecks
             }
             var chainA = view.Controller.Place("Straight street", new Point3D(10000, 0, 0));
             var chainB = view.Controller.Place("Straight street", new Point3D(10320, 0, 0));
+            Check(chainB.X == 10320 && chainB.Y == 0 && view.Controller.Connections.Connections.Count == 0, "Toolbox placement stays at cursor even near a compatible endpoint", results);
+            Check(view.Controller.Connections.Snap(chainB.InstanceId), "Placed streets connect when snapping is explicitly requested", results);
             var oldConnection = view.Controller.Connections.Connections.Single();
             view.Controller.Connections.Enabled = false;
             var chainC = view.Controller.Place("Straight street", new Point3D(15000, 2000, 0));
             chainC.RotationZ = 90;
-            chainC.X = chainB.X + 320;
-            chainC.Y = 0;
+            var chainEnd = StreetEndpointGeometry.Read(view.NetworkSurface, chainB).OrderByDescending(p => p.Position.X).First();
+            var chainStart = StreetEndpointGeometry.Read(view.NetworkSurface, chainC).First();
+            var chainOffset = chainEnd.Position - chainStart.Position + new Vector3D(20, 0, 0);
+            chainC.X += chainOffset.X;
+            chainC.Y += chainOffset.Y;
             view.Controller.Connections.Enabled = true;
             Check(view.Controller.Connections.Snap(chainB.InstanceId), "Component with an existing connection can snap its free end", results);
             Check(view.Controller.Connections.Connections.Count == 1 && view.Controller.Connections.Connections.All(c => c.Id != oldConnection.Id), "Realigning a component removes any prior connection that no longer meets", results);
             Check(!view.NetworkSurface.Paths.Items.Any(p => p.StreetInstanceId == oldConnection.Id), "Invalidated connection routes are removed", results);
+            view.Show();
+            view.UpdateLayout();
+            string userNetwork = Path.Combine(AppContext.BaseDirectory, "Acceptance", "User-saved-network.json");
+            view.Controller.Files.Restore(File.ReadAllText(userNetwork));
+            Check(view.NetworkSurface.Models.Items.Count == 4, "User saved network restores all four components", results);
+            Check(view.Controller.Camera.HasVisibleComponent(), "User saved network is framed inside the visible camera range", results);
+            Check(view.FontSize == 14, "Street Designer tool fonts are fourteen pixels", results);
+            view.Close();
             results.Add("PASS: Initial toolbox and placement checks completed.");
             File.WriteAllLines("prototype-checks.log", results);
             return 0;

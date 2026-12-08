@@ -1,4 +1,4 @@
-﻿using Catori.Studio.Dev.UserControls.Objects;
+using Catori.Studio.Dev.UserControls.Objects;
 using Catori.Studio.Dev.UserControls.ViewModels;
 using ViewDesignerTool.Objects.Data;
 using Microsoft.Win32;
@@ -84,6 +84,7 @@ namespace Catori.Studio.Dev.UserControls.Views
                 if (_viewSceneViewModel.UseUserControl)
                 {
                     SceneLibraryControlComboBox.GetBindingExpression(Selector.SelectedValueProperty)?.UpdateSource();
+                    _viewSceneViewModel.UserControlXamlPath = SceneUserControlSource.ResolvePath(_viewSceneViewModel.UserControlXamlPath);
                     var source = SceneUserControlSource.Read(_viewSceneViewModel.UserControlXamlPath);
                     buildingController.ValidateSceneModel(source);
                 }

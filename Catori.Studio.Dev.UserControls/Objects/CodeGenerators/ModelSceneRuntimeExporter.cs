@@ -26,6 +26,7 @@ public static class ModelSceneRuntimeExporter
         CopySources(Path.Combine(packaged, "ModelDesignerSharpDX"), Path.Combine(runtime, "ModelDesignerSharpDX"));
         CopySources(Path.Combine(packaged, "RoomDesignerSharpDX"), Path.Combine(runtime, "RoomDesignerSharpDX"));
         CopySources(Path.Combine(packaged, "CatoriUCLibrary"), Path.GetDirectoryName(library)!);
+        RebindInterfaces(project, Path.Combine(runtime, "ModelDesignerSharpDX", "ModelDesignerSharpDX.csproj"));
         string roomProject = Path.Combine(runtime, "RoomDesignerSharpDX", "RoomDesignerSharpDX.csproj");
         var roomXml = XDocument.Load(roomProject);
         foreach (var reference in roomXml.Descendants().Where(item => item.Name.LocalName == "ProjectReference"))
@@ -74,6 +75,7 @@ public static class ModelSceneRuntimeExporter
         string project = Directory.GetFiles(gameFolder, "*.csproj").Single();
         string runtime = Path.Combine(gameFolder, "SharpDXRuntime", "ModelDesignerSharpDX");
         CopySources(Path.Combine(AppContext.BaseDirectory, "ModelRuntime", "ModelDesignerSharpDX"), runtime);
+        RebindInterfaces(project, Path.Combine(runtime, "ModelDesignerSharpDX.csproj"));
         var xml = XDocument.Load(project);
         XNamespace ns = xml.Root!.Name.Namespace;
         const string include = "SharpDXRuntime/ModelDesignerSharpDX/ModelDesignerSharpDX.csproj";
@@ -90,14 +92,14 @@ public static class ModelSceneRuntimeExporter
         xml.Save(project);
     }
 
-    private static string? FindLibrary(string project, HashSet<string> visited)
+    private static string? FindLibrary(string project, HashSet<string> visited, string projectName = "CatoriUCLibrary.csproj")
     {
         project = Path.GetFullPath(project);
         if (!visited.Add(project))
         {
             return null;
         }
-        if (Path.GetFileName(project).Equals("CatoriUCLibrary.csproj", StringComparison.OrdinalIgnoreCase))
+        if (Path.GetFileName(project).Equals(projectName, StringComparison.OrdinalIgnoreCase))
         {
             return project;
         }
@@ -109,7 +111,7 @@ public static class ModelSceneRuntimeExporter
                 continue;
             }
             string target = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(project)!, include));
-            string? found = File.Exists(target) ? FindLibrary(target, visited) : null;
+            string? found = File.Exists(target) ? FindLibrary(target, visited, projectName) : null;
             if (found is not null)
             {
                 return found;
@@ -118,6 +120,25 @@ public static class ModelSceneRuntimeExporter
         return null;
     }
 
+    private static void RebindInterfaces(string project, string modelProject)
+    {
+        var xml = XDocument.Load(modelProject);
+        foreach (string dependency in new[] { "CatoriInterfaces.csproj", "CatoriShared.csproj" })
+        {
+            string existing = FindLibrary(project, new HashSet<string>(StringComparer.OrdinalIgnoreCase), dependency)
+                ?? throw new InvalidOperationException("3D controls require the existing " + dependency + " project.");
+            if (dependency == "CatoriInterfaces.csproj")
+            {
+                CopySources(Path.Combine(AppContext.BaseDirectory, "ModelRuntime", "CatoriInterfaces", "Parts"), Path.Combine(Path.GetDirectoryName(existing)!, "Parts"));
+            }
+            foreach (var reference in xml.Descendants().Where(element => element.Name.LocalName == "ProjectReference"
+                && Path.GetFileName((string?)element.Attribute("Include")) == dependency))
+            {
+                reference.SetAttributeValue("Include", Path.GetRelativePath(Path.GetDirectoryName(modelProject)!, existing));
+            }
+        }
+        xml.Save(modelProject);
+    }
     private static void CopySources(string source, string destination)
     {
         if (!Directory.Exists(source))

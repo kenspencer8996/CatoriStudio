@@ -12,7 +12,7 @@ public sealed class MasterPlaceableItemsStore
     public MasterPlaceableItemsStore(string? directoryPath = null)
     {
         DirectoryPath = Path.GetFullPath(directoryPath ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Catori.Studio.Dev"));
+            CatoriInterfaces.CatoriDataPaths.StudioRoot));
     }
 
     public MasterPlaceableItemsCollection Load()

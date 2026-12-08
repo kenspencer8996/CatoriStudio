@@ -35,9 +35,14 @@ public sealed class SceneBuildingBuilderController
                 var definition = BuildingDocument.Read(scene.SceneModelPath);
                 dialog.Controller.Load(definition, definition.SourcePath);
             }
-            if (dialog.ShowDialog() == true && dialog.Controller.Result is { } result)
+            dialog.Controller.Saved += ApplyDefinition;
+            try
             {
-                ApplyDefinition(result);
+                dialog.ShowDialog();
+            }
+            finally
+            {
+                dialog.Controller.Saved -= ApplyDefinition;
             }
         }
         catch (Exception exception)

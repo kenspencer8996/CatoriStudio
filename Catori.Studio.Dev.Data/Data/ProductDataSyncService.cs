@@ -1,116 +1,134 @@
 using Microsoft.Data.Sqlite;
-
 namespace Catori.Studio.Dev.Data.Data;
-
 public sealed class ProductDataSyncService
 {
-    private static readonly string[] Tables =
-    [
-        "Products",
-        "Parts",
-        "ProductValue",
-        "Bill_of_Materials",
-        "PartBomLayoutItem"
-    ];
-
+    private static readonly string[] Tables = { "Parts", "Products", "ProductValue", "Bill_of_Materials", "PartBomLayoutItem" };
     public void Copy(string sourceDatabasePath, string targetDatabasePath)
     {
-        ValidatePath(sourceDatabasePath, nameof(sourceDatabasePath));
-        ValidatePath(targetDatabasePath, nameof(targetDatabasePath));
+        if (!File.Exists(sourceDatabasePath) || !File.Exists(targetDatabasePath))
+        {
+            throw new FileNotFoundException("Both source and target catalog databases must exist.");
+        }
         if (Path.GetFullPath(sourceDatabasePath).Equals(Path.GetFullPath(targetDatabasePath), StringComparison.OrdinalIgnoreCase))
+        {
             throw new InvalidOperationException("The source and target databases must be different files.");
-
-        using var connection = new SqliteConnection($"Data Source={targetDatabasePath}");
+        }
+        bool legacy = !HasPartKey(sourceDatabasePath) || !HasPartKey(targetDatabasePath);
+        Part3DSchema.Ensure(sourceDatabasePath);
+        Part3DSchema.Ensure(targetDatabasePath);
+        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = targetDatabasePath, ForeignKeys = true, Pooling = false }.ToString());
         connection.Open();
         using (var attach = connection.CreateCommand())
         {
-            attach.CommandText = "ATTACH DATABASE @SourcePath AS sourceDb;";
-            attach.Parameters.AddWithValue("@SourcePath", sourceDatabasePath);
+            attach.CommandText = "ATTACH DATABASE @Source AS sourceDb;";
+            attach.Parameters.AddWithValue("@Source", sourceDatabasePath);
             attach.ExecuteNonQuery();
         }
-
         using var transaction = connection.BeginTransaction();
-        try
+        Execute(connection, transaction, "PRAGMA defer_foreign_keys=ON;");
+        bool assetReferences = Exists(connection, transaction, "main", "ViewProductionAssetPart");
+        bool robotReferences = Exists(connection, transaction, "main", "RobotPathAssignment");
+        if (assetReferences)
         {
-            Execute(connection, transaction, "PRAGMA defer_foreign_keys = ON;");
-            PreserveRuntimePartReferences(connection,transaction);
-            foreach (var table in Tables)
+            SaveReferences(connection, transaction, "ViewProductionAssetPart", "location_layout_item_id", "part_id", "SavedAssetParts", legacy);
+        }
+        if (robotReferences)
+        {
+            SaveReferences(connection, transaction, "RobotPathAssignment", "RobotLayoutItemId", "OutputPartId", "SavedRobotParts", legacy);
+        }
+        foreach (string table in Tables)
+        {
+            if (!Exists(connection, transaction, "sourceDb", table))
             {
-                EnsureTargetTable(connection, transaction, table);
-                Execute(connection, transaction, $"DELETE FROM main.\"{table}\";");
-                Execute(connection, transaction, $"INSERT INTO main.\"{table}\" SELECT * FROM sourceDb.\"{table}\";");
+                if (table is "ProductValue" or "PartBomLayoutItem")
+                {
+                    continue;
+                }
+                throw new InvalidOperationException("Source catalog is missing " + table + ".");
             }
-            RestoreRuntimePartReferences(connection,transaction);
-            transaction.Commit();
+            if (!Exists(connection, transaction, "main", table))
+            {
+                using var schema = connection.CreateCommand();
+                schema.Transaction = transaction;
+                schema.CommandText = "SELECT sql FROM sourceDb.sqlite_schema WHERE type='table' AND name=@Table;";
+                schema.Parameters.AddWithValue("@Table", table);
+                Execute(connection, transaction, Convert.ToString(schema.ExecuteScalar())!);
+            }
+            var sourceColumns = Columns(connection, transaction, "sourceDb", table);
+            var targetColumns = Columns(connection, transaction, "main", table);
+            if (sourceColumns.Any(column => !targetColumns.Contains(column)))
+            {
+                throw new InvalidOperationException("Migrate target schema for " + table + " before synchronization.");
+            }
+            string columns = string.Join(",", sourceColumns.Select(Quote));
+            Execute(connection, transaction, "DELETE FROM main." + Quote(table) + ";");
+            Execute(connection, transaction, "INSERT INTO main." + Quote(table) + " (" + columns + ") SELECT " + columns + " FROM sourceDb." + Quote(table) + ";");
         }
-        catch
+        if (assetReferences)
         {
-            transaction.Rollback();
-            throw;
+            Restore(connection, transaction, "ViewProductionAssetPart", "location_layout_item_id", "part_id", "SavedAssetParts");
         }
+        if (robotReferences)
+        {
+            Restore(connection, transaction, "RobotPathAssignment", "RobotLayoutItemId", "OutputPartId", "SavedRobotParts");
+        }
+        _ = Part3DAssetStore.Read(connection, transaction);
+        transaction.Commit();
     }
-
-    private static void PreserveRuntimePartReferences(SqliteConnection connection,SqliteTransaction transaction)
+    private static void SaveReferences(SqliteConnection connection, SqliteTransaction transaction, string table, string owner, string part, string saved, bool legacy)
     {
-        Execute(connection,transaction,@"CREATE TEMP TABLE RuntimeAssetPartReference AS
-SELECT assignment.location_layout_item_id,part.part_name
-FROM main.ViewProductionAssetPart assignment
-JOIN main.Parts part ON part.part_id=assignment.part_id;");
-        Execute(connection,transaction,@"CREATE TEMP TABLE RuntimeRobotOutputReference AS
-SELECT assignment.RobotLayoutItemId,part.part_name
-FROM main.RobotPathAssignment assignment
-JOIN main.Parts part ON part.part_id=assignment.OutputPartId
-WHERE assignment.OutputPartId IS NOT NULL;");
+        string key = legacy
+            ? "COALESCE((SELECT s.part_key FROM sourceDb.Parts s WHERE s.part_key=p.part_key),(SELECT s.part_key FROM sourceDb.Parts s WHERE s.part_id=p.part_id AND lower(s.part_name)=lower(p.part_name)),p.part_key)"
+            : "p.part_key";
+        Execute(connection, transaction, "CREATE TEMP TABLE " + saved + " AS SELECT a." + Quote(owner) + " AS OwnerId," + key + " AS PartKey FROM main." + Quote(table) + " a JOIN main.Parts p ON p.part_id=a." + Quote(part) + " WHERE a." + Quote(part) + " IS NOT NULL;");
     }
-
-    private static void RestoreRuntimePartReferences(SqliteConnection connection,SqliteTransaction transaction)
+    private static void Restore(SqliteConnection connection, SqliteTransaction transaction, string table, string owner, string part, string saved)
     {
-        Execute(connection,transaction,@"UPDATE main.ViewProductionAssetPart
-SET part_id=(SELECT part.part_id FROM RuntimeAssetPartReference saved
-JOIN main.Parts part ON lower(part.part_name)=lower(saved.part_name)
-WHERE saved.location_layout_item_id=ViewProductionAssetPart.location_layout_item_id LIMIT 1)
-WHERE location_layout_item_id IN (SELECT location_layout_item_id FROM RuntimeAssetPartReference);" );
-        Execute(connection,transaction,@"UPDATE main.RobotPathAssignment
-SET OutputPartId=(SELECT part.part_id FROM RuntimeRobotOutputReference saved
-JOIN main.Parts part ON lower(part.part_name)=lower(saved.part_name)
-WHERE saved.RobotLayoutItemId=RobotPathAssignment.RobotLayoutItemId LIMIT 1)
-WHERE RobotLayoutItemId IN (SELECT RobotLayoutItemId FROM RuntimeRobotOutputReference);" );
-        Execute(connection,transaction,@"UPDATE main.Products SET part_id=(
-SELECT part.part_id FROM main.Parts part WHERE lower(part.part_name)=lower(Products.product_name) LIMIT 1)
-WHERE part_id IS NULL;" );
-        Execute(connection,transaction,"DROP TABLE RuntimeAssetPartReference;");
-        Execute(connection,transaction,"DROP TABLE RuntimeRobotOutputReference;");
+        using var check = connection.CreateCommand();
+        check.Transaction = transaction;
+        check.CommandText = "SELECT COUNT(*) FROM " + saved + " s LEFT JOIN main.Parts p ON p.part_key=s.PartKey WHERE p.part_id IS NULL;";
+        if (Convert.ToInt64(check.ExecuteScalar()) > 0)
+        {
+            throw new InvalidOperationException("A part still assigned in the target is missing from the source catalog. Resolve its assignment before synchronizing.");
+        }
+        Execute(connection, transaction, "UPDATE main." + Quote(table) + " SET " + Quote(part) + "=(SELECT p.part_id FROM " + saved + " s JOIN main.Parts p ON p.part_key=s.PartKey WHERE s.OwnerId=" + Quote(table) + "." + Quote(owner) + ") WHERE " + Quote(owner) + " IN (SELECT OwnerId FROM " + saved + ");");
     }
-
-    private static void EnsureTargetTable(SqliteConnection connection, SqliteTransaction transaction, string table)
+    private static bool HasPartKey(string filename)
     {
-        using var sourceSchema = connection.CreateCommand();
-        sourceSchema.Transaction = transaction;
-        sourceSchema.CommandText = "SELECT sql FROM sourceDb.sqlite_schema WHERE type = 'table' AND name = @TableName;";
-        sourceSchema.Parameters.AddWithValue("@TableName", table);
-        string? createSql = sourceSchema.ExecuteScalar() as string;
-        if (string.IsNullOrWhiteSpace(createSql))
-            throw new InvalidOperationException($"Source database does not contain the {table} table.");
-
-        using var targetExists = connection.CreateCommand();
-        targetExists.Transaction = transaction;
-        targetExists.CommandText = "SELECT 1 FROM main.sqlite_schema WHERE type = 'table' AND name = @TableName;";
-        targetExists.Parameters.AddWithValue("@TableName", table);
-        if (targetExists.ExecuteScalar() == null)
-            Execute(connection, transaction, createSql);
+        using var connection = new SqliteConnection("Data Source=" + filename + ";Mode=ReadOnly");
+        connection.Open();
+        return Columns(connection, null, "main", "Parts").Contains("part_key");
     }
-
+    private static List<string> Columns(SqliteConnection connection, SqliteTransaction? transaction, string schema, string table)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "PRAGMA " + schema + ".table_info(" + Quote(table) + ");";
+        using var reader = command.ExecuteReader();
+        var result = new List<string>();
+        while (reader.Read())
+        {
+            result.Add(reader.GetString(1));
+        }
+        return result;
+    }
+    private static bool Exists(SqliteConnection connection, SqliteTransaction transaction, string schema, string table)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "SELECT 1 FROM " + schema + ".sqlite_schema WHERE type='table' AND name=@Name;";
+        command.Parameters.AddWithValue("@Name", table);
+        return command.ExecuteScalar() is not null;
+    }
+    private static string Quote(string identifier)
+    {
+        return "\"" + identifier.Replace("\"", "\"\"") + "\"";
+    }
     private static void Execute(SqliteConnection connection, SqliteTransaction transaction, string sql)
     {
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = sql;
         command.ExecuteNonQuery();
-    }
-
-    private static void ValidatePath(string path, string parameterName)
-    {
-        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
-            throw new FileNotFoundException("Database file was not found.", path, null);
     }
 }

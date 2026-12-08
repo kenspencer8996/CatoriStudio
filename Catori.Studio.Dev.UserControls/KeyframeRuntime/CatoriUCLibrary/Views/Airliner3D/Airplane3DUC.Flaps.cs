@@ -1,4 +1,4 @@
-﻿using System.Windows.Media.Animation;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Media3D;
 
 namespace CatoriUCLibrary.Views.Airliner3D;
@@ -9,7 +9,7 @@ public partial class Airplane3DUC
 
     private void InitializeFlapConfiguration()
     {
-        string path = System.IO.Path.Combine(AppContext.BaseDirectory, "flaps.json");
+        string path = System.IO.Path.Combine(CatoriInterfaces.CatoriDataPaths.Root, "flaps.json");
         if (System.IO.File.Exists(path))
         {
             ConfigureFlaps(FlapConfiguration.Load(path));

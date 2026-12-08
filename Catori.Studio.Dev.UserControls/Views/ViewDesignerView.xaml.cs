@@ -1,4 +1,4 @@
-using CatoriUCLibrary.Views;
+﻿using CatoriUCLibrary.Views;
 using Catori.Studio.Dev.Data.Data;
 using Catori.Studio.Dev.UserControls.Controllers.Helpers;
 using CatoriApp.Game.Objects.AnimationOnPath;
@@ -133,6 +133,10 @@ public partial class ViewDesignerView : UserControl
     /// </summary>
     private void OnDesignCanvasMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (canvasPanMode && IsNativeViewportInput(e.OriginalSource))
+        {
+            return;
+        }
         if (IsKeyframePanelOpen)
         {
             e.Handled = !IsRotationAxisSource(e.OriginalSource as DependencyObject);
@@ -149,6 +153,10 @@ public partial class ViewDesignerView : UserControl
                 return;
             }
         }
+        if (IsNativeViewportInput(e.OriginalSource) && !_controller.IsDrawingForNavigation)
+        {
+            return;
+        }
         _controller.CanvasMouseLeftButtonDown(e);
     }
 
@@ -157,6 +165,10 @@ public partial class ViewDesignerView : UserControl
     /// </summary>
     private void OnDesignCanvasMouseMove(object sender, MouseEventArgs e)
     {
+        if (IsNativeViewportInput(e.OriginalSource) && !DesignCanvas.IsMouseCaptured)
+        {
+            return;
+        }
         if (IsKeyframePanelOpen)
         {
             return;
@@ -169,6 +181,10 @@ public partial class ViewDesignerView : UserControl
     /// </summary>
     private void OnDesignCanvasMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
+        if (IsNativeViewportInput(e.OriginalSource) && !DesignCanvas.IsMouseCaptured)
+        {
+            return;
+        }
         if (IsKeyframePanelOpen)
         {
             return;
@@ -497,6 +513,10 @@ public partial class ViewDesignerView : UserControl
     /// </summary>
     private void DesignCanvas_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (IsNativeViewportInput(e.OriginalSource) && !_controller.IsDrawingForNavigation)
+        {
+            return;
+        }
         _controller.HandleMouseRightButtonDown(e);
     }
 
@@ -989,6 +1009,10 @@ public partial class ViewDesignerView : UserControl
 
     private void DesignCanvas_MouseRightButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (IsNativeViewportInput(e.OriginalSource))
+        {
+            return;
+        }
         Point point = e.GetPosition(DesignCanvas);
 
         SceneGeometryViewModel? path = FindPartTargetAt(point);

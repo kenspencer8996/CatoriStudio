@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -13,6 +13,7 @@ public partial class ViewDesignerView
 
     public void ConfigureScene3DTools(bool active, IEnumerable<ViewSceneEntity> targets)
     {
+        SynchronizeDesignerPanMode();
         Scene3DToolsPopup.IsOpen = false;
         SceneWorldToolbar.SetEditor(ActiveWorld3D, Scene3DPreview.Visibility == Visibility.Visible ? Scene3DPreview.Scene.ActionZones : null);
         if (World3DHost.Visibility == Visibility.Visible)
@@ -21,7 +22,7 @@ public partial class ViewDesignerView
             ButonPanel2D.Visibility = Visibility.Collapsed;
             StandardSceneToolsPanel.Visibility = Visibility.Collapsed;
             GeometryToolbarPanel.Visibility = Visibility.Collapsed;
-            Scene3DToolsButton.Visibility = Visibility.Collapsed;
+            Scene3DToolsButton.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
             Context3DToolbar.SetScene(null, targets);
             return;
         }
@@ -36,7 +37,10 @@ public partial class ViewDesignerView
 
     private void Scene3DTools_MouseEnter(object sender, MouseEventArgs e)
     {
-        OpenScene3DTools();
+        if (World3DHost.Visibility != Visibility.Visible)
+        {
+            OpenScene3DTools();
+        }
     }
 
     private void Scene3DTools_Click(object sender, RoutedEventArgs e)
@@ -46,7 +50,7 @@ public partial class ViewDesignerView
 
     private void OpenScene3DTools()
     {
-        if (Scene3DToolsButton.Visibility == Visibility.Visible)
+        if (Scene3DToolsButton.Visibility == Visibility.Visible && _controller.OpenExistingRoomTools())
         {
             Context3DToolbar.Visibility = Visibility.Visible;
             Scene3DToolsPopup.IsOpen = true;

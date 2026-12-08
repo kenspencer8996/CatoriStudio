@@ -7,11 +7,14 @@ public partial class App : Application
 {
     public App()
     {
+        CatoriInterfaces.CatoriDataPaths.Root = CatoriInterfaces.CatoriDataPaths.StudioRoot;
+        CatoriInterfaces.Parts.Part3DCatalog.Current = new Catori.Studio.Dev.Data.Data.StudioPart3DCatalog();
+        System.IO.Directory.CreateDirectory(CatoriInterfaces.CatoriDataPaths.StudioRoot);
         StudioFileLogger.Initialize();
         CatoriUCLibrary.Objects.Economy.EconomyKeyboardShortcuts.Register();
         try
         {
-            string configPath = System.IO.Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+            string configPath = System.IO.Path.Combine(CatoriInterfaces.CatoriDataPaths.StudioRoot, "appsettings.json");
             using var config = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(configPath));
             if (config.RootElement.TryGetProperty("LogKeyframeExecution", out var enabled) && enabled.ValueKind == System.Text.Json.JsonValueKind.True)
             {

@@ -22,7 +22,7 @@ public sealed class StudioViewDesignerSettings
 public static class StudioDesignerSettingsStore
 {
     private static readonly string SettingsFolder = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Catori.Studio.Dev");
+        CatoriInterfaces.CatoriDataPaths.StudioRoot);
     private static readonly string SettingsFile = Path.Combine(SettingsFolder, "designer.settings.json");
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 

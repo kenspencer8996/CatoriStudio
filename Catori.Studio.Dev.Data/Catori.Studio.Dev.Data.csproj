@@ -20,8 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Catori_2026_v1\CatoriInterfaces\CatoriInterfaces.csproj" />
-    <ProjectReference Include="..\..\Catori_2026_v1\CatoriUCLibrary\CatoriUCLibrary.csproj" />
+    <ProjectReference Include="..\CatoriUCLibrary\CatoriUCLibrary.csproj" />
   </ItemGroup>
 
   <ItemGroup>

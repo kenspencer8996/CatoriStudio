@@ -35,7 +35,7 @@ public partial class MainWindow : Window
         );
 
         settigsFilePath = System.IO.Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory,
+            CatoriInterfaces.CatoriDataPaths.StudioRoot,
             "appsettings.json"
         );
         if (System.IO.File.Exists(settigsFilePath))
@@ -150,14 +150,7 @@ public partial class MainWindow : Window
    
     private void OpenProductBomDesigner_Click(object sender, RoutedEventArgs e)
     {
-        PrepareDataWindow(
-                new Window
-                {
-                    Title = "BOM Designer",
-                    Content = new ProductBomDesigner(),
-                }
-            )
-            .Show();
+        PrepareDataWindow(new ProductBomDesignerWindow()).Show();
     }
 
     private void OpenAvatarDesigner_Click(object sender, RoutedEventArgs e) =>
@@ -241,6 +234,10 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OpenStreetNetworkDesigner_Click(object sender, RoutedEventArgs e)
+    {
+        new ViewDesignerTool.Controllers.StreetNetworkLauncherController(this).Open();
+    }
     private T PrepareDataWindow<T>(T window)
         where T : Window
     {

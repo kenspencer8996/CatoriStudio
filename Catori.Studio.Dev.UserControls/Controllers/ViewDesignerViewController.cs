@@ -1,4 +1,4 @@
-﻿using CatoriUCLibrary.Views;
+using CatoriUCLibrary.Views;
 using Catori.Studio.Dev.Data.Data;
 using Catori.Studio.Dev.Data.Entities;
 using Catori.Studio.Dev.Data.Objects;
@@ -323,21 +323,11 @@ public partial class ViewDesignerViewController
             TrySelectAirlinerBehindKeyframe(e);
             return;
         }
-        if (ContainerMouseDown(e)) return;
-        if (!_isDrawingEnabled)
+        if (!_isDrawingEnabled && IsPathPointHandleSource(e.OriginalSource as DependencyObject))
         {
-            Point pathPoint = e.GetPosition(_view.DesignCanvas);
-            var pathAtPoint = sceneGeometrys.Where(item => item.SceneId == _activeScene?.LayoutSceneId && UIHelper.IsPlayablePath(item))
-                .OrderByDescending(item => item.ZIndex).FirstOrDefault(item => IsPointOnPath(item, pathPoint));
-            if (pathAtPoint is not null)
-            {
-                _keyframeContextPoint = pathPoint;
-                _view.LayoutItemsComboBox.SelectedItem = pathAtPoint;
-                ShowLayoutItemContextMenu(pathAtPoint);
-                e.Handled = true;
-                return;
-            }
+            return;
         }
+        if (ContainerMouseDown(e)) return;
         var clickedItem = FindLayoutItemFromSource(e.OriginalSource as DependencyObject);
         if (!_isDrawingEnabled && clickedItem != null
             && _renderedPathLabels.TryGetValue(clickedItem.SceneGeometryId, out var pathLabel)
@@ -402,6 +392,10 @@ public partial class ViewDesignerViewController
     /// </summary>
     public void CanvasMouseMove(MouseEventArgs e)
     {
+        if (_draggedPathNode is not null || _draggedPathConnection is not null || e.MiddleButton == MouseButtonState.Pressed)
+        {
+            return;
+        }
         if (ContainerMouseMove(e)) return;
         if (!_isDrawingEnabled)
             return;
@@ -1444,7 +1438,8 @@ public partial class ViewDesignerViewController
                 ApplyPathHandleStyle(handles[i], selected, i, handles.Count);
                 if (handles[i].Tag is PathNodeDragInfo info && info.Index < info.Item.CurrentPoints.Count)
                 {
-                    var point = info.Item.CurrentPoints[info.Index];
+                    Panel.SetZIndex(handles[i], PathHandleLayer(info.Item, selected));
+                    var point = info.Item.CurrentPoints.OrderBy(point => point.PointIndex).ElementAt(info.Index);
                     PositionPathHandle(handles[i], point.X, point.Y);
                 }
             }
@@ -1468,6 +1463,9 @@ public partial class ViewDesignerViewController
             return;
         }
         _draggedPathNode = info;
+        var point = info.Item.CurrentPoints.OrderBy(point => point.PointIndex).ElementAt(info.Index);
+        var mouse = e.GetPosition(_view.DesignCanvas);
+        _pathNodeDragOffset = mouse - new Point(point.X, point.Y);
         Mouse.Capture(handle, CaptureMode.Element);
         handle.Cursor = Cursors.Hand;
         e.Handled = true;
@@ -1490,10 +1488,23 @@ public partial class ViewDesignerViewController
             FinishPathNodeDrag(handle);
             return;
         }
-        Point position = e.GetPosition(_view.DesignCanvas);
+        MovePathNodeTo(e.GetPosition(_view.DesignCanvas), handle);
+        e.Handled = true;
+    }
+
+    /// <summary>
+    /// Performs the controller operation 'Path Handle Mouse Left Button Up'.
+    /// </summary>
+    internal void MovePathNodeTo(Point mouse, Ellipse handle)
+    {
+        if (_draggedPathNode is null)
+        {
+            return;
+        }
+        Point position = mouse - _pathNodeDragOffset;
         var item = _draggedPathNode.Item;
         if (_draggedPathNode.Index >= item.CurrentPoints.Count) return;
-        var point = item.CurrentPoints[_draggedPathNode.Index];
+        var point = item.CurrentPoints.OrderBy(point => point.PointIndex).ElementAt(_draggedPathNode.Index);
         point.X = position.X; point.Y = position.Y;
         string pathData = PathGeometryBuilder.Build(item.CurrentPoints.OrderBy(p => p.PointIndex).Select(p => new Point(p.X, p.Y)).ToList());
         UpdateActivePathData(item, pathData);
@@ -1503,12 +1514,8 @@ public partial class ViewDesignerViewController
             PositionPathLabel(item.SceneGeometryId, path.Data.Bounds);
         }
         PositionPathHandle(handle, position.X, position.Y);
-        e.Handled = true;
     }
 
-    /// <summary>
-    /// Performs the controller operation 'Path Handle Mouse Left Button Up'.
-    /// </summary>
     public void PathHandle_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
         if (_draggedPathConnection != null && sender is Ellipse connectionHandle)
@@ -1538,6 +1545,18 @@ public partial class ViewDesignerViewController
     /// <summary>
     /// Performs the controller operation 'Path Node Drag Info'.
     /// </summary>
+    private Vector _pathNodeDragOffset;
+    public void PathHandle_LostMouseCapture(object sender, MouseEventArgs e)
+    {
+        if (_draggedPathConnection is not null)
+        {
+            CancelPathConnectionDrag();
+        }
+        if (sender is Ellipse handle && _draggedPathNode is not null)
+        {
+            FinishPathNodeDrag(handle);
+        }
+    }
     public sealed record PathNodeDragInfo(SceneGeometryViewModel Item, int Index);
 
     /// <summary>
@@ -1620,14 +1639,21 @@ public partial class ViewDesignerViewController
     /// </summary>
     public void CancelPathConnectionDrag()
     {
-        if (_connectionPreviewLine != null) _view.DesignCanvas.Children.Remove(_connectionPreviewLine);
-        if (_draggedPathConnection?.Handle is Ellipse handle)
+        var captured = _draggedPathConnection?.Handle;
+        _draggedPathConnection = null;
+        if (_connectionPreviewLine != null)
         {
-            handle.Cursor = Cursors.Hand;
-            if (ReferenceEquals(Mouse.Captured, handle)) Mouse.Capture(null);
+            _view.DesignCanvas.Children.Remove(_connectionPreviewLine);
         }
         _connectionPreviewLine = null;
-        _draggedPathConnection = null;
+        if (captured is not null)
+        {
+            captured.Cursor = Cursors.Hand;
+            if (ReferenceEquals(Mouse.Captured, captured))
+            {
+                Mouse.Capture(null);
+            }
+        }
     }
 
     /// <summary>
@@ -2270,9 +2296,9 @@ public partial class ViewDesignerViewController
             _isLoading = true;
             if (_view.Scene3DPreview.Visibility == Visibility.Visible)
             {
-                string json = _view.Scene3DPreview.SaveDefinition();
-                (_sceneRepository ??= new ViewSceneRepository()).Save3DDefinition(_activeScene.LayoutSceneId, _locationId, json);
+                string json = _view.Scene3DPreview.SaveDefinition(_activeScene.Scene3DJson);
                 _activeScene.Scene3DJson = json;
+                (_sceneRepository ??= new ViewSceneRepository()).Update(_activeScene.ToEntity());
             }
             var items = sceneGeometrys.ToList();
             var snapshots = items.Select(item => item.ToEntity()).ToList();
@@ -3216,10 +3242,8 @@ public partial class ViewDesignerViewController
         var bringFront = new MenuItem { Header = "Bring to Front" };
         var sendBack = new MenuItem { Header = "Send to Back" };
         var setExplicit = new MenuItem { Header = $"Set Z-Index... ({item.ZIndex})" };
-        bringFront.Click += (_, _) => SetLayoutZIndex(item,
-            sceneGeometrys.Where(candidate => !ReferenceEquals(candidate, item)).Select(candidate => candidate.ZIndex).DefaultIfEmpty(0).Max() + 1);
-        sendBack.Click += (_, _) => SetLayoutZIndex(item,
-            sceneGeometrys.Where(candidate => !ReferenceEquals(candidate, item)).Select(candidate => candidate.ZIndex).DefaultIfEmpty(0).Min() - 1);
+        bringFront.Click += (_, _) => ChangeLayoutLayer(item, true);
+        sendBack.Click += (_, _) => ChangeLayoutLayer(item, false);
         setExplicit.Click += (_, _) => ShowExplicitZIndex(item);
         menu.Items.Add(bringFront); menu.Items.Add(sendBack); menu.Items.Add(setExplicit);
     }
@@ -3259,6 +3283,10 @@ public partial class ViewDesignerViewController
     private void SetLayoutZIndex(SceneGeometryViewModel item, long value)
     {
         item.ZIndex = value;
+        foreach (var visual in _view.DesignCanvas.Children.OfType<FrameworkElement>().Where(visual => ReferenceEquals(FindLayoutItemFromSource(visual), item)))
+        {
+            Panel.SetZIndex(visual, CanvasHelper.ToCanvasZ(value));
+        }
         if (item.SceneGeometryId > 0)
             viewDesignerRepository.UpdateSceneGeometry(item.ToEntity());
         if (UIHelper.IsPlayablePath(item)) player.RenderPathVisual(item);

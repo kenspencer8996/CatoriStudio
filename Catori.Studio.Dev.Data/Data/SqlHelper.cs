@@ -4,7 +4,7 @@ namespace Catori.Studio.Dev.Data
 {
     public class SqlHelper
     {
-        private const string DatabaseFolder = @"C:\Databases";
+        private const string DatabaseFolder = @"C:\StudioData\Databases";
         private const string DatabaseFileName = "Catori.Studio.Dev.db";
 
         public static string GetDatabasePath()

@@ -1,4 +1,4 @@
-using Catori.Studio.Dev.Data.Entities;
+﻿using Catori.Studio.Dev.Data.Entities;
 using Catori.Studio.Dev.UserControls.ViewModels;
 using Catori.Studio.Dev.UserControls.Views;
 using ViewDesignerTool.Objects.Data;
@@ -44,10 +44,12 @@ public partial class ViewDesignerViewController
         {
             return;
         }
+        _updatingSceneSelection = true;
         var previous = _activeScene;
         if (IsKeyframePanelOpen)
         {
             RestoreSceneTab(previous);
+            _updatingSceneSelection = false;
             return;
         }
         try
@@ -62,9 +64,24 @@ public partial class ViewDesignerViewController
         }
         catch (Exception exception)
         {
+            if (previous is not null)
+            {
+                try
+                {
+                    ActivateScene(previous);
+                }
+                catch (Exception restoreError)
+                {
+                    System.Diagnostics.Debug.WriteLine(restoreError);
+                }
+            }
             RestoreSceneTab(previous);
             StudioMessageBox.Show($"The scene could not be opened.\n\n{exception.Message}", "Open Scene",
                 MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _updatingSceneSelection = false;
         }
     }
 
@@ -134,9 +151,10 @@ public partial class ViewDesignerViewController
 
     private void RestoreSceneTab(ViewSceneViewModel? scene)
     {
+        bool updating = _updatingSceneSelection;
         _updatingSceneSelection = true;
         _view.SceneTabs.SelectedItem = scene;
-        _updatingSceneSelection = false;
+        _updatingSceneSelection = updating;
     }
 
     private bool SaveBeforeSceneChange()

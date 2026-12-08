@@ -6,7 +6,7 @@ namespace Catori.Studio.Dev.UserControls.Objects;
 
 public static class MasterGameConfigurationStore
 {
-    public static string FilePath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Catori.Studio.Dev", "master.game.json");
+    public static string FilePath => Path.Combine(CatoriInterfaces.CatoriDataPaths.StudioRoot, "master.game.json");
     public static MasterGameConfiguration Load()
     {
         var config = MasterGameConfiguration.Load(FilePath);

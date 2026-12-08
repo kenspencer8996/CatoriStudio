@@ -1,0 +1,3 @@
+<Window x:Class="CatoriUCLibrary.Views.ItemDragPreviewWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="ItemDragPreview" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False" ShowActivated="False" Topmost="True" ResizeMode="NoResize" IsHitTestVisible="False" Focusable="False" Opacity="0.8">
+    <Image x:Name="DraggedItemImage" Stretch="Uniform" />
+</Window>

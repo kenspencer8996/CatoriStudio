@@ -108,6 +108,9 @@
                         <CheckBox x:Name="ShowKeyframeMarkersCheckBox" Content="Show keyframes" IsChecked="True" Foreground="White" Margin="18,6,0,0" ToolTip="Show keyframe positions; right-click a marker to edit its properties" Click="ShowKeyframeMarkersCheckBox_Click"/>
                         <CheckBox x:Name="ShowCurveTimingsCheckBox" Content="Show timings" Foreground="White" Margin="18,6,0,0" ToolTip="Estimate curve traversal times on the selected path using its duration" Click="ShowCurveTimings_Click" />
                         <CheckBox x:Name="ShowPathPanelCheckBox" Content="Show path panel" IsChecked="True" Foreground="White" Margin="18,6,0,0" ToolTip="Show or hide the movable Paths panel" Click="ShowPathPanel_Click" />
+                        <Button x:Name="DesignerPanButton" Tag="Pan" Click="DesignerPan_Click" Style="{StaticResource ToolbarImageButton}" Width="32" Height="28" Margin="8,4,0,0" ToolTip="Pan canvas (or hold Space and drag; middle drag also pans)"><Image Source="/Catori.Studio.Dev.UserControls;component/Images/SettingsIcon.png" Width="22" Height="22"/></Button>
+                        <Button x:Name="LayoutBringFrontButton" Tag="Front" Click="LayoutLayer_Click" Style="{StaticResource ToolbarImageButton}" Width="32" Height="28" Margin="8,4,0,0" ToolTip="Bring selected object to front"><Image Source="/Catori.Studio.Dev.UserControls;component/Images/PlaybackResume.png" Width="22" Height="22"/></Button>
+                        <Button x:Name="LayoutSendBackButton" Tag="Back" Click="LayoutLayer_Click" Style="{StaticResource ToolbarImageButton}" Width="32" Height="28" Margin="8,4,0,0" ToolTip="Send selected object to back"><Image Source="/Catori.Studio.Dev.UserControls;component/Images/PlaybackStep.png" Width="22" Height="22"/></Button>
                         <TextBlock Text="Zoom" Foreground="White" VerticalAlignment="Center" Margin="18,6,6,0"/>
                         <ComboBox x:Name="DesignerZoomSelector" Width="86" Margin="0,4,0,0" VerticalAlignment="Center" SelectionChanged="DesignerZoom_SelectionChanged" ToolTip="Fit the scene or choose a zoom percentage. Ctrl+wheel zooms in and out. Geometry remains in original scene coordinates."/>
                         <Button x:Name="ScenePathReportButton" Click="ScenePathReport_Click" Margin="12,4,0,0" Padding="6,2" ToolTip="List every scene, path, and path setting in a copyable text report">
@@ -158,7 +161,14 @@
                             <Image Source="/Catori.Studio.Dev.UserControls;component/Images/GeometryIttemsButton.png" Style="{StaticResource ToolbarImage}" />
                         </Button>
                         <!-- Retained as a hidden selection model for canvas/controller coordination. -->
-                        <ComboBox x:Name="LayoutItemsComboBox" Visibility="Collapsed" SelectionChanged="LayoutItemsComboBox_SelectionChanged" Width="150" IsEnabled="True" />
+                        <ComboBox x:Name="LayoutItemsComboBox" Visibility="Visible" SelectionChanged="LayoutItemsComboBox_SelectionChanged" Width="150" IsEnabled="True" ToolTip="Select any scene object; use front/back buttons to change its layer">
+                            <ComboBox.ContextMenu>
+                                <ContextMenu x:Name="LayoutSelectedObjectOrderMenu">
+                                    <MenuItem x:Name="LayoutSelectedBringFrontMenuItem" Header="Bring selected object to front" Tag="Front" Click="LayoutLayer_Click"/>
+                                    <MenuItem x:Name="LayoutSelectedSendBackMenuItem" Header="Send selected object to back" Tag="Back" Click="LayoutLayer_Click"/>
+                                </ContextMenu>
+                            </ComboBox.ContextMenu>
+                        </ComboBox>
                         <Grid Margin="10,0,12,0" VerticalAlignment="Center">
                             <Border x:Name="ProductionEnumIndicator" Background="#3A424D" BorderBrush="#697583" BorderThickness="1" CornerRadius="4" Padding="12,6" MouseEnter="ProductionEnumIndicator_MouseEnter">
                                 <StackPanel>
@@ -278,7 +288,7 @@
                     </StackPanel>
                 </DockPanel>
             </Border>
-            <ScrollViewer x:Name="DesignerSceneScrollViewer" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" CanContentScroll="False" SizeChanged="DesignerZoom_SizeChanged" ScrollChanged="DesignerZoom_ScrollChanged" PreviewMouseWheel="DesignerZoom_MouseWheel">
+            <ScrollViewer x:Name="DesignerSceneScrollViewer" PreviewMouseDown="DesignerScene_PreviewMouseDown" PreviewMouseMove="DesignerScene_PreviewMouseMove" PreviewMouseUp="DesignerScene_PreviewMouseUp" LostMouseCapture="DesignerScene_LostMouseCapture" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" CanContentScroll="False" SizeChanged="DesignerZoom_SizeChanged" ScrollChanged="DesignerZoom_ScrollChanged" PreviewMouseWheel="DesignerZoom_MouseWheel">
                 <Viewbox x:Name="DesignerSceneViewbox" Stretch="Uniform" StretchDirection="Both">
                     <Grid Width="{Binding Width, ElementName=DesignCanvas}" Height="{Binding Height, ElementName=DesignCanvas}">
                         <Canvas x:Name="DesignCanvas" Focusable="True" Width="1920" Height="1080" Background="#11151B" PreviewMouseRightButtonDown="DesignCanvas_PreviewMouseRightButtonDown" PreviewMouseLeftButtonDown="OnDesignCanvasMouseLeftButtonDown" PreviewMouseMove="OnDesignCanvasMouseMove" MouseRightButtonDown="DesignCanvas_MouseRightButtonDown" PreviewMouseLeftButtonUp="OnDesignCanvasMouseLeftButtonUp" AllowDrop="True" DragOver="DesignCanvas_DragOver" DragLeave="DesignCanvas_DragLeave" Drop="DesignCanvas_Drop" Grid.ColumnSpan="5">

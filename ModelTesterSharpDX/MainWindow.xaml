@@ -1,0 +1,72 @@
+<Window x:Class="ModelTesterSharpDX.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:ModelDesignerSharpDX.Views;assembly=ModelDesignerSharpDX"
+        Title="ModelTesterSharpDX" Width="1200" Height="850" MinWidth="760" MinHeight="560"
+        Background="#142033" FontFamily="Segoe UI" Loaded="Window_Loaded" Closed="Window_Closed">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Margin="12,8">
+            <TextBlock Text="ModelTesterSharpDX · native Direct3D viewer" Foreground="White" FontSize="18" />
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                <Button x:Name="LoadSampleRoomButton" Style="{StaticResource ImageButtonStyle}" Click="LoadSampleRoom_Click" ToolTip="Load Sample Room" AutomationProperties.Name="Load Sample Room">
+                    <StackPanel>
+                        <Image Source="Assets/load.png" Width="64" Height="38" />
+                        <TextBlock Text="Load Sample Room" Foreground="White" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="LoadGirlGlbButton" Style="{StaticResource ImageButtonStyle}" Click="LoadGirlGlb_Click" ToolTip="Load girlanimated.glb in a focused view" AutomationProperties.Name="Load Girl GLB">
+                    <StackPanel>
+                        <Image Source="Assets/avatar.png" Width="64" Height="38" />
+                        <TextBlock Text="Load Girl GLB" Foreground="White" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="PlayAnimationButton" Style="{StaticResource ImageButtonStyle}" Click="PlayAnimation_Click" IsEnabled="False" ToolTip="Play or resume the imported clip in a loop" AutomationProperties.Name="Play Animation">
+                    <StackPanel>
+                        <Image Source="Assets/play.png" Width="64" Height="38" />
+                        <TextBlock Text="Play" Foreground="White" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="PauseAnimationButton" Style="{StaticResource ImageButtonStyle}" Click="PauseAnimation_Click" IsEnabled="False" ToolTip="Pause at the current pose" AutomationProperties.Name="Pause Animation">
+                    <StackPanel>
+                        <Image Source="Assets/pause.png" Width="64" Height="38" />
+                        <TextBlock Text="Pause" Foreground="White" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="StopAnimationButton" Style="{StaticResource ImageButtonStyle}" Click="StopAnimation_Click" IsEnabled="False" ToolTip="Stop and return to the first animation frame" AutomationProperties.Name="Stop Animation">
+                    <StackPanel>
+                        <Image Source="Assets/stop.png" Width="64" Height="38" />
+                        <TextBlock Text="Stop" Foreground="White" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ClearSceneButton" Style="{StaticResource ImageButtonStyle}" Click="ClearScene_Click" ToolTip="Clear Scene" AutomationProperties.Name="Clear Scene">
+                    <StackPanel>
+                        <Image Source="Assets/clear.png" Width="64" Height="38" />
+                        <TextBlock Text="Clear Scene" Foreground="White" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="FitViewButton" Style="{StaticResource ImageButtonStyle}" Click="FitView_Click" ToolTip="Fit View" AutomationProperties.Name="Fit View">
+                    <StackPanel>
+                        <Image Source="Assets/fit.png" Width="64" Height="38" />
+                        <TextBlock Text="Fit View" Foreground="White" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ResetCameraButton" Style="{StaticResource ImageButtonStyle}" Click="ResetCamera_Click" ToolTip="Reset Camera" AutomationProperties.Name="Reset Camera">
+                    <StackPanel>
+                        <Image Source="Assets/reset.png" Width="64" Height="38" />
+                        <TextBlock Text="Reset Camera" Foreground="White" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+        <views:ModelDesignerSharpDXUC x:Name="Designer" Grid.Row="1" />
+        <StackPanel Grid.Row="2" Margin="14,8">
+            <TextBlock x:Name="OperationStatus" Foreground="White" TextWrapping="Wrap" />
+            <TextBlock Text="Right-drag: orbit · Shift + right-drag or middle-drag: pan · Wheel: zoom · Units: metres" Foreground="#A9BDCC" Margin="0,4,0,0" />
+        </StackPanel>
+    </Grid>
+</Window>

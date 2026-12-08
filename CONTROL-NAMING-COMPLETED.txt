@@ -1,0 +1,29 @@
+Control naming and generated internal path names
+
+Completed and applied to Studio.
+Right-click a control, choose Set name…, enter RawConveyorL and save.
+New internal paths are RawConveyorLPath1, RawConveyorLPath2, and so on.
+The conveyor's existing generated centerline also follows this convention when the control is renamed. Generated path names follow later control renames. Explicitly edited custom path names remain intact. Names and path IDs persist independently; naming never changes persistent identities or connection geometry.
+
+Control names accept letters, digits and underscores, starting with a letter or underscore. Duplicate names in one world are rejected. Generated paths select an unused number after deletion. Existing display names with spaces are converted to valid characters only when constructing an automatic path name; entered control names are validated without silently rewriting them.
+
+Built and verified in the prototype before promotion. Production Studio builds successfully. Actual production assemblies pass 79 designer checks and 101 Studio checks. A freshly exported standalone runtime builds and passes 6 checks, including exact control and internal path names.
+
+CONTROL-NAMING-STUDIO-MANIFEST.txt lists all promoted source files. Studio-before-control-names/ preserves prior production files locally.
+
+Changes by file responsibility:
+Services/WorldControlPathNames.cs: consistent generated names and collision-free numbering.
+Services/WorldControlNaming.cs: validate names, rename live generated paths, reusable definitions and connected definition snapshots while preserving IDs.
+Views/ControlNameWindow.xaml/.xaml.cs and Controllers/ControlNameWindowController.cs: named XAML name-entry dialog and validation controller.
+Controllers/WorldControlNameController.cs: open the name dialog for the selected control.
+Views/ModelWorldSharpDXUC.ControlNames.cs and ModelWorldSharpDXUC.xaml: right-click Set name command and minimal forwarding handler.
+Controllers/WorldOwnedPathController.cs: control-based names for new provider-owned paths.
+InternalPaths/ControlInternalPath.cs and Models/WorldPathDefinition.cs: persist automatic naming metadata.
+InternalPaths/ControlInternalPathEditorController.cs: create control-based path names through both entry points, preserve naming metadata on capture/reopen and bind the displayed control name.
+InternalPaths/ControlInternalPathEditorUC.xaml: live control-name binding.
+InternalPaths/ControlInternalPathDesignerWindowController.cs: validate and apply preview control names to the selected Studio instance.
+Objects/CodeGenerators/ModelWorldPathGeneration.cs: emit persisted automatic naming metadata; existing name emission preserves the exact names.
+ControlInternalPathDesigner/InternalPathNamingChecks.cs and InternalPathChecks.cs: exercise naming, deletion numbering, identity preservation, custom names, validation, context/dialog availability and persistence.
+StudioIntegration/BuildingDesigner.Checks/InternalPathStudioChecks.cs and InternalPathRuntimeFixtureGenerator.cs: verify renamed connected definitions and exact generated runtime names.
+
+Source is committed under Prototypes/ControlInternalPathDesigner on codex/control-internal-path-designer in the confirmed CatoriStudio repository. The matching production files are applied in C:\Development\Gaming\Catori2026\Catori.Studio.

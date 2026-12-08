@@ -122,7 +122,8 @@ public sealed class GenerationAssetPackager
                 {
                     if (attribute.Name.LocalName is "Source" or "ImageSource" or "UriSource")
                     {
-                        attribute.Value = "pack://siteoforigin:,,,/" + prepared;
+                        document.Root!.SetAttributeValue(XNamespace.Xmlns + "generatedDeployment", "clr-namespace:Catori.Generated");
+                        attribute.Value = "{generatedDeployment:GeneratedRuntimePath " + prepared + "}";
                     }
                     else
                     {

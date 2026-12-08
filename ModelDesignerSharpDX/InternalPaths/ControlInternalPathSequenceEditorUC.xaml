@@ -1,0 +1,65 @@
+<UserControl x:Class="ModelDesignerSharpDX.InternalPaths.ControlInternalPathSequenceEditorUC" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ModelDesignerSharpDX.InternalPaths">
+  <StackPanel>
+    <TextBlock Text="Ordered sequences" FontWeight="Bold" Margin="0,10,0,4" />
+    <TextBlock Text="1. Draw paths. 2. Add Movement and choose a path. 3. Add Pause after it and set Seconds. Use the test controls below to run the complete sequence." TextWrapping="Wrap" Margin="0,3,0,6" />
+    <ComboBox x:Name="InternalSequenceSelector" DisplayMemberPath="Name" SelectionChanged="Sequence_Changed" />
+    <WrapPanel Margin="0,5">
+      <Button x:Name="AddInternalSequenceButton" Click="AddSequence_Click" ToolTip="Add an independent path sequence" Padding="4" Margin="2">
+        <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="24" Height="24" />
+      </Button>
+      <Button x:Name="DeleteInternalSequenceButton" Click="DeleteSequence_Click" ToolTip="Delete the selected sequence" Padding="4" Margin="2">
+        <Image Source="/ModelDesignerSharpDX;component/Images/world-delete.png" Width="24" Height="24" />
+      </Button>
+    </WrapPanel>
+    <TextBox x:Name="InternalSequenceNameInput" Text="{Binding Name, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" ToolTip="Sequence name" />
+    <DataGrid x:Name="InternalSequenceStepsGrid" SelectionChanged="Step_Changed" Height="190" AutoGenerateColumns="False" CanUserAddRows="False" SelectionMode="Single" Margin="0,6">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Step" Binding="{Binding Name, ValidatesOnExceptions=True}" Width="100" />
+        <DataGridComboBoxColumn Header="Type" ItemsSource="{x:Static local:ControlInternalPathStep.AvailableKinds}" SelectedItemBinding="{Binding Kind}" Width="90" />
+        <DataGridComboBoxColumn x:Name="InternalStepPathColumn" Header="Path" DisplayMemberPath="Name" SelectedValuePath="PathId" SelectedValueBinding="{Binding PathId}" Width="115" />
+        <DataGridTextColumn Header="Seconds" Binding="{Binding Seconds, ValidatesOnExceptions=True}" Width="75" />
+      </DataGrid.Columns>
+    </DataGrid>
+    <WrapPanel>
+      <Button x:Name="AddInternalMovementButton" Click="AddMovement_Click" ToolTip="Add a movement step using an existing internal path" Padding="4" Margin="2">
+        <StackPanel Orientation="Horizontal">
+          <Image Source="/ModelDesignerSharpDX;component/Images/path-play.png" Width="24" Height="24" />
+          <TextBlock Text="Add Movement" Margin="4,0" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <Button x:Name="AddInternalPauseButton" Click="AddPause_Click" ToolTip="Add a pause at the preceding step's endpoint" Padding="4" Margin="2">
+        <StackPanel Orientation="Horizontal">
+          <Image Source="/ModelDesignerSharpDX;component/Images/path-pause.png" Width="24" Height="24" />
+          <TextBlock Text="Add Pause" Margin="4,0" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <Button x:Name="DeleteInternalStepButton" Click="DeleteStep_Click" ToolTip="Delete the selected step" Padding="4" Margin="2">
+        <Image Source="/ModelDesignerSharpDX;component/Images/world-delete.png" Width="24" Height="24" />
+      </Button>
+      <Button x:Name="MoveInternalStepEarlierButton" Click="MoveEarlier_Click" ToolTip="Move the selected step earlier" Padding="4" Margin="2">
+        <Image Source="/ModelDesignerSharpDX;component/Images/path-resume.png" Width="24" Height="24">
+          <Image.RenderTransform>
+            <RotateTransform Angle="-90" CenterX="12" CenterY="12" />
+          </Image.RenderTransform>
+        </Image>
+      </Button>
+      <Button x:Name="MoveInternalStepLaterButton" Click="MoveLater_Click" ToolTip="Move the selected step later" Padding="4" Margin="2">
+        <Image Source="/ModelDesignerSharpDX;component/Images/path-resume.png" Width="24" Height="24">
+          <Image.RenderTransform>
+            <RotateTransform Angle="90" CenterX="12" CenterY="12" />
+          </Image.RenderTransform>
+        </Image>
+      </Button>
+      <Button x:Name="ValidateInternalSequenceButton" Click="Validate_Click" ToolTip="Validate connected path endpoints and step durations" Padding="4" Margin="2">
+        <Image Source="/ModelDesignerSharpDX;component/Images/path-finish.png" Width="24" Height="24" />
+      </Button>
+    </WrapPanel>
+    <TextBlock Text="Movement steps must meet at their endpoints. Pauses inherit the preceding position. Add as many movement and pause steps as needed." TextWrapping="Wrap" Margin="0,6" />
+    <Button x:Name="DesignateInternalConnectionsButton" Click="Connections_Click" ToolTip="Designate the selected sequence's first and last points as external entrance and exit" Padding="4" Margin="2" HorizontalAlignment="Left">
+      <Image Source="/ModelDesignerSharpDX;component/Images/Glossy Blue Path Editor Icon.png" Width="24" Height="24" />
+    </Button>
+    <TextBlock x:Name="InternalConnectionsStatus" TextWrapping="Wrap" />
+    <local:ControlInternalPathActionEditorUC x:Name="InternalActionEditor" />
+    <TextBlock x:Name="InternalSequenceStatus" TextWrapping="Wrap" Foreground="#22567D" />
+  </StackPanel>
+</UserControl>

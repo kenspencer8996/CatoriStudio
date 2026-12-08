@@ -1,4 +1,4 @@
-﻿using CatoriUCLibrary.Views;
+using CatoriUCLibrary.Views;
 namespace Catori.Studio.Dev.Data.Data;
 
 public sealed class StudioViewComponentService
@@ -62,7 +62,7 @@ public sealed class StudioViewComponentService
             Save(new StudioViewComponentModel
             {
                 Name = "SimpleCar",
-                ImagePath = @"C:\Development\Gaming\Images\Vechicles\CarRed.png",
+                ImagePath = @"C:\StudioData\Images\Vechicles\CarRed.png",
                 Description = "Red car. Right-click to assign a movement path and start driving.",
                 InitialWidth = 240,
                 InitialHeight = 120,

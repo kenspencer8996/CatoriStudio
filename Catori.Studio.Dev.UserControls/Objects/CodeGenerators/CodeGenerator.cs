@@ -437,7 +437,7 @@ public class CodeGenerator : CodeGeneratorBase
                 DataForCodeGeneration.Scenes);
             GenerationDependencyAudit.Run(outputFolder, assets);
             assets.SaveManifestAndProjectItems();
-            string runtimeTemplate = GetTemplateFor("GeneratedDeploymentRuntime").TemplateContent;
+            string runtimeTemplate = DataRootRuntimeGeneration.Prepare(GetTemplateFor("GeneratedDeploymentRuntime").TemplateContent.Replace("\r\n", "\n"));
             string runtimePathTemplate = GetTemplateFor("GeneratedRuntimePathExtension").TemplateContent;
             if (string.IsNullOrWhiteSpace(runtimeTemplate) || string.IsNullOrWhiteSpace(runtimePathTemplate))
             {

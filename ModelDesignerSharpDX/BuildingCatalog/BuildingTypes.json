@@ -1,0 +1,136 @@
+{
+  "Residential": [
+    "Ranch",
+    "Colonial"
+  ],
+  "Retail": [
+    "Bakery"
+  ],
+  "Industrial": [
+    "Warehouse",
+    "Factory"
+  ],
+  "Resort": [],
+  "OpenCountry": [],
+  "_presets": {
+    "Colonial": {
+      "Width": 40,
+      "Depth": 30,
+      "Height": 20,
+      "Roof": "Gable",
+      "Direction": "X",
+      "Peak": 7,
+      "Doors": [
+        0
+      ],
+      "Rows": [
+        {
+          "Bottom": 4,
+          "Positions": [
+            -14,
+            -7,
+            7,
+            14
+          ]
+        },
+        {
+          "Bottom": 14,
+          "Positions": [
+            -14,
+            -7,
+            0,
+            7,
+            14
+          ]
+        }
+      ]
+    },
+    "Ranch": {
+      "Width": 50,
+      "Depth": 28,
+      "Height": 10,
+      "Roof": "Gable",
+      "Direction": "X",
+      "Peak": 5,
+      "Doors": [
+        0
+      ],
+      "Rows": [
+        {
+          "Bottom": 4,
+          "Positions": [
+            -18,
+            -9,
+            9,
+            18
+          ]
+        }
+      ]
+    },
+    "Warehouse": {
+      "Width": 60,
+      "Depth": 80,
+      "Height": 18,
+      "Roof": "Flat",
+      "Direction": "Y",
+      "Peak": 4,
+      "DoorWidth": 12,
+      "DoorHeight": 12,
+      "DoorType": "Garage",
+      "Doors": [
+        0
+      ],
+      "Rows": []
+    },
+    "Factory": {
+      "Width": 80,
+      "Depth": 60,
+      "Height": 24,
+      "Roof": "Flat",
+      "Direction": "Y",
+      "Peak": 4,
+      "DoorWidth": 10,
+      "DoorHeight": 12,
+      "DoorType": "Garage",
+      "Doors": [
+        0
+      ],
+      "Rows": [
+        {
+          "Bottom": 15,
+          "Positions": [
+            -30,
+            -20,
+            -10,
+            10,
+            20,
+            30
+          ]
+        }
+      ]
+    },
+    "Bakery": {
+      "Width": 32,
+      "Depth": 40,
+      "Height": 12,
+      "Roof": "Flat",
+      "Direction": "Y",
+      "Peak": 4,
+      "Doors": [
+        -11
+      ],
+      "WindowWidth": 7,
+      "WindowHeight": 6,
+      "WindowType": "Storefront",
+      "Rows": [
+        {
+          "Bottom": 3,
+          "Positions": [
+            -3,
+            8
+          ]
+        }
+      ]
+    }
+  }
+}

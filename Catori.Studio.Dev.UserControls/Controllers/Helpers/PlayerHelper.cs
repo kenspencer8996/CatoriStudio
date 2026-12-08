@@ -1,4 +1,4 @@
-using CatoriUCLibrary.Views;
+﻿using CatoriUCLibrary.Views;
 using Catori.Studio.Dev.Data.Data;
 using Catori.Studio.Dev.UserControls.Objects;
 using Catori.Studio.Dev.UserControls.Objects.CodeGenerators;
@@ -722,7 +722,8 @@ namespace Catori.Studio.Dev.UserControls.Controllers.Helpers
                 handle.PreviewMouseLeftButtonDown += _designerViewController.PathHandle_MouseLeftButtonDown;
                 handle.PreviewMouseMove += _designerViewController.PathHandle_MouseMove;
                 handle.PreviewMouseLeftButtonUp += _designerViewController.PathHandle_MouseLeftButtonUp;
-                Panel.SetZIndex(handle, CanvasHelper.OffsetCanvasZ(baseZ, 2));
+                handle.LostMouseCapture += _designerViewController.PathHandle_LostMouseCapture;
+                Panel.SetZIndex(handle, _designerViewController.PathHandleLayer(item, selected));
                 handles.Add(handle);
                 _view.DesignCanvas.Children.Add(handle);
             }

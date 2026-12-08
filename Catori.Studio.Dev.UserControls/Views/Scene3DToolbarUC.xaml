@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="ViewDesignerUserControls.Views.Scene3DToolbarUC"
+<UserControl FontSize="14" x:Class="ViewDesignerUserControls.Views.Scene3DToolbarUC"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel>
@@ -114,7 +114,7 @@
                         <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DAssign.png" Width="48" Height="40" />
                     </Button>
                     <TextBlock Text="Action" VerticalAlignment="Center" Margin="8" />
-                    <ComboBox x:Name="ModelActionComboBox" Width="160" DisplayMemberPath="ActionName" SelectedValuePath="ActionName" SelectionChanged="ModelAction_SelectionChanged" VerticalAlignment="Center" />
+                    <ComboBox x:Name="ModelActionComboBox" Width="160" SelectionChanged="ModelAction_SelectionChanged" VerticalAlignment="Center" />
                     <Button x:Name="PlayModelActionButton" Click="PlayModelAction_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Play or resume the selected model action">
                         <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DRun.png" Width="48" Height="40" />
                     </Button>
@@ -189,7 +189,7 @@
                 <TextBlock Text="Drag items onto shelf decks, counters or avatars. Drag them off to place on the floor. Drag avatars to walk; release the mouse to pause." TextWrapping="Wrap" Margin="4" />
             </StackPanel>
         </Expander>
-        <TextBlock x:Name="Tools3DStatusText" Foreground="LightSkyBlue" FontSize="11" TextWrapping="Wrap" Margin="4,3,0,0" Text="Blue corner handles: resize · Drag library icon into room · Left-drag child: move Â· Right-drag: orbit Â· Wheel: zoom Â· Double-click hotspot: test scene navigation" />
+        <TextBlock x:Name="Tools3DStatusText" Foreground="LightSkyBlue" FontSize="13" TextWrapping="Wrap" Margin="4,3,0,0" Text="Blue corner handles: resize · Drag library icon into room · Left-drag child: move Â· Right-drag: orbit Â· Wheel: zoom Â· Double-click hotspot: test scene navigation" />
     </StackPanel>
 </UserControl>
 

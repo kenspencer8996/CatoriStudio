@@ -23,6 +23,11 @@ public partial class AirplaneUC : CatoriInterfaces.IKeyframeAnimatable
         }
     }
 
+    public List<string> GetActions()
+    {
+        throw new NotImplementedException();
+    }
+
     private async Task DisembarkFromKeyframeAsync()
     {
         try

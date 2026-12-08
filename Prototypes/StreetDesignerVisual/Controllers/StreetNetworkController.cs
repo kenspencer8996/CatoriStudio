@@ -15,6 +15,7 @@ public sealed class StreetNetworkController : IDisposable
     private readonly StreetNetworkWindow view;
     private Point dragStart;
     private bool disposed;
+    public StreetNetworkCameraController Camera { get; }
     public StreetComponentEditingController Editing { get; }
     public StreetNetworkConnectionController Connections { get; }
     public StreetNetworkHints Hints { get; }
@@ -24,6 +25,7 @@ public sealed class StreetNetworkController : IDisposable
     public StreetNetworkController(StreetNetworkWindow view)
     {
         this.view = view;
+        Camera = new StreetNetworkCameraController(view);
         ownership = new StreetComponentOwnership(view.NetworkSurface);
         Editing = new StreetComponentEditingController(view);
         Connections = new StreetNetworkConnectionController(view.NetworkSurface);
@@ -31,7 +33,11 @@ public sealed class StreetNetworkController : IDisposable
         Files = new StreetNetworkFileController(view, Connections);
         Input = new StreetNetworkInputController(view, this);
         view.StreetToolbox.ItemsSource = StreetToolboxCatalog.Items;
-        view.Loaded += (_, _) => view.NetworkSurface.Designer.FitBounds(new Rect3D(-400, -400, 0, 800, 800, 20));
+        view.Loaded += (_, _) => ResetPlacementCamera();
+    }
+    public void ResetPlacementCamera()
+    {
+        Camera.Reset();
     }
     public void BeginToolboxDrag(Point pointer)
     {
@@ -94,12 +100,12 @@ public sealed class StreetNetworkController : IDisposable
     public WorldModelInstance Place(string preset, Point3D point)
     {
         var definition = StreetPresets.Create(preset);
+        StreetToolboxPlacement.Prepare(definition, preset == "Curved street");
         var instance = view.NetworkSurface.Streets.Add(definition);
         instance.X = point.X;
         instance.Y = point.Y;
         instance.Z = point.Z;
         view.NetworkSurface.Models.Select(instance);
-        Connections.Snap(instance.InstanceId);
         Hints.Refresh();
         view.NetworkStatus.Text = $"Placed {preset}. Drag to move. Right-click to edit properties or duplicate; Widgets provides rotation and Paths provides vehicle/pedestrian route editing.";
         return instance;

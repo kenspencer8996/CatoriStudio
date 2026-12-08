@@ -30,7 +30,7 @@ public static class PathKeyframeRuntimeExporter
         {
             Visit(project);
         }
-        var libraries = needsAirliner ? new[] { "CatoriInterfaces", "CatoriShared", "CatoriUCLibrary" } : new[] { "CatoriInterfaces", "CatoriShared" };
+        var libraries = new[] { "CatoriInterfaces", "CatoriShared", "CatoriUCLibrary" };
         foreach (string library in libraries)
         {
             if (!projects.TryGetValue(library, out string? project))

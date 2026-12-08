@@ -1,0 +1,15 @@
+Empty optional scene JSON compatibility fix
+
+Cause: Part3DSceneDocument.Read parsed optional scene data before checking for absent content, producing JsonReaderException for an empty string. ReadInstances had the same issue.
+
+Changed files:
+- ModelDesignerSharpDX/Parts/Part3DSceneDocument.cs: Read and ReadInstances return empty optional data for null/empty/whitespace. Write normalizes absent path data to [] before adding a real program. Nonempty malformed JSON still reports an error. Promoted this single source file to production, the standalone designer and the earlier development prototype; the previous production file is backed up under ignored ProductionBackup/EmptySceneJson-*.
+- Parts3D.Checks/Part3DEmptySceneChecks.cs: regression coverage for absent inputs, legacy scene shapes, preserved saved programs and malformed JSON rejection.
+- Parts3D.Checks/CheckWindowController.cs: runs the regression checks.
+- Parts3D.Checks/Parts3DRuntimeFixtureGenerator.cs: emits a regression assertion in the fresh source-exported acceptance application.
+- SOURCE-INVENTORY.txt: lists the added check and this report.
+- EMPTY-SCENE-JSON-FIX.txt: this completion/integration report.
+
+Verification: prototype checks build passed; production solution build passed in isolated outputs; all 59 feature checks passed against production-built assemblies; fresh exported runtime build and all 12 runtime checks passed. Existing build warnings remain. No JSON files, scene definitions or live catalog data were rewritten.
+
+The currently paused debugger is still running the old assembly. Stop debugging, rebuild the normal Studio solution and launch again. The isolated validated production build is also available under ProductionAcceptance/Build/bin/Catori.Studio.Dev/debug.

@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Security;
@@ -45,6 +45,10 @@ public static class ModelWorldGeneration
         {
             throw new InvalidOperationException("World models require unique instance IDs owned by this View.");
         }
+        var internalDefinitions = ModelDesignerSharpDX.InternalPaths.ControlInternalPathSceneDocument.Read(view.WorldPathsJson);
+        var partProgram = ModelDesignerSharpDX.Parts.Part3DSceneDocument.Read(view.WorldPathsJson);
+        output.Append(InternalPathDefaultGeneration.Initializers(view.WorldModels.Select(model => model.ModelPath).Concat(partProgram.Recipes.Where(recipe => recipe.Visual is not null).Select(recipe => recipe.Visual!.ModelPath))));
+        var partModels = ModelDesignerSharpDX.Parts.Part3DSceneDocument.ReadInstances(view.WorldPathsJson).ToDictionary(model => model.InstanceId);
         foreach (var data in view.WorldModels)
         {
             bool airliner = WorldModelActionCatalog.IsNativeAsset(data.ModelPath);
@@ -55,9 +59,14 @@ public static class ModelWorldGeneration
             output.AppendLine("_view.World3D.Models.Add(new ModelDesignerSharpDX.Models.WorldModelInstance");
             output.AppendLine("{");
             output.AppendLine("    InstanceId = new System.Guid(" + Literal(data.InstanceId.ToString()) + "),");
+            output.Append(Part3DGeneration.ModelProperties(partModels.GetValueOrDefault(data.InstanceId)));
             output.AppendLine("    IsAvatar = " + (ActionZoneDocument.ReadAvatarIds(view.WorldPathsJson).Contains(data.InstanceId) ? "true" : "false") + ",");
             output.AppendLine("    Name = " + Literal(data.Name) + ",");
-            output.AppendLine("    ModelPath = " + Literal(StreetDocument.IsStreet(data.ModelPath) ? StreetDocument.Encode(StreetDocument.Read(data.ModelPath)) : BuildingDocument.IsBuilding(data.ModelPath) ? BuildingDocument.Encode(BuildingDocument.Read(data.ModelPath)) : airliner ? data.ModelPath : Path.GetFullPath(data.ModelPath)) + ",");
+            output.AppendLine("    ModelPath = " + Literal(StreetDocument.IsStreet(data.ModelPath) ? StreetDocument.Encode(StreetDocument.Read(data.ModelPath)) : IndustrialLotDocument.IsLot(data.ModelPath) ? IndustrialLotDocument.Encode(IndustrialLotDocument.Read(data.ModelPath)) : BuildingDocument.IsBuilding(data.ModelPath) ? BuildingDocument.Encode(BuildingDocument.Read(data.ModelPath)) : airliner ? data.ModelPath : Path.GetFullPath(data.ModelPath)) + ",");
+            if (internalDefinitions.TryGetValue(data.InstanceId, out string? internalDefinition))
+            {
+                output.AppendLine("    InternalPathDefinitionJson = " + Literal(internalDefinition) + ",");
+            }
             output.AppendLine("    SourceYUp = " + (data.SourceYUp ? "true" : "false") + ",");
             output.AppendLine("    X = " + Number(data.X) + ",");
             output.AppendLine("    Y = " + Number(data.Y) + ",");
@@ -69,9 +78,10 @@ public static class ModelWorldGeneration
             output.AppendLine("    ScaleY = " + Number(data.ScaleY) + ",");
             output.AppendLine("    ScaleZ = " + Number(data.ScaleZ) + ",");
             output.AppendLine("    IsVisible = " + (data.IsVisible ? "true" : "false"));
-            output.AppendLine("});");
+            output.AppendLine("}, false);");
         }
         output.Append(ModelWorldPathGeneration.Initializers(view));
+        output.Append(Part3DGeneration.Initializers(ModelDesignerSharpDX.Parts.Part3DSceneDocument.Read(view.WorldPathsJson), "_view.World3D"));
         if (ActionZoneDocument.Read(view.WorldPathsJson).Count > 0)
         {
             output.AppendLine("_view.World3D.ActionZones.Load(ModelDesignerSharpDX.Services.ActionZoneDocument.Read(" + Literal(view.WorldPathsJson) + "));");

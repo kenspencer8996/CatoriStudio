@@ -38,7 +38,7 @@ public partial class ViewDesignerViewController
         }
         PersonItem item = JsonSerializer.Deserialize<PersonItem>(JsonSerializer.Serialize(template))!;
         item.Id = Guid.NewGuid().ToString("N");
-        string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CatoriStudio", "PersonItems");
+        string folder = Path.Combine(CatoriInterfaces.CatoriDataPaths.StudioRoot, "PersonItems");
         Directory.CreateDirectory(folder);
         string definition = Path.Combine(folder, item.Id + ".json");
         File.WriteAllText(definition, JsonSerializer.Serialize(item));

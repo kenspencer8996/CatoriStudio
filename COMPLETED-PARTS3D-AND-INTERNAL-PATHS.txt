@@ -1,0 +1,41 @@
+Completed: 3D parts/BOM and internal path editor follow-up
+
+Internal path editor
+- A separate sample traveler is available immediately. In a scene, the original incoming traveler follows the internal sequence and resumes its external path; the host remains stationary unless its own action changes it.
+- Add action uses the hosting control's GetActions() and ExecuteKeyframe(string json). The aircraft-specific tooltip is now Add action. Geometry, step and event actions are saved.
+- Auto orange-point dragging chooses XY, XZ or YZ from the camera. Side views edit length and height together; explicit Z remains altitude-only.
+- Multiple local paths and ordered sequences are supported.
+- To pause: draw paths, add a sequence, Add Movement with its path, then Add Pause and edit Seconds. Add further movement/pause steps as required; use the reorder buttons to insert a pause earlier. Test playback displays step/time/log information.
+- Save asset default stores the complete definition against the asset reference (the ModelPath/native AssetReference), never the instance name. This includes every path, geometry keyframe, sequence, event action, step duration, pause and connection point.
+- Defaults are stored in C:\StudioData\ControlInternalPathDefaults for Studio and the standalone designer. New instances receive independent copies. Existing saved scenes are loaded without applying new defaults to old instances.
+- Restore default in the designer restores its staged copy; Apply saves the instance. The world right-click Restore Default Internal Path command restores only the selected instance. Existing external route snapshots remain unchanged; reinsert a route if it should use a restored definition.
+- Generated runtimes bake the available asset defaults explicitly, including independent-copy and Restore behavior.
+
+3D parts and BOM
+- Edit a part to import OBJ/GLB or use a native asset reference, set physical length/width/height in feet, and preview the actual geometry. Optional bitmap thumbnails remain catalog thumbnails.
+- Stable part definition keys survive renames. Physical occurrences have independent world IDs and trace IDs.
+- BOM relationships retain the 2D graph. Quantity and scrap are editable; indirect cycles and fractional discrete quantities are rejected transactionally. Mark fractional materials as measured.
+- The assembly tab places repeated discrete BOM children at local offsets and rotations and previews the finished 3D assembly. Measured materials are quantity balances instead of mesh occurrences.
+- Right-click any generic world control and choose Parts / BOM / cargo to select a recipe, capacity, local offsets and processing sequence. Create/load/unload parts, add measured material and process the BOM.
+- Cargo follows the carrier's existing path animation. Sequence completion can consume discrete inputs and measured material including scrap, create a finished assembly and continue the original traveler. Missing inputs/material hold that traveler safely; supply material and Process to resume.
+- Catalog synchronization uses explicit columns and stable keys, preserves assigned parts, and rolls back invalid removals. Legacy numeric IDs and thumbnails are retained by additive migration.
+- Scene save/reopen and copy/paste preserve physical part relationships, assignments, stock and independent identities.
+- Studio generates explicit recipes, quantities, occurrences, stock and control assignments. The runtime uses no Studio database to infer processing behavior. OBJ dependencies and imported models use the existing asset packaging system. Room initialization occurs after scene loading so it does not lose its compiled BOM program.
+
+Verification
+- Full Git-owned prototype solution build: passed.
+- Updated standalone internal designer solution build: passed; 79 existing checks passed.
+- Production source solution build: passed using isolated --artifacts-path output.
+- 46 feature checks passed against production-built assemblies, including live XAML editor behavior, default persistence, camera-plane dragging, imported OBJ/material/texture packaging and migration on an isolated backup of the existing Studio catalog.
+- 121 existing designer/regression checks passed against production-built assemblies.
+- Fresh source-exported runtime build passed; 11 execution checks passed, including BOM processing, material hold/resume, external continuation, independent asset defaults and actual SharpDX room startup/processing.
+- Builds retain existing nullable/unused-member and SQLite package advisory warnings. No user machine/truck assets were required for these tests; they use native controls and a generated OBJ fixture.
+- The live Studio database was not modified during verification. Untouched SQLite snapshots and separate migration-test copies remain in the ignored ProductionCatalogAcceptance folder.
+
+Production and source package
+- Scoped source changes were promoted to C:\Development\Gaming\Catori2026\Catori.Studio. STUDIO-PROMOTION-MANIFEST.txt identifies every changed/new/removed production file and its purpose; replaced files are backed up under ignored ProductionBackup.
+- The running Studio and Visual Studio debugger lock the normal Debug output. No process was terminated. Close/end that session before rebuilding and launching the normal Studio output.
+- A complete tested Studio build is available now at ProductionAcceptance\Build\bin\Catori.Studio.Dev\debug\Catori.Studio.Dev.exe relative to this package. Close the old Studio session before opening it.
+- Catori.Studio.Dev.sln and all source-owned dependency projects are contained in this package. This source baseline is included so a checkout builds without references to other development trees. SOURCE-INVENTORY.txt lists its source files. No existing game project was edited.
+- The earlier Prototypes\ControlInternalPathDesigner solution is updated with the same editor/default/runtime changes.
+- Build and run acceptance with Verify.ps1 from this package folder. Generated fixtures, binaries, database snapshots, backups and copied legacy acceptance artifacts are excluded from Git.

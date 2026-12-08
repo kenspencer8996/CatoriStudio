@@ -9,7 +9,7 @@
     <Grid>
         <ContentControl x:Name="SceneHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
             <Grid x:Name="RoomSceneSurface">
-                <library:StudioRoomSharpDXUC x:Name="RoomScene" />
+                <library:StudioRoomSharpDXUC x:Name="RoomScene" ShowSampleContent="False" ShowInformationOverlay="False" />
             </Grid>
         </ContentControl>
     </Grid>

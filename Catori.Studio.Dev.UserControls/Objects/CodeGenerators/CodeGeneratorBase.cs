@@ -6,7 +6,7 @@ namespace Catori.Studio.Dev.UserControls.Objects.CodeGenerators;
 
 public class CodeGeneratorBase
 {
-    public static string TemplateFolder { get; set; } = @"C:\Development\CodeGenerationTemplates";
+    public static string TemplateFolder { get; set; } = @"C:\StudioData\Templates";
      public static List<CodeTemplateEntity> templates = new List<CodeTemplateEntity>();
 
     public static void LoadTemplatesFromFolder()

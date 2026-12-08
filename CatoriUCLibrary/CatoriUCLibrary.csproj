@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Content Include="Views\Airliner3D\flaps.json" Link="flaps.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Views\Airliner3D\flaps.json" LogicalName="CatoriUCLibrary.AirlinerFlaps.json" />
+  </ItemGroup>
+  
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+<ItemGroup>
+    <ProjectReference Include="..\CatoriShared\CatoriShared.csproj" />
+  </ItemGroup>
+
+<ItemGroup>
+    <Resource Include="Images\SimpleCarDirections.png" />
+    <Resource Include="Images\RobotArmHandBlue.png" />
+    <Resource Include="Images\robotArmLongBlue.png" />
+    <Resource Include="Images\robotArmMediumBlue.png" />
+    <Resource Include="Images\PersonArmStraight.png" />
+    <Resource Include="Images\PersonBodyDefault.png" />
+  </ItemGroup>
+
+<ItemGroup>
+    <Compile Update="Views\RobotArm\RoboticArmUC.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\RobotArm\RobotArmSegmentontrol.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+
+<ItemGroup>
+    <Folder Include="Views\Airplane\" />
+  </ItemGroup>
+
+<ItemGroup>
+    <Resource Include="Images\SpaceshipGame\*.png" />
+  </ItemGroup>
+<ItemGroup>
+    <Resource Include="Images\PilotAirplane.png" />
+  </ItemGroup>
+<ItemGroup>
+    <Resource Include="Images\ClothesTree.png" />
+  </ItemGroup>
+<ItemGroup>
+    <PackageReference Include="HelixToolkit.Wpf" Version="3.1.2" />
+    <PackageReference Include="HelixToolkit.Wpf.SharpDX" Version="3.1.2" />
+  </ItemGroup>
+</Project>

@@ -55,11 +55,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\StreetDesignerVisual\StreetDesignerVisual.csproj" />
+    <ProjectReference Include="..\CatoriApp.Resources\CatoriApp.Resources.csproj" />
     <ProjectReference Include="..\Catori.Studio.Dev.Data\Catori.Studio.Dev.Data.csproj" />
     <ProjectReference Include="..\Catori.Studio.Dev.UserControls\Catori.Studio.Dev.UserControls.csproj" />
-    <ProjectReference Include="..\..\Catori_2026_v1\CatoriShared\CatoriShared.csproj" />
-    <ProjectReference Include="..\..\Catori_2026_v1\CatoriInterfaces\CatoriInterfaces.csproj" />
-    <ProjectReference Include="..\..\Catori_2026_v1\CatoriUCLibrary\CatoriUCLibrary.csproj" />
+    <ProjectReference Include="..\CatoriInterfaces\CatoriInterfaces.csproj" />
+    <ProjectReference Include="..\CatoriShared\CatoriShared.csproj" />
+    <ProjectReference Include="..\CatoriUCLibrary\CatoriUCLibrary.csproj" />
     <ProjectReference Include="..\Studio.Common\Studio.Common.csproj" />
   </ItemGroup>
 

@@ -9,7 +9,8 @@ public static class Scene3DGeneration
     {
         if (string.IsNullOrWhiteSpace(scene.UserControlXamlPath))
         {
-            return "";
+            return ModelDesignerSharpDX.Services.WorldSceneState.IsSceneDocument(scene.Scene3DJson)
+                ? ModelWorldPathGeneration.KeyframeBinding("_view." + canvasName + "UserControl") + ScenePart3DGeneration.Initializers(scene, "_view." + canvasName + "UserControl", false) : "";
         }
         var control = Catori.Studio.Dev.UserControls.Objects.SceneUserControlSource.Read(scene.UserControlXamlPath);
         if (!control.IsSharpDX)
@@ -24,7 +25,8 @@ public static class Scene3DGeneration
                 throw new InvalidOperationException($"3D hotspot '{hotspot.Name}' requires a target scene included in this location's generation.");
             }
         }
-        return "_view." + canvasName + "UserControl.SceneTransitionRequested += TransitionToScene;" + Environment.NewLine + ModelSceneGeneration.Initializers(scene, canvasName) + SceneComponentGeneration.Initializers(scene, canvasName);
+        return "_view." + canvasName + "UserControl.SceneTransitionRequested += TransitionToScene;" + Environment.NewLine + ModelSceneGeneration.Initializers(scene, canvasName) + SceneComponentGeneration.Initializers(scene, canvasName) + ScenePart3DGeneration.Initializers(scene, "_view." + canvasName + "UserControl", true);
     }
 }
+
 

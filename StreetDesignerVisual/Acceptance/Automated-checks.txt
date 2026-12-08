@@ -1,0 +1,65 @@
+PASS: PNG resource: Straight
+PASS: Supported preset: Straight street
+PASS: PNG resource: Curve
+PASS: Supported preset: Curved street
+PASS: PNG resource: Four-way
+PASS: Supported preset: Intersection
+PASS: PNG resource: T-junction
+PASS: Supported preset: T-intersection
+PASS: PNG resource: Cul-de-sac
+PASS: Supported preset: Cul-de-sac
+PASS: PNG resource: Dead end
+PASS: Supported preset: Dead end
+PASS: PNG resource: Block
+PASS: Supported preset: Rectangular block
+PASS: Native component transforms take priority with Paths panel closed
+PASS: Explicit Paths panel keeps native path/keyframe editing available
+PASS: Repeated placements have independent instance IDs
+PASS: Repeated placements have independent definition IDs
+PASS: Placed component is selected
+PASS: Vehicle routes generated
+PASS: Pedestrian routes generated
+PASS: Existing transform synchronizes owned paths
+PASS: Pedestrian path follows component movement
+PASS: Moving one component leaves another unchanged
+PASS: Vehicle path rotates with component
+PASS: Pedestrian path rotates with component
+PASS: Intersection remains a single selectable component with four arms
+PASS: Selection displays component transform and arm properties
+PASS: Inline property changes apply through existing geometry engine
+PASS: Edited properties stored on selected component
+PASS: Property edits leave unrelated component unchanged
+PASS: Duplicate creates independent component
+PASS: Delete removes selected component
+PASS: Delete removes all owned routes including edited paths
+PASS: Delete preserves unrelated component paths
+PASS: Nearby compatible endpoints produce a snap candidate
+PASS: Straight street snaps to intersection
+PASS: Snapping aligns endpoints in world coordinates
+PASS: Snapping aligns endpoint orientations
+PASS: Snapping preserves associated path IDs and keyframes
+PASS: Explicit disconnect removes connection references
+PASS: Disabled snapping leaves geometry untouched
+PASS: Disconnected compatible endpoint can reconnect
+PASS: Deleting a connected component removes references
+PASS: Rotated curved street connects to intersection
+PASS: Associated accessory follows parent movement
+PASS: Keyframed route follows parent movement
+PASS: Moved component reconnects without affecting other streets
+PASS: Save/reopen restores all instances and associated paths
+PASS: Save/reopen restores network connections
+PASS: Save/reopen restores path IDs and keyframes
+PASS: First move after reopen carries keyframed routes with component
+PASS: Reopened component can reconnect after moving
+PASS: Save/reopen restores accessory ownership
+PASS: Invalid connection references rejected without replacing arrangement
+PASS: Duplicate includes independently owned accessories
+PASS: Deleting duplicate removes its accessories
+PASS: Deleting street removes owned accessory
+PASS: Deleting street removes its saved connection
+PASS: Existing street block definitions import as an independent component
+PASS: Legacy definition import generates ordinary Studio paths
+PASS: Component with an existing connection can snap its free end
+PASS: Realigning a component removes any prior connection that no longer meets
+PASS: Invalidated connection routes are removed
+PASS: Initial toolbox and placement checks completed.

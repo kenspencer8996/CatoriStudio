@@ -856,7 +856,7 @@ public partial class VisualPartEditorWindow : Window
     {
         GlobalMainItems.AppSettings.LastAvatarProjectPath = path;
         string settingsPath = System.IO.Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory,
+            CatoriInterfaces.CatoriDataPaths.StudioRoot,
             "appsettings.json"
         );
         JsonObject settings = File.Exists(settingsPath)

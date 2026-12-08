@@ -1,0 +1,30 @@
+ Volume in drive C is Windows
+ Volume Serial Number is EAC2-1E22
+
+ Directory of C:\Development\Gaming\Catori2026\Catori.Studio
+
+11/30/2026  08:38 PM    <DIR>          .
+11/30/2026  07:52 PM    <DIR>          ..
+06/22/2026  08:46 PM    <DIR>          .agents
+05/03/2026  02:10 PM             2,581 .gitattributes
+05/03/2026  02:10 PM             6,585 .gitignore
+05/02/2026  09:30 PM    <DIR>          AISpecs
+11/10/2026  06:45 PM    <DIR>          Catori.Studio.Dev
+10/05/2026  06:24 PM    <DIR>          Catori.Studio.Dev.Data
+09/08/2026  09:45 AM           331,776 Catori.Studio.Dev.db.before-scene-geometry-20260908-104532.db
+08/31/2026  04:09 PM           225,280 Catori.Studio.Dev.db.codex-hotspot-backup
+11/19/2026  10:08 PM            12,617 Catori.Studio.Dev.sln
+11/30/2026  07:47 PM    <DIR>          Catori.Studio.Dev.UserControls
+11/30/2026  08:16 PM    <DIR>          CatoriInterfaces
+10/06/2026  03:15 PM    <DIR>          CodeGenerators_original
+05/02/2026  09:30 PM               405 COdexPromptApp.txt
+06/30/2026  12:16 PM             1,098 files.txt
+09/28/2026  04:51 PM    <DIR>          MigrationTools
+10/06/2026  02:50 PM               458 ModifyToolPrompt.txt
+11/30/2026  08:38 PM                 0 projs.txt
+05/03/2026  07:34 PM    <DIR>          SchemaProbe
+08/02/2026  06:17 PM    <DIR>          SQl
+10/05/2026  06:35 PM    <DIR>          Studio.Common
+08/02/2026  05:32 PM            40,977 ViewDesignerDb.db
+              10 File(s)        621,777 bytes
+              13 Dir(s)  481,900,027,904 bytes free

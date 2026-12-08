@@ -37,7 +37,7 @@ public partial class ViewDesignerViewController
 
     internal void AddStoreGarment(AvatarOutfit outfit, Point position)
     {
-        string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CatoriStudio", "StoreGarments");
+        string folder = Path.Combine(CatoriInterfaces.CatoriDataPaths.StudioRoot, "StoreGarments");
         Directory.CreateDirectory(folder);
         string definition = Path.Combine(folder, Guid.NewGuid().ToString("N") + ".json");
         AvatarOutfit snapshot = AvatarWardrobeStore.Snapshot(outfit);

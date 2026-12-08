@@ -1,13 +1,10 @@
 using System.IO;
-using Path = System.IO.Path;
 using System.Text.Json;
-using System.Windows;
-using System.Windows.Media;
+using Path = System.IO.Path;
 namespace CatoriShared.Keyframes;
-
 public static class SceneKeyframeStore
 {
-    public const string DefinitionDirectory = @"C:\KeyframeDefinitions";
+    public static string DefinitionDirectory => CatoriInterfaces.CatoriDataPaths.Keyframes;
     public static string FileName(string sceneName)
     {
         if (string.IsNullOrWhiteSpace(sceneName) || sceneName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)

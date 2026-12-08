@@ -1,4 +1,4 @@
-﻿using Catori.Studio.Dev.Data.Data;
+using Catori.Studio.Dev.Data.Data;
 using ViewDesignerUserControls.ViewModels;
 using ViewDesignerTool.Objects.Data;
 using System.Windows;
@@ -37,7 +37,7 @@ public partial class PartSelector : UserControl
         }
         int capacity=_assignments.GetCapacity(target.SceneGeometryId,Math.Max(1,target.CurrentPoints.Count));
         CapacityText.Text=capacity.ToString();TargetText.Text=$"{target.ItemName} — {target.MajorItemType ?? target.ItemType}";
-        PartsList.ItemsSource=_parts.GetPartsWithChildCounts().Where(p=>p.ChildCount<=capacity).ToList();
+        PartsList.ItemsSource=_parts.GetPartsWithChildCounts().Where(p=>p.RequiredDiscreteQuantity<=capacity).ToList();
         var assigned=_assignments.GetAssignment(target.SceneGeometryId);AssignmentText.Text=assigned==null?"No Part assigned.":$"Assigned: {assigned.PartName}";
     }
     private void ShowAllParts()=>PartsList.ItemsSource=_parts.GetPartsWithChildCounts();

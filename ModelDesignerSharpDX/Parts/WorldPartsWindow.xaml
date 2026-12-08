@@ -1,0 +1,49 @@
+<Window x:Class="ModelDesignerSharpDX.Parts.WorldPartsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="3D parts and production" Width="780" Height="820" WindowStartupLocation="CenterOwner" Background="#E8EDF2">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="14">
+      <TextBlock x:Name="PartTargetName" FontSize="18" FontWeight="Bold" />
+      <TextBlock Text="Load parts onto this control, configure an output recipe, or use it as a cargo carrier. All offsets are local feet from the control's center." TextWrapping="Wrap" Margin="0,6" />
+      <StackPanel Orientation="Horizontal">
+        <Button x:Name="RefreshWorldPartCatalogButton" Content="Refresh Studio catalog" Click="Refresh_Click" Margin="3" Padding="6" />
+        <Button x:Name="OpenWorldPartCatalogButton" Content="Open exported catalog…" Click="Open_Click" Margin="3" Padding="6" />
+      </StackPanel>
+      <TextBlock Text="Physical part to create" FontWeight="Bold" Margin="0,8,0,3" />
+      <ComboBox x:Name="WorldPartRecipeSelector" DisplayMemberPath="Name" />
+      <Button x:Name="SpawnWorldPartButton" Content="Create independent part instance" Click="Spawn_Click" HorizontalAlignment="Left" Margin="0,5" Padding="6" />
+      <TextBlock Text="Local X / Y / Z for loading and output placement (feet)" />
+      <UniformGrid Columns="3">
+        <TextBox x:Name="PartCargoXInput" Text="0" ToolTip="Local X feet" Margin="3" />
+        <TextBox x:Name="PartCargoYInput" Text="0" ToolTip="Local Y feet" Margin="3" />
+        <TextBox x:Name="PartCargoZInput" Text="3" ToolTip="Local Z feet" Margin="3" />
+      </UniformGrid>
+      <TextBlock Text="Control capacity (discrete physical input instances)" />
+      <TextBox x:Name="PartControlCapacityInput" Text="10" Margin="0,3" />
+      <TextBlock Text="Output part / BOM recipe" />
+      <ComboBox x:Name="PartOutputRecipeSelector" DisplayMemberPath="Name" Margin="0,3" />
+      <TextBlock Text="Internal sequence" />
+      <ComboBox x:Name="PartProcessingSequenceSelector" DisplayMemberPath="Name" Margin="0,3" />
+      <CheckBox x:Name="AutoProcessPartCheck" Content="Process BOM when this internal sequence completes" Margin="0,5" />
+      <Button x:Name="SavePartControlAssignmentButton" Content="Save control assignment" Click="Configure_Click" HorizontalAlignment="Left" Margin="0,4" Padding="6" />
+      <TextBlock Text="Active physical part instances" FontWeight="Bold" Margin="0,8,0,3" />
+      <ComboBox x:Name="PhysicalPartInstanceSelector" DisplayMemberPath="Name" />
+      <StackPanel Orientation="Horizontal">
+        <Button x:Name="LoadPhysicalPartButton" Content="Load onto this control" Click="Load_Click" Margin="3" Padding="6" />
+        <Button x:Name="UnloadPhysicalPartButton" Content="Unload selected part" Click="Unload_Click" Margin="3" Padding="6" />
+        <Button x:Name="ProcessPartBomButton" Content="Process BOM now" Click="Process_Click" Margin="3" Padding="6" />
+      </StackPanel>
+      <TextBlock Text="Measured material" FontWeight="Bold" Margin="0,8,0,3" />
+      <ComboBox x:Name="MeasuredPartSelector" DisplayMemberPath="Name" />
+      <TextBox x:Name="MeasuredPartQuantityInput" Text="1" ToolTip="Quantity in the selected material's catalog unit" Margin="0,3" />
+      <Button x:Name="AddMeasuredPartStockButton" Content="Add material stock" Click="Material_Click" HorizontalAlignment="Left" Margin="0,4" Padding="6" />
+      <DataGrid x:Name="PartMaterialBalancesGrid" Height="90" IsReadOnly="True" AutoGenerateColumns="False">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Material" Binding="{Binding Name}" Width="*" />
+          <DataGridTextColumn Header="Unit" Binding="{Binding Unit}" Width="80" />
+          <DataGridTextColumn Header="Remaining quantity" Binding="{Binding Quantity}" Width="160" />
+        </DataGrid.Columns>
+      </DataGrid>
+      <TextBlock x:Name="WorldPartStatus" TextWrapping="Wrap" Margin="0,8" />
+      <ListBox x:Name="PartProductionLog" Height="135" />
+    </StackPanel>
+  </ScrollViewer>
+</Window>
