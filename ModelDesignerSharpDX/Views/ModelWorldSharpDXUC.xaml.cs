@@ -29,6 +29,8 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
     public WorldPathDefinition? SelectedWorldPath => SelectedPath ?? Paths.Items.FirstOrDefault();
     private bool drawingPath;
     private LineGeometryModel3D pathLine = null!;
+    private GroupModel3D otherPaths = null!;
+    private string otherPathsStamp = "";
     private PointGeometryModel3D pathDots = null!;
     private WorldPathDrag wholePathDrag = null!;
 
@@ -221,6 +223,7 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
             EditorViewer.Viewport.Focus();
         }
         WorldPathJointToolTip.IsOpen = false;
+        if (IsEditing && WorldGestureComboBox.SelectedValue as string == "Pan" && InspectionMouseDown(e)) return;
         if (!IsEditing && Models.ActivateKiosk(EditorViewer.Viewport.FindHits(e.GetPosition(EditorViewer.Viewport)).OrderBy(hit => hit.Distance).FirstOrDefault()?.ModelHit))
         {
             e.Handled = true;
@@ -355,6 +358,8 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
         pointDrag = new WorldPathPointDrag(EditorViewer.Viewport);
         keyframeEditing = new WorldKeyframeMarkerEditing(EditorViewer.Viewport);
         var visual = (GroupModel3D)FindResource("WorldPathVisuals");
+        otherPaths = visual.Children.OfType<GroupModel3D>().FirstOrDefault(g=>g.Name=="OtherWorldPaths") ?? new GroupModel3D {Name="OtherWorldPaths"};
+        if (!visual.Children.Contains(otherPaths)) visual.Children.Add(otherPaths);
         pathLine = (LineGeometryModel3D)visual.Children[0];
         pathDots = (PointGeometryModel3D)visual.Children[1];
         keyframeDots = (PointGeometryModel3D)visual.Children[2];
@@ -418,7 +423,7 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
     private void PathsChanged()
     {
         RefreshActionChoices();
-        if (!startingPlayback)
+        if (!startingPlayback && !Playback.IsUpdatingRouteSelection)
         {
             Playback.Stop();
         }
@@ -430,6 +435,21 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
         WorldPathsButton.Visibility = ShowToolButtons && (IsEditing || Paths.Items.Count > 0) ? Visibility.Visible : Visibility.Collapsed;
         pathLine.Visibility = IsEditing ? Visibility.Visible : Visibility.Collapsed;
         pathDots.Visibility = IsEditing ? Visibility.Visible : Visibility.Collapsed;
+        string stamp=SelectedPath?.PathId+":"+IsEditing+":"+string.Join(";",Paths.Items.Select(p=>p.PathId+":"+p.Color+":"+StreetPathGeneration.Fingerprint(p)));
+        if(stamp!=otherPathsStamp)
+        {
+            otherPathsStamp=stamp;
+        foreach (var child in otherPaths.Children.ToArray()) child.Dispose();
+        otherPaths.Children.Clear();
+        otherPaths.Visibility = IsEditing ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var path in Paths.Items.Where(p=>p.PathId!=SelectedPath?.PathId && p.Points.Count>=2))
+        {
+            var builder = new LineBuilder();
+            for(int i=1;i<path.Points.Count;i++) builder.AddLine(new Vector3((float)path.Points[i-1].X,(float)path.Points[i-1].Y,(float)path.Points[i-1].Z),new Vector3((float)path.Points[i].X,(float)path.Points[i].Y,(float)path.Points[i].Z));
+            var color=(System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(path.Color);
+            otherPaths.Children.Add(new LineGeometryModel3D {Geometry=builder.ToLineGeometry3D(),Color=System.Windows.Media.Color.FromArgb(140,color.R,color.G,color.B),Thickness=1.5,IsHitTestVisible=false});
+        }
+        }
         var positions = SelectedPath?.Points.Select(point => new Vector3((float)point.X, (float)point.Y, (float)point.Z)).ToArray() ?? Array.Empty<Vector3>();
         var lines = new LineBuilder();
         for (int index = 1; index < positions.Length; index++)
@@ -589,6 +609,7 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
     }
     private void WorldFinishPath_Click(object sender, RoutedEventArgs e)
     {
+        try { CommitPathEdits(); } catch (InvalidOperationException error) { WorldStatusText.Text=error.Message; return; }
         drawingPath = false;
         EditorViewer.Viewport.Cursor = null;
         WorldStatusText.Text = "Path finished. Edit point altitude, assign a model and press Play.";

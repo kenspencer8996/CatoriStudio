@@ -33,6 +33,7 @@ public sealed class WorldPathCollection : IDisposable
     }
     private void PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (sender is WorldPathKeyframe && e.PropertyName == nameof(WorldPathKeyframe.AvailableActions)) return;
         Changed?.Invoke();
     }
     private void Rewire()

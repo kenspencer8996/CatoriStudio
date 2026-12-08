@@ -73,9 +73,10 @@ public sealed class WorldConnectedPathPlayer : IDisposable
     private IEnumerable<WorldPathDefinition> Chain(WorldPathDefinition start)
     {
         yield return start;
-        while (start.InternalTraversal is { } link)
+        while (start.InternalTraversal is not null || start.NextPathId is not null)
         {
-            start = paths.Single(path => path.PathId == link.ResumePathId);
+            var nextId = start.InternalTraversal?.ResumePathId ?? start.NextPathId!.Value;
+            start = paths.Single(path => path.PathId == nextId);
             yield return start;
         }
     }
@@ -161,7 +162,13 @@ public sealed class WorldConnectedPathPlayer : IDisposable
             }
             else if (external?.Progress >= 1)
             {
-                if (route.InternalTraversal is null)
+                if (route.InternalTraversal is null && route.NextPathId is Guid nextId)
+                {
+                    ReleaseExternal();
+                    route = paths.Single(path => path.PathId == nextId);
+                    StartExternal();
+                }
+                else if (route.InternalTraversal is null)
                 {
                     State = ControlInternalPathPlaybackState.Completed;
                     Changed?.Invoke();

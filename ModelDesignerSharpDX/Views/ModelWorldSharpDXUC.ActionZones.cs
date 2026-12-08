@@ -66,8 +66,17 @@ public partial class ModelWorldSharpDXUC
             e.Handled = true;
         }
     }
+    public void CommitPathEdits()
+    {
+        if (!WorldPathPointsGrid.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Cell,true)
+            || !WorldPathPointsGrid.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row,true)
+            || !WorldPathKeyframesGrid.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Cell,true)
+            || !WorldPathKeyframesGrid.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row,true))
+            throw new InvalidOperationException("Correct the highlighted path or keyframe value before saving.");
+    }
     public string SavePathsAndActionZones()
     {
+        CommitPathEdits();
         return ModelDesignerSharpDX.Parts.Part3DSceneDocument.Write(ModelDesignerSharpDX.InternalPaths.ControlInternalPathSceneDocument.Write(ActionZoneDocument.WriteWorld(WorldPathSerialization.Write(Paths.Items), ActionZones.Items, Models.Items.Where(model => model.IsAvatar).Select(model => model.InstanceId)), Models.Items), Parts.Capture(), Models.Items);
     }
 }

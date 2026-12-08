@@ -182,7 +182,7 @@
                             </ComboBox>
                         </DockPanel>
                     </StackPanel>
-                    <TextBlock Text="Front doors / windows — position is centered on front wall" FontWeight="Bold" Margin="0,12,0,4" />
+                    <TextBlock Text="Doors: select any wall; position is centered on that wall. Windows use the front wall." FontWeight="Bold" Margin="0,12,0,4" />
                     <WrapPanel>
                         <TextBlock Text="Doors" VerticalAlignment="Center" />
                         <TextBox x:Name="BuildingDoorCount" Text="1" Width="65" />
@@ -191,8 +191,11 @@
                         <Button x:Name="BuildingApplyCountsButton" Content="Apply counts" Click="Counts_Click" Margin="4" />
                         <Button x:Name="BuildingDistributeWindowsButton" Content="Distribute windows" Click="Distribute_Click" Margin="4" />
                     </WrapPanel>
+                    <Button Content="Add double-wide roll-up loading door" Click="AddLoadingDoor_Click" Padding="8,5" HorizontalAlignment="Left" Margin="3"/>
                     <DataGrid x:Name="BuildingDoorsGrid" ItemsSource="{Binding Doors}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" Height="150" Margin="0,4">
                         <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Wall" Width="90"><DataGridTemplateColumn.CellTemplate><DataTemplate><ComboBox SelectedItem="{Binding Wall,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"><models:BuildingWallSide>Front</models:BuildingWallSide><models:BuildingWallSide>Rear</models:BuildingWallSide><models:BuildingWallSide>Left</models:BuildingWallSide><models:BuildingWallSide>Right</models:BuildingWallSide></ComboBox></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+
                             <DataGridTextColumn Header="Position" Binding="{Binding Position, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
                             <DataGridTextColumn Header="Width" Binding="{Binding Width, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
                             <DataGridTextColumn Header="Height" Binding="{Binding Height, ValidatesOnExceptions=True, UpdateSourceTrigger=PropertyChanged}" Width="85" />
@@ -464,3 +467,4 @@
         </Grid>
     </DockPanel>
 </Window>
+

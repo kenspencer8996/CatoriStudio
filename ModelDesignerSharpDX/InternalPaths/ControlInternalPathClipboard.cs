@@ -6,6 +6,10 @@ public static class ControlInternalPathClipboard
     {
         foreach (var path in paths)
         {
+            if (path.NextPathId is Guid nextPath) path.NextPathId = pathIds.TryGetValue(nextPath, out var newNext) ? newNext : throw new ArgumentException("Copy the complete connected route.");
+            if (path.RouteSet is { } set)
+                foreach (var route in set.Routes)
+                    route.PathIds = route.PathIds.Select(id => pathIds.TryGetValue(id, out var mapped) ? mapped : throw new ArgumentException("Copy all route set alternatives together.")).ToList();
             foreach (var connection in new[] { path.StartConnection, path.EndConnection }.OfType<WorldPathControlConnection>())
             {
                 if (!models.TryGetValue(connection.ControlInstanceId, out Guid owner))
@@ -37,3 +41,4 @@ public static class ControlInternalPathClipboard
         }
     }
 }
+

@@ -13,9 +13,7 @@ public sealed class SceneInspection
     private readonly LineGeometryModel3D measurement;
     private readonly LineGeometryModel3D boundsVisual;
     private Point3D? first;
-    private Point? panStart;
-    private Point3D panPosition;
-    private Vector3D panLook;
+    private readonly ScreenSpacePan screenPan = new();
     public string DistanceText { get; private set; } = "Click start, then end on a surface (scene units).";
     public event Action? Changed;
 
@@ -103,44 +101,7 @@ public sealed class SceneInspection
         return new Vector3((float)point.X, (float)point.Y, (float)point.Z);
     }
 
-    public void BeginPan(Point pointer)
-    {
-        if (viewport.Camera is HelixToolkit.Wpf.SharpDX.ProjectionCamera camera)
-        {
-            panStart = pointer;
-            panPosition = camera.Position;
-            panLook = camera.LookDirection;
-        }
-    }
-
-    public void Pan(Point pointer)
-    {
-        if (panStart is not Point start || viewport.Camera is not HelixToolkit.Wpf.SharpDX.ProjectionCamera camera)
-        {
-            return;
-        }
-        var forward = panLook;
-        if (forward.LengthSquared < 0.000001)
-        {
-            return;
-        }
-        forward.Normalize();
-        var right = Vector3D.CrossProduct(forward, camera.UpDirection);
-        if (right.LengthSquared < 0.000001)
-        {
-            return;
-        }
-        right.Normalize();
-        var up = Vector3D.CrossProduct(right, forward);
-        double width = camera is HelixToolkit.Wpf.SharpDX.OrthographicCamera ortho ? ortho.Width
-            : 2 * panLook.Length * Math.Tan((camera as HelixToolkit.Wpf.SharpDX.PerspectiveCamera)?.FieldOfView * Math.PI / 360 ?? Math.PI / 8);
-        double scale = width / Math.Max(1, viewport.ActualWidth);
-        camera.Position = panPosition + (right * (start.X - pointer.X) + up * (pointer.Y - start.Y)) * scale;
-        camera.LookDirection = panLook;
-    }
-
-    public void EndPan()
-    {
-        panStart = null;
-    }
+    public void BeginPan(Point pointer) => screenPan.Begin(viewport,pointer);
+    public void Pan(Point pointer) => screenPan.Move(viewport,pointer);
+    public void EndPan() => screenPan.End();
 }

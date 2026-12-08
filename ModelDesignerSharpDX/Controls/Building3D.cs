@@ -121,9 +121,9 @@ public sealed class Building3D : GroupModel3D
             Box(foundation, "GroundFloor", 0, 0, .005, d.Width, d.Depth, .01, Material("#85817C"));
         }
         Wall("FrontWall", d.Front, d.Width, -d.Depth / 2 + t / 2, false, BuildingValidation.Openings(d));
-        Wall("RearWall", d.Rear, d.Width, d.Depth / 2 - t / 2, false, Array.Empty<BuildingOpening>());
-        Wall("LeftWall", d.Left, d.Depth - 2 * t, -d.Width / 2 + t / 2, true, Array.Empty<BuildingOpening>());
-        Wall("RightWall", d.Right, d.Depth - 2 * t, d.Width / 2 - t / 2, true, Array.Empty<BuildingOpening>());
+        Wall("RearWall", d.Rear, d.Width, d.Depth / 2 - t / 2, false, BuildingValidation.Openings(d, BuildingWallSide.Rear));
+        Wall("LeftWall", d.Left, d.Depth - 2 * t, -d.Width / 2 + t / 2, true, BuildingValidation.Openings(d, BuildingWallSide.Left));
+        Wall("RightWall", d.Right, d.Depth - 2 * t, d.Width / 2 - t / 2, true, BuildingValidation.Openings(d, BuildingWallSide.Right));
         Roof(top);
         foreach (var door in d.Doors)
         {
@@ -143,7 +143,7 @@ public sealed class Building3D : GroupModel3D
         if (!Definition.Site.Enabled) return;
         var group = Group("Site_" + Definition.Id.ToString("N"));
         foreach (var patch in site.Patches)
-            Box(group, patch.Name, patch.X, patch.Y, patch.Color == "#659B46" ? -.08 : -.02, patch.Width, patch.Depth, .08, Material(patch.Color));
+            Box(group, patch.Name, patch.X, patch.Y, patch.Color == "#659B46" ? -.04 : patch.Name.Contains("Walk") ? .06 : patch.Name.StartsWith("Loading") ? .04 : .02, patch.Width, patch.Depth, .08, Material(patch.Color));
         var entrance=site.Paths.FirstOrDefault(p=>p.Name=="Driveway entrance");
         if(Definition.Site.RoadConnectionLocal is { } road && entrance is not null)
         {
@@ -153,13 +153,13 @@ public sealed class Building3D : GroupModel3D
             {
                 delta.Normalize(); var side=new Vector3D(-delta.Y,delta.X,0)*Math.Min(Definition.Site.DrivewayWidth,Definition.Site.LotWidth)/2;
                 var mesh=new MeshBuilder();
-                Vector3 V(Point3D q)=>new((float)q.X,(float)q.Y,(float)(q.Z-.06));
+                Vector3 V(Point3D q)=>new((float)q.X,(float)q.Y,(float)(q.Z-.12));
                 mesh.AddQuad(V(a-side),V(b-side),V(b+side),V(a+side));
                 Mesh(group,"StreetDrivewayConnection",mesh,Material("#55585B"));
             }
         }
         foreach (var stripe in site.Stripes)
-            Box(group, "ParkingStripe", stripe.X, stripe.Y, .015, stripe.Width, stripe.Depth, .03, Material("White"));
+            Box(group, "ParkingStripe", stripe.X, stripe.Y, .12, stripe.Width, stripe.Depth, .025, Material("White"));
     }
     private void Wall(string name, BuildingWallDefinition settings, double width, double perpendicular, bool side, IReadOnlyList<BuildingOpening> holes)
     {
@@ -345,7 +345,10 @@ public sealed class Building3D : GroupModel3D
     {
         var d = Definition;
         var group = Group("Door_" + door.Id.ToString("N"));
+        group.Transform = BuildingWallCoordinates.FromFront(d,door.Wall);
         Frame(group, door.Position, d.FoundationHeight, door.Width, door.Height, Material(door.FrameColor), false);
+        if (door.Type is BuildingDoorType.Loading or BuildingDoorType.Shipping)
+            Box(group,"RollUpHousing",door.Position,-d.Depth/2-.12,d.FoundationHeight+door.Height+.2,door.Width+.4,.7,.4,Material(door.FrameColor));
         int count = door.Type == BuildingDoorType.Double ? 2 : 1;
         double frame = Math.Min(.15, Math.Min(door.Width / count, door.Height) / 8);
         for (int i = 0; i < count; i++)

@@ -6,6 +6,7 @@ public static class WorldPathProgram
     public static void Validate(ModelWorld world, IReadOnlyList<WorldPathDefinition> paths)
     {
         WorldPathSerialization.Validate(paths);
+        WorldRouteProgram.Validate(paths);
         var destinations = paths.Where(path => path.InternalTraversal is not null).Select(path => path.InternalTraversal!.ResumePathId).ToArray();
         if (destinations.Distinct().Count() != destinations.Length)
         {

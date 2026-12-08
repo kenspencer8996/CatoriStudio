@@ -96,6 +96,12 @@ public sealed class BuildingBuilderController : IDisposable
     }
     private void PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (sender is BuildingDoorDefinition changedDoor && e.PropertyName == nameof(BuildingDoorDefinition.Type) && changedDoor.Type is BuildingDoorType.Loading or BuildingDoorType.Shipping)
+        {
+            if(Definition.Site.Enabled) Definition.Site.Loading=true;
+            changedDoor.Width = Math.Max(16,changedDoor.Width);
+            changedDoor.Height = Math.Min(Definition.Height,Math.Max(10,changedDoor.Height));
+        }
         if (ReferenceEquals(sender, Definition) && e.PropertyName == nameof(BuildingDefinition.BuildingType))
         {
             Definition.BuildingSubtype = "";
@@ -147,6 +153,23 @@ public sealed class BuildingBuilderController : IDisposable
             }
         }, DispatcherPriority.Background);
     }
+    public void AddLoadingDoor() => Run(AddLoadingDoorCore);
+    private void AddLoadingDoorCore()
+    {
+        foreach(var wall in Enum.GetValues<BuildingWallSide>())
+        {
+            double span=BuildingWallCoordinates.Span(Definition,wall);
+            double minimum=-span/2+Definition.WallThickness+8,maximum=span/2-Definition.WallThickness-8;
+            foreach(double position in Enumerable.Range(0,Math.Max(0,(int)Math.Floor(maximum-minimum)+1)).Select(i=>minimum+i).OrderBy(Math.Abs))
+            {
+                var door=new BuildingDoorDefinition {Wall=wall,Position=position,Type=BuildingDoorType.Loading,Width=16,Height=Math.Min(10,Definition.Height)};
+                var candidate=BuildingDocument.Clone(Definition);candidate.Doors.Add(door);
+                try {BuildingValidation.Validate(candidate);}catch(ArgumentException){continue;}
+                Definition.Doors.Add(door);if(Definition.Site.Enabled)Definition.Site.Loading=true;view.BuildingDoorsGrid.SelectedItem=door;view.BuildingDoorCount.Text=Definition.Doors.Count.ToString();return;
+            }
+        }
+        view.BuildingStatus.Text="No wall has room for a 16-foot double-wide loading door. Enlarge the building or move an existing opening.";
+    }
     public bool Rebuild()
     {
         try
@@ -167,7 +190,7 @@ public sealed class BuildingBuilderController : IDisposable
                 view.BuildingStatus.Text += " Lot: " + Definition.Site.LotWidth + " × " + Definition.Site.LotDepth + " ft; " + site.ParkingSpaces + " of " + Definition.Site.RequestedSpaces + " parking spaces fit.";
                 if (Definition.Width > Definition.Site.LotWidth || Definition.Depth > Definition.Site.LotDepth)
                     view.BuildingStatus.Text += " Building exceeds the lot; surroundings are clipped to available space.";
-                if (Definition.Site.Loading && !site.Patches.Any(p => p.Name == "TruckLoading"))
+                if (Definition.Site.Loading && !site.Patches.Any(p => p.Name == "TruckLoading" || p.Name.StartsWith("LoadingApron_")))
                     view.BuildingStatus.Text += " No room for the requested loading bay.";
             }
             return true;

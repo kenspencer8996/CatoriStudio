@@ -4,10 +4,10 @@ using ModelDesignerSharpDX.Models;
 namespace ModelDesignerSharpDX.Services;
 public static class BuildingValidation
 {
-    public static IReadOnlyList<BuildingOpening> Openings(BuildingDefinition definition)
+    public static IReadOnlyList<BuildingOpening> Openings(BuildingDefinition definition, BuildingWallSide wall = BuildingWallSide.Front)
     {
-        return definition.Doors.Select(door => new BuildingOpening(door.Position - door.Width / 2, definition.FoundationHeight, door.Width, door.Height))
-            .Concat(definition.Windows.Select(window => new BuildingOpening(window.Position - window.Width / 2, window.HeightAboveGround, window.Width, window.Height))).ToList();
+        return definition.Doors.Where(door=>door.Wall==wall).Select(door => new BuildingOpening(BuildingWallCoordinates.AlongSign(wall)*door.Position - door.Width / 2, definition.FoundationHeight, door.Width, door.Height))
+            .Concat((wall==BuildingWallSide.Front?definition.Windows:Enumerable.Empty<BuildingWindowDefinition>()).Select(window => new BuildingOpening(window.Position - window.Width / 2, window.HeightAboveGround, window.Width, window.Height))).ToList();
     }
     private static void Require([System.Diagnostics.CodeAnalysis.DoesNotReturnIf(false)] bool condition, string message)
     {
@@ -59,10 +59,11 @@ public static class BuildingValidation
             }
         }
         Require(d.Doors.All(door => door is not null) && d.Windows.All(window => window is not null), "Door/window definitions cannot be null.");
-        Require(d.Doors.Count + d.Windows.Count <= 200, "A building supports up to 200 front openings.");
+        Require(d.Doors.Count + d.Windows.Count <= 200, "A building supports up to 200 openings.");
         foreach (var door in d.Doors)
         {
             ids.Add(door.Id);
+            Require(Enum.IsDefined(door.Wall), "Choose a valid wall for each door.");
             Require(Enum.IsDefined(door.Type), "Select a valid door type.");
             Color(door.Color, "Door color");
             Color(door.FrameColor, "Door frame color");
@@ -76,18 +77,22 @@ public static class BuildingValidation
             Require(double.IsFinite(window.GlassOpacity) && window.GlassOpacity >= 0 && window.GlassOpacity <= 1, "Glass opacity must be between 0 and 1.");
         }
         Require(ids.All(id => id != Guid.Empty) && ids.Distinct().Count() == ids.Count, "Building and component IDs must be unique.");
-        var openings = Openings(d);
+        foreach(var wall in Enum.GetValues<BuildingWallSide>())
+        {
+        double span = BuildingWallCoordinates.Span(d,wall);
+        var openings = Openings(d,wall);
         for (int i = 0; i < openings.Count; i++)
         {
             var a = openings[i];
             Positive(a.Width, "Opening width");
             Positive(a.Height, "Opening height");
-            Require(double.IsFinite(a.Left + a.Bottom) && a.Left >= -d.Width / 2 + d.WallThickness && a.Right <= d.Width / 2 - d.WallThickness && a.Bottom >= d.FoundationHeight && a.Top <= d.FoundationHeight + d.Height, "Door/window " + (i + 1) + " extends beyond the front wall.");
+            Require(double.IsFinite(a.Left + a.Bottom) && a.Left >= -span / 2 + d.WallThickness && a.Right <= span / 2 - d.WallThickness && a.Bottom >= d.FoundationHeight && a.Top <= d.FoundationHeight + d.Height, "Door/window " + (i + 1) + " extends beyond the selected wall.");
             for (int j = 0; j < i; j++)
             {
                 var b = openings[j];
                 Require(!(a.Left < b.Right + .05 && a.Right > b.Left - .05 && a.Bottom < b.Top + .05 && a.Top > b.Bottom - .05), "Door/window openings overlap. Leave at least 0.05 feet between openings.");
             }
+        }
         }
         Require(Enum.IsDefined(d.Roof.Type) && Enum.IsDefined(d.Roof.PeakDirection), "Select a valid roof type and peak direction.");
         Positive(d.Roof.Thickness, "Roof thickness");

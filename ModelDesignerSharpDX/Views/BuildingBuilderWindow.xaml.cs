@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using ModelDesignerSharpDX.Controllers;
 namespace ModelDesignerSharpDX.Views;
 public partial class BuildingBuilderWindow : Window
@@ -45,6 +45,7 @@ public partial class BuildingBuilderWindow : Window
     {
         Controller?.SetRoofVisible(BuildingShowRoofCheckBox.IsChecked == true);
     }
+    private void AddLoadingDoor_Click(object sender, RoutedEventArgs e) => Controller.AddLoadingDoor();
     private void New_Click(object sender, RoutedEventArgs e)
     {
         Controller.New();

@@ -13,6 +13,7 @@ public sealed class WorldPathPlayback : IDisposable
         get;
         set;
     }
+    public bool IsUpdatingRouteSelection { get; private set; }
     public Guid ExecutionId {
         get;
         private set;
@@ -45,6 +46,7 @@ public sealed class WorldPathPlayback : IDisposable
         WorldPathProgram.RefreshConnections(models, all);
         WorldPathProgram.Validate(models, all);
         var continuations = requested.Where(path => path.InternalTraversal is not null).Select(path => path.InternalTraversal!.ResumePathId).ToHashSet();
+        if (requested.Length > 1) continuations.UnionWith(WorldRouteProgram.TemplateIds(all));
         var paths = requested.Where(path => !continuations.Contains(path.PathId)).Select(path => all.Single(item => item.PathId == path.PathId))
             .Where(path => path.TargetInstanceId != Guid.Empty || path.StreetInstanceId is null && path.OwnerInstanceId is null).ToList();
         if (paths.Count == 0)
@@ -55,11 +57,31 @@ public sealed class WorldPathPlayback : IDisposable
         {
             throw new InvalidOperationException("Play All requires one path per model. Select a single path when a model has several routes.");
         }
+        var rotations = new List<Action>();
+        var runtime = all.ToList();
+        for (int i = 0; i < paths.Count; i++)
+        {
+            var root = paths[i];
+            if (root.NextPathId is null && root.RouteSet is null) continue;
+            int alternative = root.RouteSet is { } set ? set.Mode == "Random" ? Random.Shared.Next(set.Routes.Count)
+                : set.Mode == "First route" ? 0 : root.RouteSetNextIndex % set.Routes.Count : 0;
+            var chain = WorldRouteProgram.Compile(root, all, alternative);
+            runtime.RemoveAll(p => p.PathId == root.PathId);
+            runtime.AddRange(chain);
+            paths[i] = chain[0];
+            if (root.RouteSet?.Mode == "Alternate")
+            {
+                var original = requested.Single(p => p.PathId == root.PathId);
+                int next = (alternative + 1) % root.RouteSet.Routes.Count;
+                rotations.Add(() => original.RouteSetNextIndex = next);
+            }
+        }
+        all = runtime;
         var prepared = new List<WorldPathPlayer>();
         var preparedConnected = new List<WorldConnectedPathPlayer>();
         foreach (var path in paths)
         {
-            if (path.InternalTraversal is not null)
+            if (path.InternalTraversal is not null || path.NextPathId is not null)
             {
                 preparedConnected.Add(new WorldConnectedPathPlayer(models, context ?? models.AnimationContext, all, path, KeyframeRunnerFactory));
                 continue;
@@ -99,6 +121,8 @@ public sealed class WorldPathPlayback : IDisposable
             player.ProgressChanged += Notify;
             player.Play();
         }
+        IsUpdatingRouteSelection = true;
+        try { foreach (var rotate in rotations) rotate(); } finally { IsUpdatingRouteSelection = false; }
         Notify();
     }
     private void ForwardLog(ControlInternalPathLogEntry entry)

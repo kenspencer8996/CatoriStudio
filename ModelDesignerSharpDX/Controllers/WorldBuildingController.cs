@@ -257,6 +257,7 @@ public sealed class WorldBuildingController
                 if((sidewalk-start).Length>.001) pedestrian.Points.Insert(0,StreetLayout.Point(sidewalk));
             }
         }
+        foreach(var path in paths) WorldSurfacePathDrawing.LiftAboveLots(path,view.Models);
         foreach(var path in paths) path.StreetGeneratedFingerprint=StreetPathGeneration.Fingerprint(path);
         StreetPathGeneration.Regenerate(view.Paths,paths,model.InstanceId);
     }

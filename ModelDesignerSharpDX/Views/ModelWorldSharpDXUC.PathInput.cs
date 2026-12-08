@@ -167,6 +167,7 @@ public partial class ModelWorldSharpDXUC
 
     private void World_RightMouseDown(object sender, MouseButtonEventArgs e)
     {
+        if ((Keyboard.Modifiers & ModifierKeys.Shift) != 0) { contextStart = new Point(double.NegativeInfinity,double.NegativeInfinity); return; }
         contextStart = e.GetPosition(EditorViewer.Viewport);
         if (IsEditing && drawingPath)
         {

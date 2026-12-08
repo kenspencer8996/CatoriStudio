@@ -11,6 +11,7 @@ namespace ModelDesignerSharpDX.Views;
 public partial class ModelDesignerSharpDXUC : UserControl, IDisposable
 {
     private readonly SceneManager scene;
+    private readonly ViewportPanGesture panGesture;
     private readonly SceneCameraController camera;
     private DefaultEffectsManager? effects;
     private bool disposed;
@@ -30,6 +31,7 @@ public partial class ModelDesignerSharpDXUC : UserControl, IDisposable
     public ModelDesignerSharpDXUC()
     {//SceneViewport
         InitializeComponent();
+        panGesture = new ViewportPanGesture(SceneViewport);
         scene = new SceneManager(SceneRoot);
         camera = new SceneCameraController(SceneViewport, SceneCamera);
         Loaded += Control_Loaded;
@@ -309,6 +311,7 @@ public partial class ModelDesignerSharpDXUC : UserControl, IDisposable
         CurrentGlbModel?.Dispose();
         CurrentGlbModel = null;
         ReleaseRenderer();
+        panGesture.Dispose();
         SceneViewport.Dispose();
         GC.SuppressFinalize(this);
     }

@@ -16,6 +16,7 @@ public sealed class BuildingOpeningEditingController
     private Point3D? start;
     private double position;
     private double altitude;
+    private BuildingWallSide wall;
     public BuildingOpeningEditingController(BuildingBuilderWindow view, Func<Building3D?> preview)
     {
         this.view = view;
@@ -47,6 +48,7 @@ public sealed class BuildingOpeningEditingController
                 selected = Guid.Parse(group.Name[(window ? 7 : 5)..]);
                 var definition = view.Controller.Definition;
                 position = window ? definition.Windows.Single(item => item.Id == selected).Position : definition.Doors.Single(item => item.Id == selected).Position;
+                wall = window ? BuildingWallSide.Front : definition.Doors.Single(item=>item.Id==selected).Wall;
                 altitude = window ? definition.Windows.Single(item => item.Id == selected).HeightAboveGround : definition.FoundationHeight;
                 if (window)
                 {
@@ -68,7 +70,7 @@ public sealed class BuildingOpeningEditingController
                 view.BuildingPreview.Viewport.Focus();
                 view.BuildingPreview.CaptureMouse();
                 start = anchor;
-                view.BuildingStatus.Text = window ? "Drag window left/right and up/down on the front wall." : "Drag door left/right on the front wall.";
+                view.BuildingStatus.Text = window ? "Drag window left/right and up/down on the front wall." : "Drag the door along its selected wall.";
                 return true;
             }
         }
@@ -76,7 +78,7 @@ public sealed class BuildingOpeningEditingController
     }
     private Point3D? Project(Point pointer)
     {
-        return WorldPathDrawing.ProjectToPlane(view.BuildingPreview.Viewport, pointer, new Point3D(0, -view.Controller.Definition.Depth / 2, 0), new Vector3D(0, 1, 0));
+        return WorldPathDrawing.ProjectToPlane(view.BuildingPreview.Viewport, pointer, BuildingWallCoordinates.Center(view.Controller.Definition,wall), BuildingWallCoordinates.Outward(wall));
     }
     public bool Move(Point pointer)
     {
@@ -93,7 +95,9 @@ public sealed class BuildingOpeningEditingController
         {
             var candidate = BuildingDocument.Clone(definition);
             double width = window ? candidate.Windows.Single(item => item.Id == selected).Width : candidate.Doors.Single(item => item.Id == selected).Width;
-            double x = Math.Clamp(position + point.X - anchor.X, -candidate.Width / 2 + candidate.WallThickness + width / 2, candidate.Width / 2 - candidate.WallThickness - width / 2);
+            double span=BuildingWallCoordinates.Span(candidate,wall);
+            double along=Vector3D.DotProduct(point-anchor,BuildingWallCoordinates.Tangent(wall));
+            double x = Math.Clamp(position + along, -span / 2 + candidate.WallThickness + width / 2, span / 2 - candidate.WallThickness - width / 2);
             double z = altitude;
             if (window)
             {

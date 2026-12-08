@@ -31,6 +31,12 @@ public sealed class WorldPathDefinition : INotifyPropertyChanged
         get;
         set;
     } = "";
+    private Guid? nextPathId;
+    public Guid? NextPathId { get => nextPathId; set => Set(ref nextPathId, value == Guid.Empty ? null : value); }
+    private WorldPathRouteSet? routeSet;
+    public WorldPathRouteSet? RouteSet { get => routeSet; set => Set(ref routeSet, value); }
+    private int routeSetNextIndex;
+    public int RouteSetNextIndex { get => routeSetNextIndex; set => Set(ref routeSetNextIndex, Math.Max(0, value)); }
     public bool IsPause
     {
         get;

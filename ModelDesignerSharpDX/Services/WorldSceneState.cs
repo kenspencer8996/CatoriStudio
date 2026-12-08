@@ -16,6 +16,7 @@ public static class WorldSceneState
     }
     public static string Capture(ModelWorldSharpDXUC world, string previous = "")
     {
+        world.CommitPathEdits();
         string json = string.IsNullOrWhiteSpace(previous) ? "{}" : previous;
         json = ActionZoneDocument.Write(json, world.ActionZones.Items);
         json = SceneWorldDocument.Write(json, world.Models.Items, world.Paths.Items);

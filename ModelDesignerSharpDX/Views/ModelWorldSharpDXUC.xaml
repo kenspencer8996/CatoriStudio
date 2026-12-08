@@ -7,6 +7,7 @@
     xmlns:h="http://helix-toolkit.org/wpf/SharpDX"
     MouseDown="UserControl_MouseDown" PreviewKeyDown="World_ActionZoneKeyDown">
     <UserControl.Resources>
+        <local:IgnoreEmptyActionSelectionConverter x:Key="IgnoreEmptyActionSelection"/>
         <h:GroupModel3D x:Key="ActionZoneVisuals">
             <h:LineGeometryModel3D Color="Cyan" Thickness="2" IsHitTestVisible="False" />
             <h:LineGeometryModel3D Color="Gold" Thickness="3" IsHitTestVisible="False" />
@@ -274,6 +275,8 @@
                             <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="28" Height="28" />
                         </Button>
                     </WrapPanel>
+                    <WrapPanel><Button Content="Pan view" Click="WorldPathPan_Click" Padding="6" Margin="0,4"/><Button Content="Lift path above lots" Click="WorldLiftPath_Click" Padding="6" Margin="5,4" ToolTip="Raise points below lot paving; preserve XY coordinates"/></WrapPanel>
+                    <Button x:Name="WorldRouteDesignerButton" Content="Connections / route sets…" Click="WorldRouteDesigner_Click" ToolTip="Open a path-only map to connect paths and alternate between named routes" Margin="0,6" Padding="8,6"/>
                     <ComboBox x:Name="WorldPathSelector" DisplayMemberPath="Name" SelectionChanged="WorldPath_SelectionChanged" Margin="0,4" />
                     <StackPanel x:Name="WorldPathDetails">
                         <TextBlock Text="Path name" Foreground="White" />
@@ -325,20 +328,25 @@
                                 <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="28" Height="28" />
                             </Button>
                         </WrapPanel>
+                        <TextBlock Text="Keyframes: choose Action target, then Select action. Angle and Seconds configure robot joints and other actions." Foreground="LightSkyBlue" TextWrapping="Wrap" Margin="0,6"/>
                         <TextBlock Text="Keyframes: position is percent of the complete path" Foreground="White" Margin="0,6" />
                         <TextBlock Text="Green points are keyframes. Hover for percent, action and duration; drag along the line to move; right-click to remove. For overlapping actions, select the action in the grid or right-click picker first." Foreground="LightGreen" TextWrapping="Wrap" Margin="0,4" />
                         <CheckBox x:Name="WorldShowKeyframeParametersCheck" Content="Show action parameters (advanced)" Foreground="White" Checked="WorldKeyframeParameters_Changed" Unchecked="WorldKeyframeParameters_Changed" ToolTip="Optional JSON parameters for actions requiring extra values" Margin="0,4" />
+                        <TextBlock Text="Selected keyframe target" Foreground="White"/>
+                        <ComboBox x:Name="WorldSelectedKeyframeTarget" ItemsSource="{Binding ItemsSource,ElementName=WorldPathTargetSelector}" DisplayMemberPath="Name" SelectedValuePath="InstanceId" DataContext="{Binding SelectedItem,ElementName=WorldPathKeyframesGrid}" SelectedValue="{Binding TargetInstanceId,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
+                        <TextBlock Text="Selected keyframe action" Foreground="White"/>
+                        <ComboBox x:Name="WorldSelectedKeyframeAction" DataContext="{Binding SelectedItem,ElementName=WorldPathKeyframesGrid}" ItemsSource="{Binding AvailableActions}" SelectedItem="{Binding Action,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged,Converter={StaticResource IgnoreEmptyActionSelection}}" Margin="0,4"/>
                         <DataGrid x:Name="WorldPathKeyframesGrid" SelectionChanged="WorldKeyframe_SelectionChanged" Height="150" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="%" Binding="{Binding PositionPercent, ValidatesOnExceptions=True}" Width="50" />
                                 <DataGridTemplateColumn x:Name="WorldKeyframeActionColumn" Header="Select action" Width="*" MinWidth="170">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <ComboBox x:Name="WorldKeyframeActionSelector" ItemsSource="{Binding KeyframeActions.Actions, RelativeSource={RelativeSource AncestorType={x:Type local:ModelWorldSharpDXUC}}}" SelectedItem="{Binding Action, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" MinWidth="160" ToolTip="Select an action supported by this keyframe's control" />
+                                            <ComboBox x:Name="WorldKeyframeActionSelector" ItemsSource="{Binding AvailableActions}" SelectedItem="{Binding Action, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, Converter={StaticResource IgnoreEmptyActionSelection}}" MinWidth="160" ToolTip="Select an action supported by this keyframe's control" />
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridComboBoxColumn x:Name="WorldKeyframeTargetColumn" Header="Action target" DisplayMemberPath="Name" SelectedValuePath="InstanceId" SelectedValueBinding="{Binding TargetInstanceId}" Width="140" />
+                                <DataGridComboBoxColumn x:Name="WorldKeyframeTargetColumn" Header="Action target" DisplayMemberPath="Name" SelectedValuePath="InstanceId" SelectedValueBinding="{Binding TargetInstanceId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="140" />
                                 <DataGridTextColumn Header="Angle" Binding="{Binding Angle, ValidatesOnExceptions=True}" Width="65" />
                                 <DataGridTextColumn Header="Seconds" Binding="{Binding Duration, ValidatesOnExceptions=True}" Width="65" />
                                 <DataGridTextColumn x:Name="WorldKeyframeParametersColumn" Header="Parameters (JSON)" Binding="{Binding ParametersJson, ValidatesOnExceptions=True}" Width="220" Visibility="Collapsed" />

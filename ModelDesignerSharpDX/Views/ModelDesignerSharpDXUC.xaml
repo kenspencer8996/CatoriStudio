@@ -9,8 +9,6 @@
                       IsInertiaEnabled="False">
             <h:Viewport3DX.InputBindings>
                 <MouseBinding Command="{x:Static h:ViewportCommands.Rotate}" MouseAction="RightClick" />
-                <MouseBinding Command="{x:Static h:ViewportCommands.Pan}" Gesture="Shift+RightClick" />
-                <MouseBinding Command="{x:Static h:ViewportCommands.Pan}" MouseAction="MiddleClick" />
             </h:Viewport3DX.InputBindings>
             <h:Viewport3DX.Camera>
                 <h:PerspectiveCamera x:Name="SceneCamera" Position="9,-12,8"

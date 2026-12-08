@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using System.Globalization;
 using System.Windows.Media.Media3D;
@@ -221,9 +221,10 @@ public static class StreetPathGeneration
             old.StreetGeneratedFingerprint = Fingerprint(old);
             updated++;
         }
+        var referencedRoutes = WorldRouteProgram.TemplateIds(paths.Items);
         foreach (var old in existing.Where(p => entries.All(e => e.StreetPathKey != p.StreetPathKey)))
         {
-            if (old.Keyframes.Count > 0 || Fingerprint(old) != old.StreetGeneratedFingerprint)
+            if (old.Keyframes.Count > 0 || old.NextPathId is not null || old.RouteSet is not null || referencedRoutes.Contains(old.PathId) || Fingerprint(old) != old.StreetGeneratedFingerprint)
             {
                 preserved++;
             }

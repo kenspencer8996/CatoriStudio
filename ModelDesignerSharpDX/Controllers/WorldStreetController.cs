@@ -40,7 +40,7 @@ public sealed class WorldStreetController
             // A removed block leaves edited paths available as independent paths; untouched generated paths are removed.
             foreach (var path in view.Paths.Items.Where(p => p.StreetInstanceId == id).ToArray())
             {
-                if (path.Keyframes.Count == 0 && StreetPathGeneration.Fingerprint(path) == path.StreetGeneratedFingerprint)
+                if (path.Keyframes.Count == 0 && path.NextPathId is null && path.RouteSet is null && !WorldRouteProgram.TemplateIds(view.Paths.Items).Contains(path.PathId) && StreetPathGeneration.Fingerprint(path) == path.StreetGeneratedFingerprint)
                 {
                     view.Paths.Items.Remove(path);
                 }

@@ -9,15 +9,17 @@ public static class ModelWorldPathGeneration
     public static string Initializers(ViewEntity view)
     {
         var paths = WorldPathSerialization.Read(view.WorldPathsJson);
+        WorldRouteProgram.Validate(paths);
+        var continuationIds = WorldRouteProgram.TemplateIds(paths);
         var output = new StringBuilder();
         foreach (var path in paths)
         {
             var target = view.WorldModels.SingleOrDefault(model => model.InstanceId == path.TargetInstanceId);
-            if (target is null && !((path.StreetInstanceId is not null || path.OwnerInstanceId is not null) && path.TargetInstanceId == Guid.Empty))
+            if (target is null && !continuationIds.Contains(path.PathId) && !((path.StreetInstanceId is not null || path.OwnerInstanceId is not null) && path.TargetInstanceId == Guid.Empty))
             {
                 throw new InvalidOperationException("Assign an existing world model to path '" + path.Name + "' before generation.");
             }
-            if (path.Points.Count < 2 || path.Points.Zip(path.Points.Skip(1)).Any(pair => (pair.First.Position - pair.Second.Position).Length <= 0))
+            if (path.Points.Count < 2 || !path.IsPause && path.Points.Zip(path.Points.Skip(1)).Any(pair => (pair.First.Position - pair.Second.Position).Length <= 0))
             {
                 throw new InvalidOperationException("Path '" + path.Name + "' requires at least two distinct consecutive points.");
             }
@@ -25,7 +27,9 @@ public static class ModelWorldPathGeneration
             {
                 foreach (var frame in path.Keyframes)
                 {
-                    var actionModel = view.WorldModels.Single(model => model.InstanceId == (frame.TargetInstanceId == Guid.Empty ? path.EffectiveActionTargetInstanceId : frame.TargetInstanceId));
+                    Guid actionTarget = frame.TargetInstanceId == Guid.Empty ? path.EffectiveActionTargetInstanceId : frame.TargetInstanceId;
+                    if (actionTarget != Guid.Empty || !continuationIds.Contains(path.PathId))
+                        _ = view.WorldModels.Single(model => model.InstanceId == actionTarget);
                     _ = CatoriInterfaces.KeyframeCommands.Read(frame.Json);
                 }
             }
@@ -41,6 +45,13 @@ public static class ModelWorldPathGeneration
                 output.AppendLine("    StreetInstanceId = new System.Guid(" + Literal(streetId.ToString()) + "),");
                 output.AppendLine("    StreetPathKey = " + Literal(path.StreetPathKey) + ",");
                 output.AppendLine("    StreetGeneratedFingerprint = " + Literal(path.StreetGeneratedFingerprint) + ",");
+            }
+            if (path.NextPathId is Guid nextPath)
+                output.AppendLine("    NextPathId = new System.Guid(" + Literal(nextPath.ToString()) + "),");
+            if (path.RouteSet is not null)
+            {
+                output.AppendLine("    RouteSet = System.Text.Json.JsonSerializer.Deserialize<ModelDesignerSharpDX.Models.WorldPathRouteSet>(" + Literal(System.Text.Json.JsonSerializer.Serialize(path.RouteSet)) + "),");
+                output.AppendLine("    RouteSetNextIndex = " + path.RouteSetNextIndex + ",");
             }
             output.AppendLine("    Name = " + Literal(path.Name) + ",");
             output.AppendLine("    AutoNameFromControl = " + (path.AutoNameFromControl ? "true" : "false") + ",");

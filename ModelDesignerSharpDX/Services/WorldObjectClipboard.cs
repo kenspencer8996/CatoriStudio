@@ -24,6 +24,14 @@ public static class WorldObjectClipboard
             Models = world.Models.Items.Where(m => ids.Contains(m.InstanceId)).ToList(),
             Paths = world.Paths.Items.Where(p => ids.Contains(p.TargetInstanceId) || p.OwnerInstanceId is Guid pathOwner && ids.Contains(pathOwner) || p.StreetInstanceId is Guid owner && ids.Contains(owner)).ToList()
         };
+        bool grew;
+        do
+        {
+            var needed = data.Paths.SelectMany(WorldRouteProgram.References).ToHashSet();
+            var additions = world.Paths.Items.Where(p => needed.Contains(p.PathId) && data.Paths.All(old => old.PathId != p.PathId)).ToArray();
+            data.Paths.AddRange(additions);
+            grew = additions.Length > 0;
+        } while (grew);
         data = JsonSerializer.Deserialize(JsonSerializer.Serialize(data, ModelJsonContext.Default.WorldObjectClipboardData), ModelJsonContext.Default.WorldObjectClipboardData)!;
         foreach (var model in data.Models.Where(model => model.ParentInstanceId != Guid.Empty && !ids.Contains(model.ParentInstanceId)))
         {

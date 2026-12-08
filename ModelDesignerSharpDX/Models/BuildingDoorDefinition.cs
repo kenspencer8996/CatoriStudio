@@ -1,7 +1,9 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 namespace ModelDesignerSharpDX.Models;
 public sealed class BuildingDoorDefinition : BuildingSettings
 {
+    private BuildingWallSide wall;
+    public BuildingWallSide Wall { get => wall; set => Set(ref wall,value); }
     private Guid id = Guid.NewGuid();
     public Guid Id
     {

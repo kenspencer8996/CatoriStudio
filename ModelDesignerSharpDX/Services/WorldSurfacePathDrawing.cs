@@ -5,6 +5,21 @@ using ModelDesignerSharpDX.Models;
 namespace ModelDesignerSharpDX.Services;
 public static class WorldSurfacePathDrawing
 {
+    public static int LiftAboveLots(WorldPathDefinition path, ModelWorld world)
+    {
+        int changed=0;
+        foreach(var point in path.Points)
+        foreach(var model in world.Items.Where(m=>IndustrialLotDocument.IsLot(m.ModelPath)))
+        {
+            var control=world.GetControl(model.InstanceId);
+            var inverse=control.Transform.Value;if(!inverse.HasInverse)continue;inverse.Invert();
+            var local=inverse.Transform(point.Position);var lot=IndustrialLotDocument.Read(model.ModelPath);
+            if(Math.Abs(local.X)>lot.Width/2 || Math.Abs(local.Y)>lot.Depth/2)continue;
+            double top=control.Transform.Transform(new Point3D(local.X,local.Y,.35)).Z;
+            if(point.Z<top){point.Z=top;changed++;}
+        }
+        return changed;
+    }
     public static bool AddPoint(WorldPathDefinition path, ModelWorld world, Viewport3DX viewport, Point pointer, double height)
     {
         var candidates = viewport.FindHits(pointer).Select(hit => new Point3D(hit.PointHit.X, hit.PointHit.Y, hit.PointHit.Z)).ToList();
@@ -33,7 +48,7 @@ public static class WorldSurfacePathDrawing
             return WorldPathDrawing.AddPointInView(path, viewport, pointer, height);
         }
         var nearest = candidates.OrderBy(p => (p - camera.Position).LengthSquared).First();
-        path.Points.Add(new WorldPathPoint { X = nearest.X, Y = nearest.Y, Z = nearest.Z + .03 });
+        path.Points.Add(new WorldPathPoint { X = nearest.X, Y = nearest.Y, Z = nearest.Z + .15 });
         return true;
     }
 }

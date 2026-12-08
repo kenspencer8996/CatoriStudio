@@ -5,6 +5,11 @@ public sealed class WorldPathKeyframe : INotifyPropertyChanged
 {
 
     public event PropertyChangedEventHandler? PropertyChanged;
+    private IReadOnlyList<string> availableActions = Array.Empty<string>();
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<string> AvailableActions { get => availableActions; set => Set(ref availableActions, value); }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Guid AvailableActionsTarget { get; set; }
     private double percent;
     private double angle;
     private double duration;

@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using ModelDesignerSharpDX.Models;
 namespace ModelDesignerSharpDX.Services;
 public static class WorldPathSerialization
@@ -29,6 +29,8 @@ public static class WorldPathSerialization
         }
         foreach (var path in paths)
         {
+            if (path.RouteSet is { } set && (set.Routes is null || set.Routes.Any(route=>route is null || route.PathIds is null)))
+                throw new ArgumentException("Route sets require named alternatives and path lists.");
             if (path.Points.Any(point => point is null) || path.Keyframes.Any(frame => frame is null))
             {
                 throw new ArgumentException("Path points and keyframes cannot be null.");
