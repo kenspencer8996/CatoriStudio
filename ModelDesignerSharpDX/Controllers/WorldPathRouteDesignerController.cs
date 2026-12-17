@@ -14,6 +14,7 @@ public sealed class WorldPathRouteDesignerController
  private readonly ModelWorldSharpDXUC world;
  private readonly Dictionary<Guid,WorldPathRouteSet> sets=new();
  public List<WorldPathDefinition> Drafts {get;}
+ public WorldRouteControlAssignmentController Controls {get;}
  public WorldPathDefinition? Root=>view.StartPathSelector.SelectedItem as WorldPathDefinition;
  public WorldPathDefinition? SelectedPath {get;private set;}
  private WorldPathRoute? Alternative=>view.RouteAlternatives.SelectedItem as WorldPathRoute;
@@ -26,6 +27,7 @@ public sealed class WorldPathRouteDesignerController
   this.view=view;this.world=world;
   Drafts=WorldPathSerialization.Read(WorldPathSerialization.Write(world.Paths.Items));
   foreach(var p in Drafts) sets[p.PathId]=p.RouteSet??new();
+  Controls = new WorldRouteControlAssignmentController(view, world, this);
   view.RouteSelectionMode.ItemsSource=new[]{"Alternate","Random","First route"};
   view.StartPathSelector.ItemsSource=Drafts;
   view.StartPathSelector.SelectedItem=Drafts.FirstOrDefault(p=>p.PathId==start?.PathId)??Drafts.FirstOrDefault();
@@ -39,12 +41,13 @@ public sealed class WorldPathRouteDesignerController
   view.RouteSelectionMode.SelectedItem=sets[root.PathId].Mode;
   view.RouteAlternatives.ItemsSource=sets[root.PathId].Routes;
   view.RouteAlternatives.SelectedIndex=sets[root.PathId].Routes.Count>0?0:-1;
-  view.RouteModelLabel.Text="Start model: "+(world.Models.Items.FirstOrDefault(m=>m.InstanceId==root.TargetInstanceId)?.Name??"unassigned — assign a model in the Paths panel before playing");
   updating=false;AlternativeChanged();Pick(root.PathId);
  }
  public void Pick(Guid id)
  {
   SelectedPath=Drafts.Single(p=>p.PathId==id);
+  Controls.Refresh();
+  world.SelectPath(id);
   view.ActivePathLabel.Text=SelectedPath.Name;
   view.NextConnectionLabel.Text=SelectedPath.PathId==Root?.PathId && Root.RouteSet is not null?"Route set selects the continuation ("+Root.RouteSet.Mode+").":SelectedPath.NextPathId is Guid next?"Next: "+(Drafts.FirstOrDefault(p=>p.PathId==next)?.Name??"missing path"):"Stops at this path's end.";
   var candidates=Drafts.Where(p=>WorldRouteProgram.CanConnect(SelectedPath,p))
@@ -101,9 +104,14 @@ public sealed class WorldPathRouteDesignerController
   Rename();ModeChanged();SetEnabled();WorldRouteProgram.Validate(Drafts);
   foreach(var path in world.Paths.Items)
   {
-   var draft=Drafts.Single(p=>p.PathId==path.PathId);path.NextPathId=draft.NextPathId;path.RouteSet=draft.RouteSet;path.RouteSetNextIndex=draft.RouteSetNextIndex;
+   var draft=Drafts.Single(p=>p.PathId==path.PathId);
+   path.NextPathId=draft.NextPathId;
+   path.RouteSet=draft.RouteSet;
+   path.RouteSetNextIndex=draft.RouteSetNextIndex;
+   path.TargetInstanceId = draft.TargetInstanceId;
   }
-  world.WorldStatusText.Text="Path connections and route sets applied. Save the Studio view to retain them.";
+  if(Root is not null)world.SelectPath(Root.PathId);
+  world.WorldStatusText.Text="Path assignments, connections and route sets applied. Save the Studio view to retain them.";
   view.DialogResult=true;
  });
  private void Run(Action action){try{action();}catch(Exception e)when(e is ArgumentException or InvalidOperationException){Status(e.Message);}}
@@ -113,9 +121,17 @@ public sealed class WorldPathRouteDesignerController
  public void PanDown(MouseButtonEventArgs e){if(e.ChangedButton!=MouseButton.Middle)return;pan=e.GetPosition(view.RouteScroll);panX=view.RouteScroll.HorizontalOffset;panY=view.RouteScroll.VerticalOffset;view.RouteScroll.CaptureMouse();e.Handled=true;}
  public void PanMove(MouseEventArgs e){if(pan is not Point p)return;var q=e.GetPosition(view.RouteScroll);view.RouteScroll.ScrollToHorizontalOffset(panX+p.X-q.X);view.RouteScroll.ScrollToVerticalOffset(panY+p.Y-q.Y);}
  public void PanUp(MouseButtonEventArgs e){if(e.ChangedButton!=MouseButton.Middle)return;pan=null;view.RouteScroll.ReleaseMouseCapture();e.Handled=true;}
+ public IReadOnlyList<WorldModelInstance> AssignedControls()
+ {
+  var ids=Drafts.SelectMany(p=>new[]{p.TargetInstanceId,p.ActionTargetInstanceId}).Concat(Drafts.SelectMany(p=>p.Keyframes.Select(k=>k.TargetInstanceId))).Where(id=>id!=Guid.Empty).ToHashSet();
+  var streets=world.Models.Items.Where(m=>StreetDocument.IsStreet(m.ModelPath)).Select(m=>m.InstanceId).ToHashSet();
+  return world.Models.Items.Where(m=>m.IsVisible && (ids.Contains(m.InstanceId)||streets.Contains(m.ParentInstanceId))).ToArray();
+ }
  public void Draw()
  {
-  view.RouteCanvas.Children.Clear();var points=Drafts.SelectMany(p=>p.Points).ToArray();if(points.Length==0)return;
+  view.RouteCanvas.Children.Clear();
+  var controls=view.ShowAssignedControls.IsChecked==true?Controls.SceneControls.Where(model=>model.IsVisible).ToArray():Array.Empty<WorldModelInstance>();
+  var points=Drafts.SelectMany(p=>p.Points).Concat(controls.Select(m=> {var c=world.Models.GetControl(m.InstanceId);var p=c.Transform.Transform(c.Pivot);return new WorldPathPoint{X=p.X,Y=p.Y,Z=p.Z};})).ToArray();if(points.Length==0)return;
   double x=points.Min(p=>p.X),y=points.Min(p=>p.Y),w=Math.Max(1,points.Max(p=>p.X)-x),h=Math.Max(1,points.Max(p=>p.Y)-y);
   double scale=Math.Min((view.RouteCanvas.Width-60)/w,(view.RouteCanvas.Height-60)/h);
   Point P(WorldPathPoint p)=>new(30+(p.X-x)*scale,view.RouteCanvas.Height-30-(p.Y-y)*scale);
@@ -135,6 +151,14 @@ public sealed class WorldPathRouteDesignerController
    }
    if(view.ShowRouteLabels.IsChecked==true)
    {var label=new TextBlock{Text=path.Name,Foreground=brush,FontSize=10,IsHitTestVisible=false};var p=P(path.Points[path.Points.Count/2]);Canvas.SetLeft(label,p.X+4);Canvas.SetTop(label,p.Y+4);view.RouteCanvas.Children.Add(label);}
+  }
+  foreach(var model in controls)
+  {
+   var control=world.Models.GetControl(model.InstanceId);var position=control.Transform.Transform(control.Pivot);var at=P(new WorldPathPoint{X=position.X,Y=position.Y,Z=position.Z});
+   var icon=new Border {Width=14,Height=14,Background=model.InstanceId==Controls.SelectedControl?.InstanceId?Brushes.LimeGreen:Brushes.Gold,BorderBrush=Brushes.White,BorderThickness=new Thickness(1),ToolTip=model.Name+" — click to select for path assignment",Cursor=Cursors.Hand};
+   icon.MouseLeftButtonDown+=(_,e)=>{Controls.Select(model.InstanceId);e.Handled=true;};
+   Canvas.SetLeft(icon,at.X-7);Canvas.SetTop(icon,at.Y-7);view.RouteCanvas.Children.Add(icon);
+   var label=new TextBlock {Text=model.Name,Foreground=Brushes.Gold,Background=new SolidColorBrush(Color.FromArgb(210,16,21,28)),FontSize=12,IsHitTestVisible=false};Canvas.SetLeft(label,at.X+10);Canvas.SetTop(label,at.Y-8);view.RouteCanvas.Children.Add(label);
   }
  }
  private void Dot(Point point,Brush brush){var dot=new Ellipse{Width=10,Height=10,Fill=brush,IsHitTestVisible=false};Canvas.SetLeft(dot,point.X-5);Canvas.SetTop(dot,point.Y-5);view.RouteCanvas.Children.Add(dot);}

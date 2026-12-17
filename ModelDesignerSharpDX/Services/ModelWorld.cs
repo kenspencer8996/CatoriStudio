@@ -33,15 +33,24 @@ public sealed partial class ModelWorld : IDisposable
     }
     public void Add(WorldModelInstance data, bool applyAssetDefault)
     {
+        Add(data, applyAssetDefault, applyAssetDefault);
+    }
+    public void Add(WorldModelInstance data, bool applyAssetDefault, bool applyAttachmentDefaults)
+    {
         if (applyAssetDefault)
         {
             ModelDesignerSharpDX.InternalPaths.ControlInternalPathDefaults.ApplyToNew(data);
+        }
+        if (applyAttachmentDefaults)
+        {
+            AttachmentPointDefaults.ApplyToNew(data);
         }
         viewer.Dispatcher.VerifyAccess();
         if (data.InstanceId == Guid.Empty || instances.ContainsKey(data.InstanceId))
         {
             throw new ArgumentException("World instance IDs must be nonempty and unique.");
         }
+        AttachmentPointDocument.Validate(data.AttachmentPoints);
         var control = new ModelInstanceControl(data);
         BindKiosk(control);
         control.PoseChanged += RefreshLiveAttachments;

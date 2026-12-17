@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using HelixToolkit.Wpf.SharpDX;
 using ModelDesignerSharpDX.Models;
 using ModelDesignerSharpDX.Services;
 using ModelDesignerSharpDX.Views;
@@ -18,6 +19,43 @@ public sealed class WorldObjectSelectionController
     {
         var ids = view.WorldModelsGrid.SelectedItems.OfType<WorldModelInstance>().Select(m => m.InstanceId).ToArray();
         return ids.Length == 0 && view.Models.Selected is { } primary ? new[] { primary.InstanceId } : ids;
+    }
+    public bool TrySelect(Point pointer, ModifierKeys modifiers)
+    {
+        if (!view.IsEditing || !view.AllowModelManipulation || (modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) == 0)
+        {
+            return false;
+        }
+        var model = view.ActiveViewport.FindHits(pointer).OrderBy(hit => hit.Distance)
+            .Select(hit => view.Models.FindHit(hit.ModelHit)).FirstOrDefault(item => item is not null);
+        return model is not null && SelectObject(model, modifiers);
+    }
+    public bool SelectObject(WorldModelInstance model, ModifierKeys modifiers)
+    {
+        if (!view.IsEditing || !view.AllowModelManipulation || !view.Models.Items.Contains(model))
+        {
+            return false;
+        }
+        view.EndObjectGesture();
+        if ((modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) == 0)
+        {
+            view.WorldModelsGrid.SelectedItems.Clear();
+        }
+        if ((modifiers & ModifierKeys.Control) != 0 && view.WorldModelsGrid.SelectedItems.Contains(model))
+        {
+            view.WorldModelsGrid.SelectedItems.Remove(model);
+            view.Models.Select(view.WorldModelsGrid.SelectedItems.OfType<WorldModelInstance>().LastOrDefault());
+        }
+        else
+        {
+            if (!view.WorldModelsGrid.SelectedItems.Contains(model))
+            {
+                view.WorldModelsGrid.SelectedItems.Add(model);
+            }
+            view.Models.Select(model);
+        }
+        view.WorldStatusText.Text = Selected().Length + " objects selected. Ctrl-click toggles; Shift-click adds. Ctrl+C copies.";
+        return true;
     }
     public void Copy()
     {

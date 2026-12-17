@@ -31,6 +31,7 @@ public static class WorldAttachment
         foreach (var model in entries.Values)
         {
             Read(model.AttachmentTransform);
+            AttachmentPointDocument.Validate(model.AttachmentPoints);
             var visited = new HashSet<Guid> { model.InstanceId };
             var parent = model.ParentInstanceId;
             while (parent != Guid.Empty)

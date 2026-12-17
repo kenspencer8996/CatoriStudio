@@ -82,6 +82,10 @@ public static class ModelWorldPathGeneration
                 {
                     output.AppendLine("            AutomaticOwnerInstanceId = new System.Guid(" + Literal(automaticOwner.ToString()) + "),");
                 }
+                if (frame.StartPathId is Guid startPathId)
+                {
+                    output.AppendLine("            StartPathId = new System.Guid(" + Literal(startPathId.ToString()) + "),");
+                }
                 output.AppendLine("            PositionPercent = " + Number(frame.PositionPercent) + ",");
                 output.AppendLine("            Action = " + Literal(frame.Action) + ",");
                 output.AppendLine("            ParametersJson = " + Literal(frame.ParametersJson) + ",");

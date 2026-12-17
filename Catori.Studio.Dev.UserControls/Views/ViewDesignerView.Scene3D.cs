@@ -35,14 +35,6 @@ public partial class ViewDesignerView
         Scene3DToolsButton.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void Scene3DTools_MouseEnter(object sender, MouseEventArgs e)
-    {
-        if (World3DHost.Visibility != Visibility.Visible)
-        {
-            OpenScene3DTools();
-        }
-    }
-
     private void Scene3DTools_Click(object sender, RoutedEventArgs e)
     {
         OpenScene3DTools();

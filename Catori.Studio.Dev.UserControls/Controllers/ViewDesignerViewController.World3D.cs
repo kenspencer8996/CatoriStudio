@@ -25,15 +25,8 @@ public partial class ViewDesignerViewController
         try
         {
             var world = _view.ActiveWorld3D!;
-            if (all)
-            {
-                world.Playback.PlayAll(world.Paths.Items);
-            }
-            else
-            {
-                var path = world.SelectedWorldPath ?? throw new InvalidOperationException("Create or select a 3D path first.");
-                world.Playback.Play(path);
-            }
+            world.StartPathPlayback(all);
+            _view.SceneImagePathText.Text = world.PlaybackStatus;
         }
         catch (Exception exception)
         {
@@ -56,7 +49,9 @@ public partial class ViewDesignerViewController
         _isLoading = true;
         try
         {
-            _view.World3D.Models.Load(rows.Select(ViewWorldModelMapping.ToInstance));
+            var instances = rows.Select(ViewWorldModelMapping.ToInstance).ToList();
+            AttachmentPointSceneDocument.Apply(instances, _location.View.WorldPathsJson);
+            _view.World3D.Models.Load(instances);
             WorldPathKeyframeBinding.Configure(_view.World3D);
             _view.World3D.LoadPaths(_location.View.WorldPathsJson);
             _location.View.WorldModels = rows;

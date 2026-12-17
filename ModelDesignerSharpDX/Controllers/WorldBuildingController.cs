@@ -28,6 +28,7 @@ public sealed class WorldBuildingController
             Run(() =>
             {
                 view.Models.AttachToBuilding(child.InstanceId, target.InstanceId);
+                WorldWidgetPlacementController.SnapToFloor(view.Models,child.InstanceId,target.InstanceId);
                 view.WorldStatusText.Text = child.Name + " is now a child of " + target.Name + ". Right-click to detach.";
             });
         }

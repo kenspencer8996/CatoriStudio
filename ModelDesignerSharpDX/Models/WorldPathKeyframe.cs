@@ -38,6 +38,12 @@ public sealed class WorldPathKeyframe : INotifyPropertyChanged
     }
     private string parametersJson = "";
     private Guid targetInstanceId;
+    private Guid? startPathId;
+    public Guid? StartPathId
+    {
+        get => startPathId;
+        set => Set(ref startPathId, value);
+    }
     private Guid? automaticOwnerInstanceId;
     public string ParametersJson
     {
@@ -66,7 +72,8 @@ public sealed class WorldPathKeyframe : INotifyPropertyChanged
         set => Set(ref automaticOwnerInstanceId, value);
     }
     [System.Text.Json.Serialization.JsonIgnore]
-    public string Json => CatoriInterfaces.KeyframeCommands.Pack(Action, Angle, Duration, ParametersJson);
+    public string Json => CatoriInterfaces.KeyframeCommands.Pack(Action, Angle, Duration,
+        Action == Services.WorldPathStartAction.Name ? Services.WorldPathStartAction.Parameters(StartPathId) : ParametersJson);
     public double Angle
     {
         get => angle;

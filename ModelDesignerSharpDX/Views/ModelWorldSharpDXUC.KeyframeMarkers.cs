@@ -31,7 +31,11 @@ public partial class ModelWorldSharpDXUC
             return false;
         }
         Playback.Stop();
-        WorldPathKeyframesGrid.SelectedItem = frame;
+        if (!KeyframeActions.Composer.SelectFrame(this, path, frame))
+        {
+            keyframeEditing.End();
+            return false;
+        }
         EditorViewer.CaptureMouse();
         return true;
     }
@@ -55,9 +59,9 @@ public partial class ModelWorldSharpDXUC
     }
     private void WorldKeyframeMarkerChoice_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (((ComboBox)sender).SelectedItem is WorldPathKeyframe frame)
+        if (((ComboBox)sender).SelectedItem is WorldPathKeyframe frame && SelectedPath is { } path)
         {
-            WorldPathKeyframesGrid.SelectedItem = frame;
+            KeyframeActions.Composer.SelectFrame(this, path, frame);
         }
     }
     private void WorldRemoveMarkerKeyframe_Click(object sender, RoutedEventArgs e)

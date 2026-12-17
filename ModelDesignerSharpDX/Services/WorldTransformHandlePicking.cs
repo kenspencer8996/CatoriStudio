@@ -25,8 +25,16 @@ public static class WorldTransformHandlePicking
         {
             return null;
         }
+        foreach(var hit in viewport.FindHits(pointer).OrderBy(h=>h.Distance))
+        {
+            var node=(hit.ModelHit as Element3D)?.SceneNode ?? hit.ModelHit as HelixToolkit.SharpDX.Model.Scene.SceneNode;
+            foreach(var handle in handles.Children)
+                for(var parent=node;parent is not null;parent=parent.Parent)
+                    if(ReferenceEquals(parent,handle.SceneNode) && handle.Name?.StartsWith("WorldHandle",StringComparison.Ordinal)==true)
+                        return handle.Name[11..];
+        }
         string? mode = null;
-        double nearest = 16;
+        double nearest = 20;
         foreach (var handle in handles.Children)
         {
             if (handle.Name is null || !handle.Name.StartsWith("WorldHandle", StringComparison.Ordinal))

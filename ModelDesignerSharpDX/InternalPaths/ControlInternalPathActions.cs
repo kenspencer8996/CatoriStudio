@@ -32,6 +32,7 @@ public static class ControlInternalPathActions
         {
             PositionPercent = frame.PositionPercent,
             Action = frame.Action,
+            StartPathId = frame.StartPathId,
             Angle = frame.Angle,
             Duration = frame.Duration,
             ParametersJson = frame.ParametersJson,

@@ -272,13 +272,13 @@
                             </StackPanel>
                         </StackPanel>
                         <views:SceneWorldToolbarUC x:Name="SceneWorldToolbar" />
-                        <Button x:Name="Scene3DToolsButton" Visibility="Collapsed" Style="{StaticResource ToolbarImageButton}" MouseEnter="Scene3DTools_MouseEnter" Click="Scene3DTools_Click" ToolTip="3D scene tools" AutomationProperties.Name="3D scene tools">
+                        <Button x:Name="Scene3DToolsButton" Visibility="Collapsed" Style="{StaticResource ToolbarImageButton}" Click="Scene3DTools_Click" ToolTip="3D scene tools" AutomationProperties.Name="3D scene tools">
                             <StackPanel>
                                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DChild.png" Style="{StaticResource ToolbarImage}" Width="50" Height="40" />
                                 <TextBlock Text="3D tools" FontSize="14" Foreground="White" TextAlignment="Center" Margin="0,2,0,0" />
                             </StackPanel>
                         </Button>
-                        <Popup x:Name="Scene3DToolsPopup" PlacementTarget="{Binding ElementName=Scene3DToolsButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" Opened="Scene3DTools_Opened" Closed="Scene3DTools_Closed">
+                        <Popup x:Name="Scene3DToolsPopup" PlacementTarget="{Binding ElementName=Scene3DToolsButton}" Placement="Bottom" StaysOpen="True" AllowsTransparency="True" Opened="Scene3DTools_Opened" Closed="Scene3DTools_Closed">
                             <Border Background="#F020242A" BorderBrush="#526477" BorderThickness="1" Padding="8" Button.Click="Scene3DTool_Click" Selector.SelectionChanged="Scene3DTool_SelectionChanged" PreviewMouseLeftButtonUp="Scene3DSelection_MouseUp">
                                 <ScrollViewer x:Name="Scene3DToolsScrollViewer" Width="1000" MaxHeight="640" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
                                     <views:Scene3DToolbarUC x:Name="Context3DToolbar" Visibility="Collapsed" />
@@ -313,7 +313,7 @@
                                     <MenuItem x:Name="RemovePartMenuItem" Header="Remove Part from Path" Click="RemovePartMenuItem_Click" />
                                 </ContextMenu>
                             </Canvas.ContextMenu>
-                            <ItemsControl x:Name="PathCurveTimingsOverlay" Panel.ZIndex="2147483636" Width="{Binding Width, ElementName=DesignCanvas}" Height="{Binding Height, ElementName=DesignCanvas}" IsHitTestVisible="False">
+                            <ItemsControl x:Name="PathCurveTimingsOverlay" Panel.ZIndex="2147483636" Width="{Binding Width, ElementName=DesignCanvas}" Height="{Binding Height, ElementName=DesignCanvas}" IsHitTestVisible="False" Canvas.Left="138" Canvas.Top="-1380">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <Canvas />

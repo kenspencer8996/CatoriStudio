@@ -88,7 +88,10 @@ public static class KeyframeCommands
     }
     public static void Validate(IKeyframeAnimatable target, IEnumerable<KeyframeCommand> commands)
     {
-        var allowed = target.GetActions().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        //var allowed = target.GetActions().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var allowed = target.GetActions()
+            .Select(GetActionName)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var command in commands)
         {
             if (!allowed.Contains(command.Action))
@@ -96,5 +99,12 @@ public static class KeyframeCommands
                 throw new ArgumentException("Unsupported keyframe action: " + command.Action);
             }
         }
+    }
+    public static string GetActionName(string declaration)
+    {
+        const string suffix = "(string)";
+        return declaration.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)
+            ? declaration[..^suffix.Length]
+            : declaration;
     }
 }

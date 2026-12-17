@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel>
         <WrapPanel Margin="4">
-            <Button x:Name="Add3DRoomButton" Tag="AddRoom" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Add Room3D using these dimensions and walls">
+            <Button x:Name="Add3DRoomButton" Tag="AddRoom" Click="Add3DRoomButton_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Add Room3D using these dimensions and walls">
                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DChild.png" Width="48" Height="40" />
             </Button>
             <TextBlock Text="Room width" Foreground="White" VerticalAlignment="Center" />
@@ -16,13 +16,13 @@
             <CheckBox x:Name="Room3DSouthWallCheckBox" Content="South" IsChecked="True" Foreground="White" VerticalAlignment="Center" Margin="4" />
             <CheckBox x:Name="Room3DEastWallCheckBox" Content="East" IsChecked="True" Foreground="White" VerticalAlignment="Center" Margin="4" />
             <CheckBox x:Name="Room3DWestWallCheckBox" Content="West" IsChecked="True" Foreground="White" VerticalAlignment="Center" Margin="4" />
-            <Button x:Name="Apply3DRoomButton" Tag="ApplyRoom" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Apply dimensions and wall visibility to selected room">
+            <Button x:Name="Apply3DRoomButton" Tag="ApplyRoom" Click="Apply3DRoomButton_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Apply dimensions and wall visibility to selected room">
                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DAssign.png" Width="48" Height="40" />
             </Button>
-            <Button x:Name="Enter3DRoomButton" Tag="EnterRoom" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Enter Room: WASD to move, right-drag to look">
+            <Button x:Name="Enter3DRoomButton" Tag="EnterRoom" Click="Enter3DRoomButton_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Enter Room: WASD to move, right-drag to look">
                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DRun.png" Width="48" Height="40" />
             </Button>
-            <Button x:Name="Exit3DRoomButton" Tag="ExitRoom" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Exit Room and restore Design Mode camera (Escape)">
+            <Button x:Name="Exit3DRoomButton" Tag="ExitRoom" Click="Exit3DRoomButton_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Exit Room and restore Design Mode camera (Escape)">
                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DStop.png" Width="48" Height="40" />
             </Button>
         </WrapPanel>
@@ -39,7 +39,7 @@
             <TextBlock Text="Height" Foreground="White" VerticalAlignment="Center" />
             <TextBox x:Name="Room3DDoorHeightTextBox" Text="2.2" Width="48" Margin="4" />
             <CheckBox x:Name="Room3DDoorOpenCheckBox" Content="Open" Foreground="White" VerticalAlignment="Center" Margin="4" />
-            <Button x:Name="Apply3DRoomDoorButton" Tag="ApplyRoom" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Add or update the room door. Uncheck Door and apply to remove it.">
+            <Button x:Name="Apply3DRoomDoorButton" Tag="ApplyRoom" Click="Apply3DRoomDoorButton_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Add or update the room door. Uncheck Door and apply to remove it.">
                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DAssign.png" Width="48" Height="40" />
             </Button>
         </WrapPanel>
@@ -54,13 +54,13 @@
             </ListBox.ItemTemplate>
         </ListBox>
         <WrapPanel>
-            <Button x:Name="Load3DShelfItemButton" Tag="LoadShelf" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Load an OBJ item onto the selected shelf">
+            <Button x:Name="Load3DShelfItemButton" Tag="LoadShelf" Click="Load3DShelfItemButton_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Load an OBJ item onto the selected shelf">
                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DChild.png" Width="68" Height="48" />
             </Button>
             <ComboBox x:Name="Shelf3DLevelComboBox" Width="100" SelectedIndex="0" VerticalAlignment="Center" ToolTip="Shelf level for loading merchandise">
                 <ComboBoxItem Content="Bottom shelf" /><ComboBoxItem Content="Middle shelf" /><ComboBoxItem Content="Top shelf" />
             </ComboBox>
-            <Button x:Name="Add3DChildButton" Tag="Add" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Choose an OBJ child model; add independent instances">
+            <Button x:Name="Add3DChildButton" Tag="Add" Click="Add3DChildButton_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Choose an OBJ child model; add independent instances">
                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DChild.png" Width="68" Height="48" />
             </Button>
             <ComboBox x:Name="Child3DModelComboBox" Width="145" Margin="4" VerticalAlignment="Center" DisplayMemberPath="Name" SelectionChanged="Child_SelectionChanged" PreviewMouseLeftButtonDown="ChildSelector_MouseDown" PreviewMouseMove="ChildSelector_MouseMove" ToolTip="Select a child model, then drag its name onto the room floor">
@@ -72,23 +72,23 @@
                     </Style>
                 </ComboBox.ItemContainerStyle>
             </ComboBox>
-            <Button x:Name="Draw3DLineButton" Tag="Line" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Draw a named straight line: click start and end on the floor; Escape cancels">
+            <Button x:Name="Draw3DLineButton" Tag="Line" Click="Draw3DLineButton_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Draw a named straight line: click start and end on the floor; Escape cancels">
                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DLine.png" Width="68" Height="48" />
             </Button>
             <ComboBox x:Name="Named3DLineComboBox" Width="140" Margin="4" VerticalAlignment="Center" DisplayMemberPath="Name" SelectionChanged="Line_SelectionChanged" ToolTip="Choose the line to assign or run" />
-            <Button x:Name="Draw3DHotspotButton" Tag="Hotspot" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Draw a named floor rectangle opening the chosen scene">
+            <Button x:Name="Draw3DHotspotButton" Tag="Hotspot" Click="Draw3DHotspotButton_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Draw a named floor rectangle opening the chosen scene">
                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DHotspot.png" Width="68" Height="48" />
             </Button>
-            <Button x:Name="Assign3DLineButton" Tag="Assign" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Assign selected child to selected line">
+            <Button x:Name="Assign3DLineButton" Tag="Assign" Click="Assign3DLineButton_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Assign selected child to selected line">
                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DAssign.png" Width="68" Height="48" />
             </Button>
-            <Button x:Name="Run3DAnimationButton" Tag="Run" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Run/replay the selected child's assigned line">
+            <Button x:Name="Run3DAnimationButton" Tag="Run" Click="Run3DAnimationButton_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Run/replay the selected child's assigned line">
                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DRun.png" Width="68" Height="48" />
             </Button>
-            <Button x:Name="Stop3DAnimationButton" Tag="Stop" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Stop 3D line animation at the current position">
+            <Button x:Name="Stop3DAnimationButton" Tag="Stop" Click="Stop3DAnimationButton_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Stop 3D line animation at the current position">
                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DStop.png" Width="68" Height="48" />
             </Button>
-            <Button x:Name="Remove3DChildButton" Tag="Remove" Click="Command_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Remove selected child instance">
+            <Button x:Name="Remove3DChildButton" Tag="Remove" Click="Remove3DChildButton_Click" Style="{DynamicResource ToolbarImageButton}" ToolTip="Remove selected child instance">
                 <Image Source="/Catori.Studio.Dev.UserControls;component/Images/Scene3DRemove.png" Width="68" Height="48" />
             </Button>
         </WrapPanel>

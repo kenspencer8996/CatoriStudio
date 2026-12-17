@@ -2,7 +2,7 @@
 
 namespace ViewDesignerTool
 {
-    public class JsonSerialier
+    public class GenericJsonSerializer
     {/// <summary>
      /// Serializes an object to a JSON string.
      /// </summary>

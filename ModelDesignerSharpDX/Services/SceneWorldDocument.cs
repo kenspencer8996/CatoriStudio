@@ -13,8 +13,13 @@ public static class SceneWorldDocument
             return new();
         }
         using var document = JsonDocument.Parse(json);
-        return document.RootElement.TryGetProperty("SceneWorldModels", out var models)
+        var entries = document.RootElement.TryGetProperty("SceneWorldModels", out var models)
             ? JsonSerializer.Deserialize(models.GetRawText(), ModelJsonContext.Default.ListWorldModelInstance) ?? new() : new();
+        foreach (var model in entries)
+        {
+            AttachmentPointDocument.Validate(model.AttachmentPoints);
+        }
+        return entries;
     }
 
     public static string ReadPaths(string json)

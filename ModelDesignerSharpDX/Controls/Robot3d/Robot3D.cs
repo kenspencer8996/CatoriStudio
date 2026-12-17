@@ -1,14 +1,16 @@
 using CatoriInterfaces;
-using ModelDesignerSharpDX.Controls;
+using HelixToolkit.Wpf.SharpDX;
+using ModelDesignerSharpDX.Controls.Geometry;
+using System.Diagnostics;
+using System.IO;
+using System.Text.Json;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
-using ModelDesignerSharpDX.Controls.Geometry;
-using HelixToolkit.Wpf.SharpDX;
 namespace ModelDesignerSharpDX.Controls;
 public sealed class Robot3D : GroupModel3D, IKeyframeAnimatable, IKeyframePlayback
 {
     public const string AssetReference = "builtin:robot";
-
+    private RobotPoseSteps? steps;
     public const double BaseHeight = .55;
     public const double LowerLength = 2;
     public const double UpperLength = 1.6;
@@ -26,6 +28,8 @@ public sealed class Robot3D : GroupModel3D, IKeyframeAnimatable, IKeyframePlayba
     public GroupModel3D ElbowJoint { get; }
     public GroupModel3D WristJoint { get; }
     public double FingerGap => rightFinger.OffsetX - leftFinger.OffsetX - .14;
+    public event Action<string>? PosePlaybackError;
+
     public Robot3D(RobotPose pose, bool includeFloor = false)
     {
         this.pose = pose;
@@ -115,7 +119,7 @@ public sealed class Robot3D : GroupModel3D, IKeyframeAnimatable, IKeyframePlayba
     private readonly KeyframeTweenPlayer keyframeTweens = new();
     public List<string> GetActions()
     {
-        return new() { "RobotBase", "RobotShoulder", "RobotElbow", "RobotWrist", "RobotOpenGrippers", "RobotCloseGrippers" };
+        return new() { "JsonFilePath(string)" };
     }
     public void ExecuteKeyframe(string json)
     {
@@ -123,30 +127,58 @@ public sealed class Robot3D : GroupModel3D, IKeyframeAnimatable, IKeyframePlayba
         KeyframeCommands.Validate(this, commands);
         foreach (var command in commands)
         {
-            double angle = command.Number("Angle", 0, -360, 360);
-            double seconds = command.Number("Duration", 0, 0, 3600);
             switch (command.Action.ToLowerInvariant())
             {
-                case "robotbase":
-                    keyframeTweens.Animate("Base", pose.Base, angle, seconds, value => pose.Base = value);
-                    break;
-                case "robotshoulder":
-                    keyframeTweens.Animate("Shoulder", pose.Shoulder, angle, seconds, value => pose.Shoulder = value);
-                    break;
-                case "robotelbow":
-                    keyframeTweens.Animate("Elbow", pose.Elbow, angle, seconds, value => pose.Elbow = value);
-                    break;
-                case "robotwrist":
-                    keyframeTweens.Animate("Wrist", pose.Wrist, angle, seconds, value => pose.Wrist = value);
-                    break;
-                case "robotopengrippers":
-                    keyframeTweens.Animate("Gripper", pose.Gripper, 1, seconds, value => pose.Gripper = value);
-                    break;
-                case "robotclosegrippers":
-                    keyframeTweens.Animate("Gripper", pose.Gripper, 0, seconds, value => pose.Gripper = value);
+ 
+                case "jsonfilepath":
+                    PlayPoseFile(command.Json);
+
                     break;
             }
         }
+    }
+    private async Task RunRobotSteps()
+    {
+        foreach (var step in steps.Steps)
+        {
+            double angle = step.Angle;
+            double seconds = step.Duration;
+
+            switch (step.Action.ToLower())
+            {
+                case "base":
+                    keyframeTweens.Animate("Base", pose.Base, angle, seconds, value => pose.Base = value);
+                    break;
+                case "shoulder":
+                    keyframeTweens.Animate("Shoulder", pose.Shoulder, angle, seconds, value => pose.Shoulder = value);
+                    break;
+                case "elbow":
+                    keyframeTweens.Animate("Elbow", pose.Elbow, angle, seconds, value => pose.Elbow = value);
+                    break;
+                case "wrist":
+                    keyframeTweens.Animate("Wrist", pose.Wrist, angle, seconds, value => pose.Wrist = value);
+                    break;
+                case "opengrippers":
+                    keyframeTweens.Animate("Gripper", pose.Gripper, 1, seconds, value => pose.Gripper = value);
+                    break;
+                case "closegrippers":
+                    keyframeTweens.Animate("Gripper", pose.Gripper, 0, seconds, value => pose.Gripper = value);
+                    break;
+                case "setgripper":
+                    keyframeTweens.Animate(
+                        "Gripper",
+                        pose.Gripper,
+                        Math.Clamp(angle / 100.0, 0, 1),
+                        seconds,
+                        value => pose.Gripper = value);
+                    break;
+                    case "pause":
+                    await Task.Delay(TimeSpan.FromSeconds(seconds));
+                    break;
+                default:
+                    break;
+            }
+        }       
     }
     public void PauseKeyframes()
     {
@@ -160,5 +192,51 @@ public sealed class Robot3D : GroupModel3D, IKeyframeAnimatable, IKeyframePlayba
     {
         keyframeTweens.Reset();
         pose.Reset();
+    }
+    private void PlayPoseFile(string commandJson)
+    {
+        string? fileName = null;
+        string? filePath = null;
+
+        try
+        {
+            using var command = JsonDocument.Parse(commandJson);
+            var root = command.RootElement;
+
+            // Accept the named field or a mapper that writes a flat Value field.
+            if (!root.TryGetProperty("JsonFilePath", out var value))
+                root.TryGetProperty("Value", out value);
+
+            fileName = value.ValueKind == JsonValueKind.String
+                ? value.GetString()?.Trim()
+                : null;
+
+            if (string.IsNullOrWhiteSpace(fileName) ||
+                fileName is "." or ".." ||
+                fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            {
+                throw new InvalidDataException("Enter a pose filename, not a path.");
+            }
+
+            if (!fileName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+                fileName += ".json";
+
+            var studioPath = Path.Combine(@"C:\StudioData\Definitions\Robot", fileName);
+            var gamePath = Path.Combine(@"C:\CatoriData\Definitions\Robot", fileName);
+
+            filePath = File.Exists(studioPath) ? studioPath : gamePath;
+            using var poseFile = JsonDocument.Parse(File.ReadAllText(filePath));
+            string jsonText = File.ReadAllText(filePath);
+            steps = GenericJsonSerializer.Deserialize<RobotPoseSteps>(jsonText);
+
+            RunRobotSteps();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
+            JsonException or ArgumentException or InvalidOperationException or InvalidDataException)
+        {
+            var message = $"Robot pose '{filePath ?? fileName ?? "(no filename)"}': {ex.Message}";
+            Trace.TraceError(message);
+            PosePlaybackError?.Invoke(message);
+        }
     }
 }

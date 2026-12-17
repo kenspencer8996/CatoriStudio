@@ -177,11 +177,20 @@ public partial class StudioRoomSharpDXUC
 
     private void Room_RightUp(object sender, MouseButtonEventArgs e)
     {
-        if (!IsEditing || UsesWorldEditing || Navigation.IsInside || Interaction.IsDrawing || (e.GetPosition(RoomViewport.Viewport) - contextStart).Length > 4)
+        if (!IsEditing || e.Handled || Navigation.IsInside || Interaction.IsDrawing || (e.GetPosition(RoomViewport.Viewport) - contextStart).Length > 4)
         {
             return;
         }
         var pointer = e.GetPosition(RoomViewport.Viewport);
+        if (UsesWorldEditing && NativeWorldEditor is { } native)
+        {
+            var nearest = RoomViewport.Viewport.FindHits(pointer).OrderBy(hit => hit.Distance).FirstOrDefault();
+            if (native.Models.FindHit(nearest?.ModelHit) is not null)
+            {
+                return;
+            }
+            native.Models.Select(null);
+        }
         if (!ComponentInteraction.Begin(pointer, true))
         {
             Components.Select(null);
@@ -195,6 +204,7 @@ public partial class StudioRoomSharpDXUC
             return;
         }
         var menu = (ContextMenu)FindResource("RoomObjectMenu");
+        e.Handled = true;
         menu.PlacementTarget = RoomViewport;
         Dispatcher.BeginInvoke(() => menu.IsOpen = true, System.Windows.Threading.DispatcherPriority.Input);
     }

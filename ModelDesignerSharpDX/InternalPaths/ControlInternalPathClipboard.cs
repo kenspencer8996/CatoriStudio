@@ -6,6 +6,15 @@ public static class ControlInternalPathClipboard
     {
         foreach (var path in paths)
         {
+            foreach (var frame in ModelDesignerSharpDX.Services.WorldPathStartAction.Frames(path).Where(frame => frame.Action == ModelDesignerSharpDX.Services.WorldPathStartAction.Name))
+            {
+                if (frame.StartPathId is not Guid startId || !pathIds.TryGetValue(startId, out var newStart)
+                    || !models.ContainsKey(frame.TargetInstanceId))
+                {
+                    throw new ArgumentException("Copy the Start path keyframe's target control and its path together.");
+                }
+                frame.StartPathId = newStart;
+            }
             if (path.NextPathId is Guid nextPath) path.NextPathId = pathIds.TryGetValue(nextPath, out var newNext) ? newNext : throw new ArgumentException("Copy the complete connected route.");
             if (path.RouteSet is { } set)
                 foreach (var route in set.Routes)

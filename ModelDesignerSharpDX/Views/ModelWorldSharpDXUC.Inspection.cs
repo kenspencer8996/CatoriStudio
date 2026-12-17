@@ -132,8 +132,8 @@ public partial class ModelWorldSharpDXUC
         {
             return;
         }
-        var selected = EditorViewer.Viewport.FindHits(pointer).OrderBy(hit => hit.Distance)
-            .Select(hit => Models.FindHit(hit.ModelHit)).FirstOrDefault(model => model is not null);
+        var nearest = EditorViewer.Viewport.FindHits(pointer).OrderBy(hit => hit.Distance).FirstOrDefault();
+        var selected = Models.FindHit(nearest?.ModelHit);
         if (selected is null)
         {
             return;

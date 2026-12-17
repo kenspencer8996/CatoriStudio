@@ -12,7 +12,7 @@ public static class ControlInternalPathActionValidation
         }
         foreach (var frame in plan.SelectMany(step => step.Path.Keyframes))
         {
-            KeyframeCommands.Validate(world.GetControl(frame.TargetInstanceId == Guid.Empty ? ownerId : frame.TargetInstanceId), KeyframeCommands.Read(frame.Json));
+            WorldModelActionCatalog.Validate(world.GetControl(frame.TargetInstanceId == Guid.Empty ? ownerId : frame.TargetInstanceId), new[] { frame });
         }
     }
 }

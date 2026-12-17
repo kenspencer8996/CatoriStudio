@@ -29,6 +29,10 @@ public static class ControlInternalPathCodeGenerator
             {
                 output.AppendLine("            new ModelDesignerSharpDX.Models.WorldPathKeyframe");
                 output.AppendLine("            {");
+                if (frame.StartPathId is Guid startPathId)
+                {
+                    output.AppendLine("                StartPathId = " + Id(startPathId) + ",");
+                }
                 output.AppendLine("                TargetInstanceId = " + Id(frame.TargetInstanceId) + ",");
                 output.AppendLine("                PositionPercent = " + Number(frame.PositionPercent) + ",");
                 output.AppendLine("                Action = " + Literal(frame.Action) + ",");

@@ -7,6 +7,51 @@
     xmlns:h="http://helix-toolkit.org/wpf/SharpDX"
     MouseDown="UserControl_MouseDown" PreviewKeyDown="World_ActionZoneKeyDown">
     <UserControl.Resources>
+        <h:LineGeometryModel3D x:Key="WorldSelectionOutlineLines" Color="Gold" Thickness="2.5" IsHitTestVisible="False" />
+        <h:TopMostGroup3D x:Key="WorldSelectionHighlights" EnableTopMost="True" IsHitTestVisible="False" Visibility="Collapsed">
+            <StaticResource ResourceKey="WorldSelectionOutlineLines" />
+        </h:TopMostGroup3D>
+        <Style x:Key="WorldPathComboStyle" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="Black" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="MaxDropDownHeight" Value="280" />
+        </Style>
+        <Style x:Key="WorldActionItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="Black" />
+            <Setter Property="Background" Value="White" />
+            <Style.Triggers>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}" />
+                    <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="WorldActionComboStyle" TargetType="ComboBox" BasedOn="{StaticResource WorldPathComboStyle}">
+            <Setter Property="ItemContainerStyle" Value="{StaticResource WorldActionItemStyle}" />
+            <Setter Property="ItemTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="WorldSelectedKeyframeTargetStyle" TargetType="ComboBox" BasedOn="{StaticResource WorldPathComboStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                    <Setter Property="IsEnabled" Value="False" />
+                    <Setter Property="ToolTip" Value="Add an action keyframe with + above, then select its row to edit it." />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="WorldSelectedKeyframeActionStyle" TargetType="ComboBox" BasedOn="{StaticResource WorldActionComboStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                    <Setter Property="IsEnabled" Value="False" />
+                    <Setter Property="ToolTip" Value="Add an action keyframe with + above, then select its row to edit it." />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <local:IgnoreEmptyActionSelectionConverter x:Key="IgnoreEmptyActionSelection"/>
         <h:GroupModel3D x:Key="ActionZoneVisuals">
             <h:LineGeometryModel3D Color="Cyan" Thickness="2" IsHitTestVisible="False" />
@@ -18,6 +63,8 @@
             <h:LineGeometryModel3D x:Name="WorldSizeBounds" Color="Gold" Thickness="2" IsHitTestVisible="False" />
         </h:GroupModel3D>
         <ContextMenu x:Key="WorldObjectMenu" x:Name="WorldObjectContextMenu">
+            <MenuItem x:Name="WorldObjectPropertiesMenuItem" Header="Properties…" Click="WorldProperties_Click" />
+            <Separator />
             <MenuItem x:Name="WorldContextMoveX" Header="Move on X" Tag="X" Click="ContextMove_Click" />
             <MenuItem x:Name="WorldContextMoveY" Header="Move on Y" Tag="Y" Click="ContextMove_Click" />
             <MenuItem x:Name="WorldContextMoveZ" Header="Move on Z" Tag="Z" Click="ContextMove_Click" />
@@ -103,6 +150,9 @@
             <h:PointGeometryModel3D x:Name="WorldPathDots" Color="Orange" Size="8,8" IsHitTestVisible="False" />
             <h:PointGeometryModel3D x:Name="WorldKeyframeDots" Color="LimeGreen" Size="14,14" IsHitTestVisible="False" />
         </h:GroupModel3D>
+        <h:TopMostGroup3D x:Key="WorldPathSelectionVisuals" EnableTopMost="True">
+            <h:LineGeometryModel3D x:Name="WorldSelectedPathHighlight" Color="Gold" Thickness="6" IsHitTestVisible="False" />
+        </h:TopMostGroup3D>
         <ToolTip x:Key="WorldPathJointToolTipResource" x:Name="WorldJointPercentageToolTip" Placement="Mouse" StaysOpen="True">
             <TextBlock />
         </ToolTip>
@@ -133,6 +183,45 @@
                         <Button x:Name="AddWorldConveyorButton" Style="{StaticResource WorldImageButton}" Click="AddWorldConveyor_Click" ToolTip="Add conveyor">
                             <Image Source="/ModelDesignerSharpDX;component/Images/Industrial Conveyor Belt Add Icon.png" Width="40" Height="36" />
                         </Button>
+ <Button x:Name="AddCnc3DPrinterButton" Style="{StaticResource WorldImageButton}" Click="AddCnc3DPrinterButton_Click" ToolTip="Add Cnc3DPrinter">
+     <Image x:Name="Cnc3DPrinterButtonImage"  Width="40" Height="36" />
+ </Button>
+                        <Button x:Name="AddCncLathe3DButton" Style="{StaticResource WorldImageButton}" Click="AddCncLathe3DButton_Click" ToolTip="Add CncLathe3D">
+     <Image x:Name="CncLathe3DButtonImage"  Width="40" Height="36" />
+ </Button>
+                        <Button x:Name="AddCncMillingMachine3DButton" Style="{StaticResource WorldImageButton}" Click="AddCncMillingMachine3DButton_Click" ToolTip="Add CncMillingMachine3D">
+     <Image x:Name="CncMillingMachine3DButtonImage"  Width="40" Height="36" />
+ </Button>
+                        <Button x:Name="AddDeliveryTruck3DButton" Style="{StaticResource WorldImageButton}" Click="AddDeliveryTruck3DButton_Click" ToolTip="Add DeliveryTruck3D">
+     <Image x:Name="DeliveryTruck3DButtonImage"  Width="40" Height="36" />
+ </Button>
+                        <Button x:Name="AddForklift3DButton" Style="{StaticResource WorldImageButton}" Click="AddForklift3DButton_Click" ToolTip="Add Forklift3D">
+     <Image x:Name="Forklift3DButtonImage"  Width="40" Height="36" />
+ </Button>
+                       
+ <Button x:Name="AddPallet3DButton" Style="{StaticResource WorldImageButton}" Click="AddPallet3DButton_Click" ToolTip="Add Pallet3D">
+     <Image x:Name="Pallet3DButtonImage"  Width="40" Height="36" />
+ </Button>
+ <Button x:Name="AddFilamentSpool3DButton" Style="{StaticResource WorldImageButton}" Click="AddFilamentSpool3DButton_Click" ToolTip="Add FilamentSpool3D">
+     <Image x:Name="FilamentSpool3DButtonImage"  Width="40" Height="36" />
+ </Button>
+                       
+
+ <Button x:Name="AddCurvedConveyor3DButton" Style="{StaticResource WorldImageButton}" Click="AddCurvedConveyor3DButton_Click" ToolTip="Add CurvedConveyor3D">
+     <Image x:Name="CurvedConveyor3DButtonImage"  Width="40" Height="36" />
+ </Button>
+                       
+
+ <Button x:Name="AddConveyorOffloader3DButton" Style="{StaticResource WorldImageButton}" Click="AddConveyorOffloader3DButton_Click" ToolTip="Add ConveyorOffloader3D">
+     <Image x:Name="ConveyorOffloader3DButtonImage"  Width="40" Height="36" />
+ </Button>
+                       
+
+ <Button x:Name="AddSnowGlobe3DButton" Style="{StaticResource WorldImageButton}" Click="AddSnowGlobe3DButton_Click" ToolTip="Add SnowGlobe3D">
+     <Image x:Name="SnowGlobe3DButtonImage"  Width="40" Height="36" />
+ </Button>
+                       
+
                         <Button x:Name="AddRolling3dRobotButton" Style="{StaticResource WorldImageButton}" Click="AddRolling3dRobot_Click" ToolTip="Add rolling robot">
                             <Image Source="/ModelDesignerSharpDX;component/Images/Friendly Rolling Robot Add Icon.png" Width="40" Height="36" />
                         </Button>
@@ -168,6 +257,12 @@
                         </Button>
                         <Button x:Name="AddWorldModelButton" Style="{StaticResource WorldImageButton}" Click="AddWorldModel_Click" ToolTip="Add an independent GLB or OBJ instance">
                             <Image Source="/ModelDesignerSharpDX;component/Images/world.png" Width="40" Height="36" />
+                        </Button>
+                        <Button x:Name="WorldAttachmentPointsButton" x:FieldModifier="public" Style="{StaticResource WorldImageButton}" Width="Auto" Click="WorldAttachmentPoints_Click" ToolTip="Edit local attachment points for the selected model">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="32" Height="32" />
+                                <TextBlock Text="Attachment points" Foreground="White" VerticalAlignment="Center" Margin="5,0" />
+                            </StackPanel>
                         </Button>
                         <Button x:Name="SaveNamedGroupButton" Style="{StaticResource WorldImageButton}" Click="SaveObjectGroup_Click" ToolTip="Save selected objects as a named group">
                             <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="40" Height="36" />
@@ -238,8 +333,8 @@
             <Border.RenderTransform>
                 <TranslateTransform x:Name="WorldPathsPanelOffset" />
             </Border.RenderTransform>
-            <ScrollViewer x:Name="WorldPathsScrollViewer" VerticalScrollBarVisibility="Auto">
-                <StackPanel>
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Top">
                     <Thumb x:Name="WorldPathsPanelDragHandle" Height="28" Cursor="SizeAll" DragDelta="WorldPathsPanel_DragDelta" ToolTip="Drag to move the Paths panel">
                         <Thumb.Template>
                             <ControlTemplate TargetType="Thumb">
@@ -275,95 +370,144 @@
                             <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="28" Height="28" />
                         </Button>
                     </WrapPanel>
-                    <WrapPanel><Button Content="Pan view" Click="WorldPathPan_Click" Padding="6" Margin="0,4"/><Button Content="Lift path above lots" Click="WorldLiftPath_Click" Padding="6" Margin="5,4" ToolTip="Raise points below lot paving; preserve XY coordinates"/></WrapPanel>
+                    <WrapPanel>
+                        <Button x:Name="WorldPathPanButton" Content="Pan view" Click="WorldPathPan_Click" Padding="6" Margin="0,4" />
+                        <Button x:Name="WorldLiftPathButton" Content="Lift path above lots" Click="WorldLiftPath_Click" Padding="6" Margin="5,4" ToolTip="Raise points below lot paving; preserve XY coordinates" />
+                    </WrapPanel>
                     <Button x:Name="WorldRouteDesignerButton" Content="Connections / route sets…" Click="WorldRouteDesigner_Click" ToolTip="Open a path-only map to connect paths and alternate between named routes" Margin="0,6" Padding="8,6"/>
                     <ComboBox x:Name="WorldPathSelector" DisplayMemberPath="Name" SelectionChanged="WorldPath_SelectionChanged" Margin="0,4" />
-                    <StackPanel x:Name="WorldPathDetails">
-                        <TextBlock Text="Path name" Foreground="White" />
-                        <TextBox x:Name="WorldPathNameTextBox" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
-                        <WrapPanel Margin="0,4">
-                            <TextBlock Text="Path color" Foreground="White" VerticalAlignment="Center" />
-                            <ComboBox x:Name="WorldPathColorSelector" IsEditable="True" Width="135" Margin="6,0" Text="{Binding Color, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" ToolTip="Choose a color or type a color name or #RRGGBB.">
-                                <ComboBoxItem x:Name="WorldPathColorBlueItem" Content="DeepSkyBlue" />
-                                <ComboBoxItem x:Name="WorldPathColorYellowItem" Content="Yellow" />
-                                <ComboBoxItem x:Name="WorldPathColorRedItem" Content="Red" />
-                                <ComboBoxItem x:Name="WorldPathColorLimeItem" Content="Lime" />
-                                <ComboBoxItem x:Name="WorldPathColorMagentaItem" Content="Magenta" />
-                                <ComboBoxItem x:Name="WorldPathColorWhiteItem" Content="White" />
-                            </ComboBox>
-                            <Rectangle Width="20" Height="20" Fill="{Binding Color}" Stroke="White" />
-                        </WrapPanel>
-                        <TextBlock x:Name="WorldPathTargetLabel" Text="Model to animate" Foreground="White" Margin="0,4,0,0" />
-                        <ComboBox x:Name="WorldPathTargetSelector" SelectionChanged="WorldTargetAction_SelectionChanged" DisplayMemberPath="Name" SelectedValuePath="InstanceId" SelectedValue="{Binding TargetInstanceId}" />
-                        <WrapPanel Margin="0,4">
-                            <TextBlock Text="Seconds" Foreground="White" VerticalAlignment="Center" />
-                            <TextBox x:Name="WorldPathDurationTextBox" Width="70" Margin="6,0" Text="{Binding Seconds, ValidatesOnExceptions=True}" />
-                            <CheckBox x:Name="WorldPathAlignCheckBox" Content="Follow direction and slope" Foreground="White" IsChecked="{Binding AlignToPath}" />
-                        </WrapPanel>
-                        <WrapPanel Margin="0,4">
-                            <TextBlock Text="Drawing height (Z)" Foreground="White" VerticalAlignment="Center" />
-                            <TextBox x:Name="WorldPathHeightTextBox" Text="0" Width="80" Margin="6,0" />
-                            <TextBlock Text="Drag axis" Foreground="White" VerticalAlignment="Center" />
-                            <ComboBox x:Name="WorldPathPointAxisSelector" SelectedIndex="0" SelectedValuePath="Content" SelectionChanged="PathPointAxis_SelectionChanged" Width="75" Margin="6,0">
-                                <ComboBoxItem x:Name="WorldPathPointAutoOption" Content="Auto" />
-                                <ComboBoxItem x:Name="WorldPathPointXYOption" Content="XY" />
-                                <ComboBoxItem x:Name="WorldPathPointXZOption" Content="XZ" />
-                                <ComboBoxItem x:Name="WorldPathPointYZOption" Content="YZ" />
-                                <ComboBoxItem x:Name="WorldPathPointZOption" Content="Z" />
-                            </ComboBox>
-                        </WrapPanel>
-                        <TextBlock Text="Left-click to draw; right-click to finish. Orange points drag in XY from above/below and XZ or YZ from side views, so height and length can both change. Choose XY, XZ, YZ or Z for constraints. Ctrl-drag edits an overlapping action marker. The grid edits exact coordinates." Foreground="LightSkyBlue" TextWrapping="Wrap" Margin="0,4" />
-                        <DataGrid x:Name="WorldPathPointsGrid" Height="150" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single" SelectionChanged="WorldPathPoint_SelectionChanged">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="X" Binding="{Binding X, ValidatesOnExceptions=True}" Width="*" />
-                                <DataGridTextColumn Header="Y" Binding="{Binding Y, ValidatesOnExceptions=True}" Width="*" />
-                                <DataGridTextColumn Header="Altitude Z" Binding="{Binding Z, ValidatesOnExceptions=True}" Width="*" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                        <WrapPanel>
-                            <Button x:Name="WorldDeletePointButton" Style="{StaticResource WorldImageButton}" Click="WorldDeletePoint_Click" ToolTip="Delete selected point">
-                                <Image Source="/ModelDesignerSharpDX;component/Images/world-delete.png" Width="28" Height="28" />
-                            </Button>
-                            <Button x:Name="WorldPointUpButton" Style="{StaticResource WorldImageButton}" Click="WorldPointUp_Click" ToolTip="Move point earlier in the path">
-                                <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="28" Height="28" />
-                            </Button>
-                        </WrapPanel>
-                        <TextBlock Text="Keyframes: choose Action target, then Select action. Angle and Seconds configure robot joints and other actions." Foreground="LightSkyBlue" TextWrapping="Wrap" Margin="0,6"/>
-                        <TextBlock Text="Keyframes: position is percent of the complete path" Foreground="White" Margin="0,6" />
-                        <TextBlock Text="Green points are keyframes. Hover for percent, action and duration; drag along the line to move; right-click to remove. For overlapping actions, select the action in the grid or right-click picker first." Foreground="LightGreen" TextWrapping="Wrap" Margin="0,4" />
-                        <CheckBox x:Name="WorldShowKeyframeParametersCheck" Content="Show action parameters (advanced)" Foreground="White" Checked="WorldKeyframeParameters_Changed" Unchecked="WorldKeyframeParameters_Changed" ToolTip="Optional JSON parameters for actions requiring extra values" Margin="0,4" />
-                        <TextBlock Text="Selected keyframe target" Foreground="White"/>
-                        <ComboBox x:Name="WorldSelectedKeyframeTarget" ItemsSource="{Binding ItemsSource,ElementName=WorldPathTargetSelector}" DisplayMemberPath="Name" SelectedValuePath="InstanceId" DataContext="{Binding SelectedItem,ElementName=WorldPathKeyframesGrid}" SelectedValue="{Binding TargetInstanceId,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
-                        <TextBlock Text="Selected keyframe action" Foreground="White"/>
-                        <ComboBox x:Name="WorldSelectedKeyframeAction" DataContext="{Binding SelectedItem,ElementName=WorldPathKeyframesGrid}" ItemsSource="{Binding AvailableActions}" SelectedItem="{Binding Action,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged,Converter={StaticResource IgnoreEmptyActionSelection}}" Margin="0,4"/>
-                        <DataGrid x:Name="WorldPathKeyframesGrid" SelectionChanged="WorldKeyframe_SelectionChanged" Height="150" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="%" Binding="{Binding PositionPercent, ValidatesOnExceptions=True}" Width="50" />
-                                <DataGridTemplateColumn x:Name="WorldKeyframeActionColumn" Header="Select action" Width="*" MinWidth="170">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <ComboBox x:Name="WorldKeyframeActionSelector" ItemsSource="{Binding AvailableActions}" SelectedItem="{Binding Action, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, Converter={StaticResource IgnoreEmptyActionSelection}}" MinWidth="160" ToolTip="Select an action supported by this keyframe's control" />
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridComboBoxColumn x:Name="WorldKeyframeTargetColumn" Header="Action target" DisplayMemberPath="Name" SelectedValuePath="InstanceId" SelectedValueBinding="{Binding TargetInstanceId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="140" />
-                                <DataGridTextColumn Header="Angle" Binding="{Binding Angle, ValidatesOnExceptions=True}" Width="65" />
-                                <DataGridTextColumn Header="Seconds" Binding="{Binding Duration, ValidatesOnExceptions=True}" Width="65" />
-                                <DataGridTextColumn x:Name="WorldKeyframeParametersColumn" Header="Parameters (JSON)" Binding="{Binding ParametersJson, ValidatesOnExceptions=True}" Width="220" Visibility="Collapsed" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                        <WrapPanel>
-                            <Button x:Name="WorldAddKeyframeButton" Style="{StaticResource WorldImageButton}" Click="WorldAddKeyframe_Click" ToolTip="Add action">
-                                <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="28" Height="28" />
-                            </Button>
-                            <Button x:Name="WorldDeleteKeyframeButton" Style="{StaticResource WorldImageButton}" Click="WorldDeleteKeyframe_Click" ToolTip="Delete selected keyframe">
-                                <Image Source="/ModelDesignerSharpDX;component/Images/world-delete.png" Width="28" Height="28" />
-                            </Button>
-                        </WrapPanel>
-                    </StackPanel>
                 </StackPanel>
-            </ScrollViewer>
+                <Grid x:Name="WorldPathDetails">
+                    <TabControl x:Name="WorldPathEditorTabs" Background="Transparent" BorderBrush="#607080" SelectedIndex="0">
+                        <TabItem x:Name="WorldPathSettingsTab" Header="Paths" Foreground="Black">
+                            <ScrollViewer x:Name="WorldPathsScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Margin="6">
+                                    <TextBlock Text="Path name" Foreground="White" />
+                                    <TextBox x:Name="WorldPathNameTextBox" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
+                                    <WrapPanel Margin="0,4">
+                                        <TextBlock Text="Path color" Foreground="White" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="WorldPathColorSelector" IsEditable="True" Width="135" Margin="6,0" Text="{Binding Color, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" ToolTip="Choose a color or type a color name or #RRGGBB.">
+                                            <ComboBoxItem x:Name="WorldPathColorBlueItem" Content="DeepSkyBlue" />
+                                            <ComboBoxItem x:Name="WorldPathColorYellowItem" Content="Yellow" />
+                                            <ComboBoxItem x:Name="WorldPathColorRedItem" Content="Red" />
+                                            <ComboBoxItem x:Name="WorldPathColorLimeItem" Content="Lime" />
+                                            <ComboBoxItem x:Name="WorldPathColorMagentaItem" Content="Magenta" />
+                                            <ComboBoxItem x:Name="WorldPathColorWhiteItem" Content="White" />
+                                        </ComboBox>
+                                        <Rectangle Width="20" Height="20" Fill="{Binding Color}" Stroke="White" />
+                                    </WrapPanel>
+                                    <TextBlock x:Name="WorldPathTargetLabel" Text="Model to animate" Foreground="White" Margin="0,4,0,0" />
+                                    <ComboBox x:Name="WorldPathTargetSelector" SelectionChanged="WorldTargetAction_SelectionChanged" DisplayMemberPath="Name" SelectedValuePath="InstanceId" SelectedValue="{Binding TargetInstanceId}" />
+                                    <WrapPanel Margin="0,4">
+                                        <TextBlock Text="Seconds" Foreground="White" VerticalAlignment="Center" />
+                                        <TextBox x:Name="WorldPathDurationTextBox" Width="70" Margin="6,0" Text="{Binding Seconds, ValidatesOnExceptions=True}" />
+                                        <CheckBox x:Name="WorldPathAlignCheckBox" Content="Follow direction and slope" Foreground="White" IsChecked="{Binding AlignToPath}" />
+                                    </WrapPanel>
+                                    <WrapPanel Margin="0,4">
+                                        <TextBlock Text="Drawing height (Z)" Foreground="White" VerticalAlignment="Center" />
+                                        <TextBox x:Name="WorldPathHeightTextBox" Text="0" Width="80" Margin="6,0" />
+                                        <TextBlock Text="Drag axis" Foreground="White" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="WorldPathPointAxisSelector" SelectedIndex="0" SelectedValuePath="Content" SelectionChanged="PathPointAxis_SelectionChanged" Width="75" Margin="6,0">
+                                            <ComboBoxItem x:Name="WorldPathPointAutoOption" Content="Auto" />
+                                            <ComboBoxItem x:Name="WorldPathPointXYOption" Content="XY" />
+                                            <ComboBoxItem x:Name="WorldPathPointXZOption" Content="XZ" />
+                                            <ComboBoxItem x:Name="WorldPathPointYZOption" Content="YZ" />
+                                            <ComboBoxItem x:Name="WorldPathPointZOption" Content="Z" />
+                                        </ComboBox>
+                                    </WrapPanel>
+                                    <TextBlock Text="Left-click to draw; right-click to finish. Orange points drag in XY from above/below and XZ or YZ from side views, so height and length can both change. Choose XY, XZ, YZ or Z for constraints. Ctrl-drag edits an overlapping action marker. The grid edits exact coordinates." Foreground="LightSkyBlue" TextWrapping="Wrap" Margin="0,4" />
+                                    <DataGrid x:Name="WorldPathPointsGrid" Height="150" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single" SelectionChanged="WorldPathPoint_SelectionChanged">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="X" Binding="{Binding X, ValidatesOnExceptions=True}" Width="*" />
+                                            <DataGridTextColumn Header="Y" Binding="{Binding Y, ValidatesOnExceptions=True}" Width="*" />
+                                            <DataGridTextColumn Header="Altitude Z" Binding="{Binding Z, ValidatesOnExceptions=True}" Width="*" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <WrapPanel>
+                                        <Button x:Name="WorldDeletePointButton" Style="{StaticResource WorldImageButton}" Click="WorldDeletePoint_Click" ToolTip="Delete selected point">
+                                            <Image Source="/ModelDesignerSharpDX;component/Images/world-delete.png" Width="28" Height="28" />
+                                        </Button>
+                                        <Button x:Name="WorldPointUpButton" Style="{StaticResource WorldImageButton}" Click="WorldPointUp_Click" ToolTip="Move point earlier in the path">
+                                            <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="28" Height="28" />
+                                        </Button>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+                        <TabItem x:Name="WorldPathKeyframesTab" Header="Keyframes" Foreground="Black">
+                            <ScrollViewer x:Name="WorldKeyframesScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Margin="6">
+                                    <TextBlock Text="Available model actions" Foreground="White" Margin="0,4,0,0" />
+                                    <DockPanel>
+                                        <Button x:Name="WorldAddAvailableActionButton" DockPanel.Dock="Right" Style="{StaticResource WorldImageButton}" Click="WorldAddAvailableAction_Click" ToolTip="Add the selected action as a keyframe">
+                                            <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="28" Height="28" />
+                                        </Button>
+                                        <ComboBox x:Name="WorldAvailableActionSelector" Style="{StaticResource WorldActionComboStyle}" VerticalAlignment="Center" MinWidth="150" ToolTip="Actions exposed by this path's model; choose one and click Add action" />
+                                    </DockPanel>
+                                    <TextBlock Text="Choose an action and click + to add a keyframe. For numeric actions, Angle is the value (fork height is in feet)." Foreground="LightSkyBlue" TextWrapping="Wrap" Margin="0,4" />
+                                    <TextBlock Text="Keyframes: choose Action target, then Select action. Angle and Seconds configure robot joints and other actions." Foreground="LightSkyBlue" TextWrapping="Wrap" Margin="0,6"/>
+                                    <TextBlock Text="Keyframes: position is percent of the complete path" Foreground="White" TextWrapping="Wrap" Margin="0,6" />
+                                    <TextBlock Text="Green points are keyframes. Hover for percent, action and duration; drag along the line to move; right-click to remove. For overlapping actions, select the action in the grid or right-click picker first." Foreground="LightGreen" TextWrapping="Wrap" Margin="0,4" />
+                                    <CheckBox x:Name="WorldShowKeyframeParametersCheck" Content="Show action parameters (advanced)" Foreground="White" Checked="WorldKeyframeParameters_Changed" Unchecked="WorldKeyframeParameters_Changed" ToolTip="Optional JSON parameters for actions requiring extra values" Margin="0,4" />
+                                    <TextBlock Text="New keyframe target" Foreground="White" />
+                                    <ComboBox x:Name="WorldSelectedKeyframeTarget" Style="{StaticResource WorldPathComboStyle}" DisplayMemberPath="Name" IsSynchronizedWithCurrentItem="False" SelectionChanged="WorldKeyframeComposerTarget_Changed" Margin="0,4" />
+                                    <TextBlock Text="New keyframe action" Foreground="White" />
+                                    <ComboBox x:Name="WorldSelectedKeyframeAction" SelectionChanged="WorldKeyframeComposerAction_Changed" Style="{StaticResource WorldActionComboStyle}" IsSynchronizedWithCurrentItem="False" Margin="0,4" />
+                                    <StackPanel x:Name="WorldStartPathPanel" Visibility="Collapsed" Margin="0,4">
+                                        <TextBlock Text="Path to start" Foreground="White" />
+                                        <ComboBox x:Name="WorldStartPathSelector" DisplayMemberPath="Name" Style="{StaticResource WorldPathComboStyle}" ToolTip="A path assigned to the selected control. It starts at Travel % while this path continues." />
+                                        <TextBlock Text="Assign the second path to this control on the Paths tab first. Use Connections / route sets to continue the same control." Foreground="LightSkyBlue" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <WrapPanel Margin="0,4">
+                                        <TextBlock Text="Travel %" Foreground="White" VerticalAlignment="Center" />
+                                        <TextBox x:Name="WorldNewKeyframePercentTextBox" Text="0" Width="70" Margin="6,0" ToolTip="Position along this path: 0 is the start; 100 is the end" />
+                                        <Button x:Name="WorldAddComposedKeyframeButton" Style="{StaticResource WorldImageButton}" Width="Auto" Click="WorldAddComposedKeyframe_Click" ToolTip="Add the chosen target, action and travel percentage to this path">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="20" Height="20" />
+                                                <TextBlock Text="Add keyframe" Foreground="White" VerticalAlignment="Center" Margin="5,0" />
+                                            </StackPanel>
+                                        </Button>
+                                        <TextBlock Text="0 = start, 100 = end" Foreground="LightSkyBlue" VerticalAlignment="Center" />
+                                    </WrapPanel>
+                                    <TextBlock Text="Choose a target, action and Travel %, then click Add keyframe. The action must appear in the table before it will play." Foreground="LightSkyBlue" TextWrapping="Wrap" Margin="0,4" />
+                                    <TextBlock Text="Only the selected control's keyframes are shown below. Switch the target above to edit another control's actions." Foreground="LightSkyBlue" TextWrapping="Wrap" Margin="0,4" />
+                                    <DataGrid x:Name="WorldPathKeyframesGrid" SelectionChanged="WorldKeyframe_SelectionChanged" Height="150" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Travel %" Binding="{Binding PositionPercent, ValidatesOnExceptions=True}" Width="80" />
+                                            <DataGridTemplateColumn x:Name="WorldKeyframeActionColumn" Header="Select action" Width="*" MinWidth="170">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <ComboBox x:Name="WorldKeyframeActionSelector" Style="{StaticResource WorldActionComboStyle}" ItemsSource="{Binding AvailableActions}" SelectedItem="{Binding Action, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, Converter={StaticResource IgnoreEmptyActionSelection}}" MinWidth="160" ToolTip="Select an action supported by this keyframe's control" />
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridComboBoxColumn x:Name="WorldKeyframeTargetColumn" Header="Action target" DisplayMemberPath="Name" SelectedValuePath="InstanceId" SelectedValueBinding="{Binding TargetInstanceId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="140" />
+                                            <DataGridComboBoxColumn x:Name="WorldKeyframeStartPathColumn" Header="Path to start" DisplayMemberPath="Name" SelectedValuePath="PathId" SelectedValueBinding="{Binding StartPathId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="170" />
+                                            <DataGridTextColumn Header="Angle" Binding="{Binding Angle, ValidatesOnExceptions=True}" Width="65" />
+                                            <DataGridTextColumn Header="Seconds" Binding="{Binding Duration, ValidatesOnExceptions=True}" Width="65" />
+                                            <DataGridTextColumn x:Name="WorldKeyframeParametersColumn" Header="Parameters (JSON)" Binding="{Binding ParametersJson, ValidatesOnExceptions=True}" Width="220" Visibility="Collapsed" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <WrapPanel>
+                                        <Button x:Name="WorldAddKeyframeButton" Style="{StaticResource WorldImageButton}" Click="WorldAddKeyframe_Click" ToolTip="Add action">
+                                            <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="28" Height="28" />
+                                        </Button>
+                                        <Button x:Name="WorldDeleteKeyframeButton" Style="{StaticResource WorldImageButton}" Click="WorldDeleteKeyframe_Click" ToolTip="Delete selected keyframe">
+                                            <Image Source="/ModelDesignerSharpDX;component/Images/world-delete.png" Width="28" Height="28" />
+                                        </Button>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+            </DockPanel>
         </Border>
         <TextBlock x:Name="WorldStatusText" Text="3D world" Foreground="White" Background="#B020242A" Padding="8" Margin="12" HorizontalAlignment="Left" VerticalAlignment="Bottom" IsHitTestVisible="False" />
     </Grid>
 </UserControl>
+
+
+
+
+

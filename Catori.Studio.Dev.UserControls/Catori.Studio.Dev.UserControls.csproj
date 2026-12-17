@@ -121,9 +121,9 @@
     <Content Include="KeyframeRuntime\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="..\ModelDesignerSharpDX\**\*" Exclude="..\ModelDesignerSharpDX\bin\**;..\ModelDesignerSharpDX\obj\**" Link="ModelRuntime\ModelDesignerSharpDX\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\RoomDesignerSharpDX\**\*" Exclude="..\RoomDesignerSharpDX\bin\**;..\RoomDesignerSharpDX\obj\**" Link="ModelRuntime\RoomDesignerSharpDX\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\CatoriUCLibrary\Views\Room3D\**\*" Link="ModelRuntime\CatoriUCLibrary\Views\Room3D\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\ModelDesignerSharpDX\**\*" Exclude="..\ModelDesignerSharpDX\bin\**;..\ModelDesignerSharpDX\obj\**" Link="ModelRuntime\ModelDesignerSharpDX\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
+    <Content Include="..\RoomDesignerSharpDX\**\*" Exclude="..\RoomDesignerSharpDX\bin\**;..\RoomDesignerSharpDX\obj\**" Link="ModelRuntime\RoomDesignerSharpDX\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
+    <Content Include="..\CatoriUCLibrary\Views\Room3D\**\*" Link="ModelRuntime\CatoriUCLibrary\Views\Room3D\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
   </ItemGroup>
   <ItemGroup>
     <Content Remove="..\ModelDesignerSharpDX\Controls\DeliveryDrone3D.cs" />
@@ -132,7 +132,7 @@
     <Content Remove="..\ModelDesignerSharpDX\Views\ModelWorldSharpDXUC.Paths.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="..\CatoriInterfaces\Parts\**\*.cs" Link="ModelRuntime\CatoriInterfaces\Parts\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\CatoriInterfaces\Parts\**\*.cs" Link="ModelRuntime\CatoriInterfaces\Parts\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
   </ItemGroup>
 </Project>
 

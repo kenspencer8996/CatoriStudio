@@ -9,6 +9,11 @@ public partial class ModelWorldSharpDXUC
   int count=Services.WorldSurfacePathDrawing.LiftAboveLots(path,Models);
   WorldStatusText.Text=$"Raised {count} path points above lot paving; XY positions retained. Save the view to keep the change.";
  }
+ public bool SelectPath(Guid pathId)
+ {
+  var path=Paths.Items.FirstOrDefault(p=>p.PathId==pathId);if(path is null)return false;
+  WorldPathSelector.SelectedItem=path;return true;
+ }
  private void WorldRouteDesigner_Click(object sender,RoutedEventArgs e)
  {
   try

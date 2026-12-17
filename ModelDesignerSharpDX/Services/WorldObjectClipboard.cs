@@ -79,6 +79,7 @@ public static class WorldObjectClipboard
             model.AttachmentTransform = WorldAttachment.Write(shifted);
             model.ParentInstanceId = ids.GetValueOrDefault(model.ParentInstanceId);
             model.InstanceId = ids[oldId];
+            model.AttachmentPoints = AttachmentPointDocument.Copy(model.AttachmentPoints, true);
             model.Name += " copy";
             model.X += 2;
             model.Y += 2;
@@ -128,7 +129,7 @@ public static class WorldObjectClipboard
         {
             foreach (var model in data.Models)
             {
-                world.Models.Add(model);
+                world.Models.Add(model, true, false);
                 added.Add(model.InstanceId);
             }
             foreach (var path in data.Paths)

@@ -25,6 +25,8 @@ public sealed class WorldPathPlayer : Animatable, IDisposable
     public double Seconds => path.Seconds;
     public double PathLength => distances[^1];
     public string PathName => path.Name;
+    public Guid TargetInstanceId => path.TargetInstanceId;
+    public Guid PathId => path.PathId;
     public event Action? ProgressChanged;
     public WorldPathPlayer(ModelInstanceControl target, WorldPathDefinition path, Action<double>? keyframes)
         : this(target, path, keyframes, null)
@@ -45,10 +47,10 @@ public sealed class WorldPathPlayer : Animatable, IDisposable
         for (int index = 1; index < points.Length; index++)
         {
             distances[index] = distances[index - 1] + (points[index] - points[index - 1]).Length;
-            if (!path.IsPause && distances[index] <= distances[index - 1])
-            {
-                throw new ArgumentException("Adjacent path points must be different.");
-            }
+            //if (!path.IsPause && distances[index] <= distances[index - 1])
+            //{
+            //    throw new ArgumentException("Adjacent path points must be different.");
+            //}
         }
         if (path.IsPause && (points.Any(point => (point - points[0]).Length > .000001)
             || !double.IsFinite(path.PauseDirectionX + path.PauseDirectionY + path.PauseDirectionZ)

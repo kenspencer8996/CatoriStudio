@@ -18,6 +18,22 @@ public sealed class ModelInstanceControl : GroupModel3D, IKeyframeAnimatable
         attachmentVisible = visible;
         ApplyTransform();
     }
+	 public Cnc3DPrinter cnc3DPrinter;
+	 public CncLathe3D cncLathe3D;
+	 public CncMillingMachine3D cncMillingMachine3D;
+	 public DeliveryTruck3D deliveryTruck3D;
+	 public Forklift3D forklift3D;
+
+	 public Pallet3D pallet3D;
+
+	 public FilamentSpool3D filamentSpool3D;
+
+	 public CurvedConveyor3D curvedConveyor3D;
+
+	 public ConveyorOffloader3D conveyorOffloader3D;
+
+	 public SnowGlobe3D snowGlobe3D;
+
     public WorldModelInstance Definition { get; }
     public ModelBackground Asset { get; } = null!;
     public AirlinerModel3D? Airliner { get; }
@@ -45,6 +61,77 @@ public sealed class ModelInstanceControl : GroupModel3D, IKeyframeAnimatable
             Children.Add(Airliner);
             LocalBounds = new Rect3D(-72, -66, -20, 144, 132, 50);
         }
+        //InsertNewWidgetsHere
+
+else if (definition.ModelPath ==  SnowGlobe3D.AssetReference)
+{
+   snowGlobe3D = new  SnowGlobe3D();
+    Children.Add(snowGlobe3D);
+    LocalBounds = snowGlobe3D.LocalBounds;
+}
+
+
+else if (definition.ModelPath ==  ConveyorOffloader3D.AssetReference)
+{
+   conveyorOffloader3D = new  ConveyorOffloader3D();
+    Children.Add(conveyorOffloader3D);
+    LocalBounds = conveyorOffloader3D.LocalBounds;
+}
+
+
+else if (definition.ModelPath ==  CurvedConveyor3D.AssetReference)
+{
+   curvedConveyor3D = new  CurvedConveyor3D();
+    Children.Add(curvedConveyor3D);
+    LocalBounds = curvedConveyor3D.LocalBounds;
+}
+
+
+else if (definition.ModelPath ==  FilamentSpool3D.AssetReference)
+{
+   filamentSpool3D = new  FilamentSpool3D();
+    Children.Add(filamentSpool3D);
+    LocalBounds = filamentSpool3D.LocalBounds;
+}
+
+
+else if (definition.ModelPath ==  Pallet3D.AssetReference)
+{
+   pallet3D = new  Pallet3D();
+    Children.Add(pallet3D);
+    LocalBounds = pallet3D.LocalBounds;
+}
+
+else if (definition.ModelPath ==  Cnc3DPrinter.AssetReference)
+{
+   cnc3DPrinter = new  Cnc3DPrinter();
+    Children.Add(cnc3DPrinter);
+    LocalBounds = cnc3DPrinter.LocalBounds;
+}
+else if (definition.ModelPath ==  CncLathe3D.AssetReference)
+{
+   cncLathe3D = new  CncLathe3D();
+    Children.Add(cncLathe3D);
+    LocalBounds = cncLathe3D.LocalBounds;
+}
+else if (definition.ModelPath ==  CncMillingMachine3D.AssetReference)
+{
+   cncMillingMachine3D = new  CncMillingMachine3D();
+    Children.Add(cncMillingMachine3D);
+    LocalBounds = cncMillingMachine3D.LocalBounds;
+}
+else if (definition.ModelPath ==  DeliveryTruck3D.AssetReference)
+{
+   deliveryTruck3D = new  DeliveryTruck3D();
+    Children.Add(deliveryTruck3D);
+    LocalBounds = deliveryTruck3D.LocalBounds;
+}
+else if (definition.ModelPath ==  Forklift3D.AssetReference)
+{
+   forklift3D = new  Forklift3D();
+    Children.Add(forklift3D);
+    LocalBounds = forklift3D.LocalBounds;
+}
         else if (definition.ModelPath == ConveyorWithRollers.AssetReference)
         {
             ConveyorWithRollers conveyor = new ConveyorWithRollers();
@@ -160,7 +247,10 @@ public sealed class ModelInstanceControl : GroupModel3D, IKeyframeAnimatable
                 continue;
             }
             var control = Children.OfType<IKeyframeAnimatable>()
-                .First(item => item.GetActions().Contains(command.Action, StringComparer.OrdinalIgnoreCase));
+              .First(item => item.GetActions()
+                  .Select(KeyframeCommands.GetActionName)
+                  .Contains(command.Action, StringComparer.OrdinalIgnoreCase));
+
             control.ExecuteKeyframe(command.Json);
         }
     }
@@ -169,9 +259,11 @@ public sealed class ModelInstanceControl : GroupModel3D, IKeyframeAnimatable
     {
         var result = LocalTransform();
         result.Children.RemoveAt(result.Children.Count - 1);
-        result.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(0, 1, 0), -pitch), Pivot));
-        result.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(0, 0, 1), heading), Pivot));
-        result.Children.Add(new TranslateTransform3D(position.X - Pivot.X, position.Y - Pivot.Y, position.Z - Pivot.Z));
+        var anchor = Children.OfType<IWorldPathAnchor>().FirstOrDefault()?.GetPathAnchor(Pivot) ?? Pivot;
+        var transformedAnchor = result.Transform(anchor);
+        result.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(0, 1, 0), -pitch), transformedAnchor));
+        result.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(0, 0, 1), heading), transformedAnchor));
+        result.Children.Add(new TranslateTransform3D(position.X - transformedAnchor.X, position.Y - transformedAnchor.Y, position.Z - transformedAnchor.Z));
         result.Children.Add(new MatrixTransform3D(AttachmentFrame));
         Transform = result;
         PoseChanged?.Invoke(Definition.InstanceId);
@@ -195,3 +287,9 @@ public sealed class ModelInstanceControl : GroupModel3D, IKeyframeAnimatable
         return result;
     }
 }
+
+
+
+
+
+

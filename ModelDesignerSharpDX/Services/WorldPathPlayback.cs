@@ -19,6 +19,7 @@ public sealed class WorldPathPlayback : IDisposable
         private set;
     }
     public WorldPathPlayer? Current => players.FirstOrDefault() ?? connected.FirstOrDefault()?.Current;
+    public IReadOnlyList<WorldPathPlayer> ActivePaths => players.Concat(connected.Select(program => program.Current).OfType<WorldPathPlayer>()).ToArray();
     public event Action<ControlInternalPathLogEntry>? Logged;
     public event Action? Changed;
     public Func<WorldPathDefinition, Action<double>>? KeyframeRunnerFactory {
@@ -36,19 +37,49 @@ public sealed class WorldPathPlayback : IDisposable
     }
     public void Play(WorldPathDefinition definition)
     {
+        if (definition.TargetInstanceId == Guid.Empty)
+        {
+            throw new InvalidOperationException("Assign a world model to path '" + definition.Name + "' before playback.");
+        }
         PlayAll(new[] { definition });
     }
     public void PlayAll(IEnumerable<WorldPathDefinition> definitions)
     {
+        PlayCore(definitions, false);
+    }
+    public void StartPath(Guid pathId, Guid targetId)
+    {
+        var available = PathResolver?.Invoke() ?? throw new InvalidOperationException("No path collection is configured.");
+        var path = available.SingleOrDefault(item => item.PathId == pathId)
+            ?? throw new ArgumentException("The keyframe's selected path no longer exists.");
+        if (path.TargetInstanceId != targetId || targetId == Guid.Empty)
+        {
+            throw new ArgumentException("The selected path must be assigned to the keyframe target.");
+        }
+        if (players.Any(player => player.TargetInstanceId == targetId) || connected.Any(player => player.TravelerId == targetId))
+        {
+            throw new InvalidOperationException("That model already has an active path. Stop playback before starting another route for it.");
+        }
+        PlayCore(new[] { path }, true);
+    }
+    private void PlayCore(IEnumerable<WorldPathDefinition> definitions, bool append)
+    {
+        bool retainPause = append && ActivePaths.Count > 0 && ActivePaths.All(player => player.IsPaused);
         var requested = definitions.ToArray();
         var available = PathResolver?.Invoke() ?? requested;
-        var all = WorldPathSerialization.Read(WorldPathSerialization.Write(available.Where(path => !requested.Any(item => item.PathId == path.PathId)).Concat(requested)));
+        var roots = WorldPlaybackSelection.Roots(requested, available);
+        var scope = WorldPlaybackSelection.Scope(roots, available);
+        var all = WorldPathSerialization.Read(WorldPathSerialization.Write(scope));
         WorldPathProgram.RefreshConnections(models, all);
         WorldPathProgram.Validate(models, all);
-        var continuations = requested.Where(path => path.InternalTraversal is not null).Select(path => path.InternalTraversal!.ResumePathId).ToHashSet();
-        if (requested.Length > 1) continuations.UnionWith(WorldRouteProgram.TemplateIds(all));
-        var paths = requested.Where(path => !continuations.Contains(path.PathId)).Select(path => all.Single(item => item.PathId == path.PathId))
-            .Where(path => path.TargetInstanceId != Guid.Empty || path.StreetInstanceId is null && path.OwnerInstanceId is null).ToList();
+        WorldPathStartProgram.Validate(models, all);
+        foreach (var id in all.SelectMany(WorldPathStartAction.References).Distinct())
+        {
+            var future = all.Single(path => path.PathId == id);
+            var validation = new WorldPathPlayer(models.GetControl(future.TargetInstanceId), future, KeyframeRunnerFactory?.Invoke(future));
+            validation.Dispose(false);
+        }
+        var paths = roots.Select(path => all.Single(item => item.PathId == path.PathId)).ToList();
         if (paths.Count == 0)
         {
             throw new InvalidOperationException("Create a 3D path and assign a world model first.");
@@ -94,7 +125,11 @@ public sealed class WorldPathPlayback : IDisposable
             }
             prepared.Add(new WorldPathPlayer(target, path, KeyframeRunnerFactory?.Invoke(path)) { TargetWorld = models });
         }
-        Stop();
+        if (!append)
+        {
+            Stop();
+        }
+        var previousActionTargets = actionTargets.ToHashSet();
         foreach (var path in paths.Where(path => path.ActionTargetInstanceId != Guid.Empty))
         {
             actionTargets.Add(path.ActionTargetInstanceId);
@@ -103,23 +138,37 @@ public sealed class WorldPathPlayback : IDisposable
         {
             actionTargets.Add(frame.TargetInstanceId);
         }
-        foreach (var id in actionTargets)
+        foreach (var id in actionTargets.Except(previousActionTargets))
         {
             models.GetControl(id).Actions.Reset();
         }
-        ExecutionId = Guid.NewGuid();
+        if (!append)
+        {
+            ExecutionId = Guid.NewGuid();
+        }
         connected.AddRange(preparedConnected);
-        foreach (var program in connected)
+        players.AddRange(prepared);
+        foreach (var program in preparedConnected)
         {
             program.Changed += Notify;
             program.Logged += ForwardLog;
             program.Play();
         }
-        players.AddRange(prepared);
-        foreach (var player in players)
+        foreach (var player in prepared)
         {
             player.ProgressChanged += Notify;
             player.Play();
+        }
+        if (retainPause)
+        {
+            foreach (var player in prepared)
+            {
+                player.Pause();
+            }
+            foreach (var program in preparedConnected)
+            {
+                program.Pause();
+            }
         }
         IsUpdatingRouteSelection = true;
         try { foreach (var rotate in rotations) rotate(); } finally { IsUpdatingRouteSelection = false; }
@@ -131,11 +180,13 @@ public sealed class WorldPathPlayback : IDisposable
     }
     public void AdvanceTime(double seconds)
     {
-        foreach (var program in connected)
+        var activePrograms = connected.ToArray();
+        var activePlayers = players.ToArray();
+        foreach (var program in activePrograms)
         {
             program.AdvanceTime(seconds);
         }
-        foreach (var player in players)
+        foreach (var player in activePlayers)
         {
             player.AdvanceTime(seconds);
         }
@@ -161,11 +212,11 @@ public sealed class WorldPathPlayback : IDisposable
     }
     public void Pause()
     {
-        foreach (var program in connected)
+        foreach (var program in connected.ToArray())
         {
             program.Pause();
         }
-        foreach (var player in players)
+        foreach (var player in players.ToArray())
         {
             player.Pause();
         }
@@ -177,11 +228,11 @@ public sealed class WorldPathPlayback : IDisposable
     }
     public void Resume()
     {
-        foreach (var program in connected)
+        foreach (var program in connected.ToArray())
         {
             program.Resume();
         }
-        foreach (var player in players)
+        foreach (var player in players.ToArray())
         {
             player.Resume();
         }
@@ -193,11 +244,11 @@ public sealed class WorldPathPlayback : IDisposable
     }
     public void Step(double distance)
     {
-        foreach (var program in connected)
+        foreach (var program in connected.ToArray())
         {
             program.Step(distance);
         }
-        foreach (var player in players)
+        foreach (var player in players.ToArray())
         {
             player.Step(distance);
         }
@@ -209,7 +260,7 @@ public sealed class WorldPathPlayback : IDisposable
     }
     public void Stop()
     {
-        foreach (var program in connected)
+        foreach (var program in connected.ToArray())
         {
             program.Changed -= Notify;
             program.Logged -= ForwardLog;
@@ -217,7 +268,7 @@ public sealed class WorldPathPlayback : IDisposable
         }
         connected.Clear();
         ExecutionId = Guid.Empty;
-        foreach (var player in players)
+        foreach (var player in players.ToArray())
         {
             player.ProgressChanged -= Notify;
             player.Dispose();

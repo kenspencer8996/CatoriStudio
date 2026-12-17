@@ -29,6 +29,7 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
     public WorldPathDefinition? SelectedWorldPath => SelectedPath ?? Paths.Items.FirstOrDefault();
     private bool drawingPath;
     private LineGeometryModel3D pathLine = null!;
+    private LineGeometryModel3D selectedPathHighlight = null!;
     private GroupModel3D otherPaths = null!;
     private string otherPathsStamp = "";
     private PointGeometryModel3D pathDots = null!;
@@ -47,7 +48,21 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
             FitWorld();
             hasFramedWorld = true;
         }
+        LoadImagesToButtons();
         UpdateAutoPathMode();
+    }
+    private void LoadImagesToButtons()
+    {
+        Cnc3DPrinterButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "Cnc3DPrinter.png"));
+CncLathe3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "CncLathe3D.png"));
+CncMillingMachine3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "CncMillingMachine3D.png"));
+DeliveryTruck3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "DeliveryTruck3D.png"));
+Forklift3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "Forklift3D.png"));
+        Pallet3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "Pallet3D.png"));
+        FilamentSpool3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "FilamentSpool3D.png"));
+        CurvedConveyor3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "CurvedConveyor3D.png"));
+        ConveyorOffloader3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "ConveyorOffloader3D.png"));
+        SnowGlobe3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "SnowGlobe3D.png"));
     }
     public ModelWorld Models { get; private set; } = null!;
     public ModelWorldInteraction Interaction { get; private set; } = null!;
@@ -98,6 +113,7 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
         Buildings = new ModelDesignerSharpDX.Controllers.WorldBuildingController(this);
         Streets = new ModelDesignerSharpDX.Controllers.WorldStreetController(this);
         ObjectSelection = new ModelDesignerSharpDX.Controllers.WorldObjectSelectionController(this);
+        InitializeSelectionHighlights();
         Arrangement = new ModelDesignerSharpDX.Controllers.WorldArrangementController(this);
         OwnedPaths = new ModelDesignerSharpDX.Controllers.WorldOwnedPathController(this);
         PathInteractions = new ModelDesignerSharpDX.Controllers.WorldPathInteractionController(this);
@@ -138,6 +154,7 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
     }
     private void UpdateHandles()
     {
+        RefreshSelectionHighlights();
         if (Models.Selected is not { IsVisible: true } selected || !IsEditing || !AllowModelManipulation)
         {
             handles.Visibility = Visibility.Collapsed;
@@ -247,6 +264,12 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
         {
             return;
         }
+        if (!drawingPath && e.ChangedButton == MouseButton.Left
+            && ObjectSelection.TrySelect(e.GetPosition(EditorViewer.Viewport), Keyboard.Modifiers))
+        {
+            e.Handled = true;
+            return;
+        }
         if (Interaction.BeginHandle(e.GetPosition(EditorViewer.Viewport), WorldAxisComboBox.SelectedValue as string ?? "XY"))
         {
             Playback.Stop();
@@ -322,6 +345,7 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
         OwnedPaths.Dispose();
         System.Windows.Media.CompositionTarget.Rendering -= PathCamera_Rendering;
         DetachEditorContext();
+        selectionHighlights.Dispose();
         Paths.Dispose();
         WorldViewer.Dispose();
     }
@@ -350,6 +374,7 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
     private void InitializePaths()
     {
         Playback = new WorldPathPlayback(Models, this);
+        Playback.Changed += RefreshSelectionHighlights;
         Playback.PathResolver = () => Paths.Items.ToArray();
         Parts = new ModelDesignerSharpDX.Parts.Part3DWorld(this);
         Parts.Changed += () => PartsChanged?.Invoke();
@@ -364,8 +389,16 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
         pathDots = (PointGeometryModel3D)visual.Children[1];
         keyframeDots = (PointGeometryModel3D)visual.Children[2];
         EditorViewer.AddObject(visual);
+        var selectionVisual = (TopMostGroup3D)FindResource("WorldPathSelectionVisuals");
+        selectedPathHighlight = (LineGeometryModel3D)selectionVisual.Children[0];
+        EditorViewer.AddObject(selectionVisual);
         WorldPathSelector.ItemsSource = Paths.Items;
-        WorldPathTargetSelector.ItemsSource = Models.Items;
+        WorldPathTargetSelector.ItemsSource = new System.Windows.Data.ListCollectionView(Models.Items)
+        {
+            Filter = item => item is WorldModelInstance model
+                && !StreetDocument.IsStreet(model.ModelPath)
+                && !IndustrialLotDocument.IsLot(model.ModelPath)
+        };
         Paths.Changed += PathsChanged;
         Models.Changed += StopForModelEdit;
     }
@@ -417,8 +450,7 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
     }
     public void ExecuteKeyframeAction(Guid modelId, string json)
     {
-        CatoriInterfaces.IKeyframeAnimatable target = Models.GetControl(modelId);
-        target.ExecuteKeyframe(json);
+        ModelDesignerSharpDX.Controllers.WorldKeyframeExecutionController.Execute(this, modelId, json);
     }
     private void PathsChanged()
     {
@@ -458,6 +490,8 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
         }
         pathLine.Color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(SelectedPath?.Color ?? "DeepSkyBlue");
         pathLine.Geometry = lines.ToLineGeometry3D();
+        selectedPathHighlight.Geometry = pathLine.Geometry;
+        selectedPathHighlight.Visibility = IsEditing && positions.Length >= 2 ? Visibility.Visible : Visibility.Collapsed;
         pathDots.Geometry = new PointGeometry3D { Positions = new(positions) };
         RefreshKeyframeMarkers();
     }
@@ -505,7 +539,84 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
             SourceYUp = false
         }, 6);
     }
-    private void AddRobotButton_Click(object sender, RoutedEventArgs e)
+private void AddCnc3DPrinterButton_Click(object sender, RoutedEventArgs e)
+{
+    new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+    {
+        Name = "Cnc3DPrinter",
+        ModelPath = Cnc3DPrinter.AssetReference,
+        SourceYUp = false
+    }, 6);
+}private void AddCncLathe3DButton_Click(object sender, RoutedEventArgs e)
+{
+    new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+    {
+        Name = "CncLathe3D",
+        ModelPath = CncLathe3D.AssetReference,
+        SourceYUp = false
+    }, 6);
+}private void AddCncMillingMachine3DButton_Click(object sender, RoutedEventArgs e)
+{
+    new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+    {
+        Name = "CncMillingMachine3D",
+        ModelPath = CncMillingMachine3D.AssetReference,
+        SourceYUp = false
+    }, 6);
+}private void AddDeliveryTruck3DButton_Click(object sender, RoutedEventArgs e)
+{
+    new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+    {
+        Name = "DeliveryTruck3D",
+        ModelPath = DeliveryTruck3D.AssetReference,
+        SourceYUp = false
+    }, 6);
+}private void AddForklift3DButton_Click(object sender, RoutedEventArgs e)
+    {
+        new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+        {
+            Name = "Forklift3D",
+            ModelPath = Forklift3D.AssetReference,
+            SourceYUp = false
+        }, 6);
+    }
+private void AddFilamentSpool3DButton_Click(object sender, RoutedEventArgs e)
+{
+    new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+    {
+        Name = "FilamentSpool3D",
+        ModelPath = FilamentSpool3D.AssetReference,
+        SourceYUp = false
+    }, 6);
+}
+private void AddCurvedConveyor3DButton_Click(object sender, RoutedEventArgs e)
+{
+    new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+    {
+        Name = "CurvedConveyor3D",
+        ModelPath = CurvedConveyor3D.AssetReference,
+        SourceYUp = false
+    }, 6);
+}
+private void AddConveyorOffloader3DButton_Click(object sender, RoutedEventArgs e)
+{
+    new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+    {
+        Name = "ConveyorOffloader3D",
+        ModelPath = ConveyorOffloader3D.AssetReference,
+        SourceYUp = false
+    }, 6);
+}
+private void AddSnowGlobe3DButton_Click(object sender, RoutedEventArgs e)
+{
+    new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+    {
+        Name = "SnowGlobe3D",
+        ModelPath = SnowGlobe3D.AssetReference,
+        SourceYUp = false
+    }, 6);
+}
+   private void AddRobotButton_Click(object sender, RoutedEventArgs e)
     {
         new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
         {
@@ -572,7 +683,6 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
         WorldPathDetails.DataContext = SelectedPath;
         WorldPathDetails.IsEnabled = IsEditing && SelectedPath is not null;
         WorldPathPointsGrid.ItemsSource = SelectedPath?.Points;
-        WorldPathKeyframesGrid.ItemsSource = SelectedPath?.Keyframes;
         RefreshActionChoices();
         RefreshPathVisuals();
         UpdateAutoPathMode();
@@ -616,32 +726,7 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
     }
     private void WorldPlayPath_Click(object sender, RoutedEventArgs e)
     {
-        try
-        {
-            drawingPath = false;
-            EditorViewer.Viewport.Cursor = null;
-            WorldPathPointsGrid.CommitEdit(DataGridEditingUnit.Row, true);
-            WorldPathKeyframesGrid.CommitEdit(DataGridEditingUnit.Row, true);
-            if (SelectedPath is not { } path)
-            {
-                throw new InvalidOperationException("Select a path first.");
-            }
-            startingPlayback = true;
-            try
-            {
-                WorldPathDetails.Focus();
-                Playback.Play(path);
-            }
-            finally
-            {
-                startingPlayback = false;
-            }
-            WorldStatusText.Text = "Playing " + path.Name;
-        }
-        catch (Exception exception)
-        {
-            WorldStatusText.Text = exception.Message;
-        }
+        StartPathPlayback(false);
     }
     private void WorldPausePath_Click(object sender, RoutedEventArgs e)
     {
@@ -680,21 +765,7 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
     }
     private void WorldAddKeyframe_Click(object sender, RoutedEventArgs e)
     {
-        if (SelectedPath is { } path)
-        {
-            Guid actionTarget = path.ActionTargetInstanceId == Guid.Empty ? path.TargetInstanceId : path.ActionTargetInstanceId;
-            var model = Models.Items.FirstOrDefault(item => item.InstanceId == actionTarget);
-            var actions = WorldModelActionCatalog.Actions(model is null ? null : Models.GetControl(model.InstanceId));
-            if (actions.Count == 0)
-            {
-                WorldStatusText.Text = "Assign an animatable target before adding keyframes.";
-                return;
-            }
-            var frame = new WorldPathKeyframe { Action = actions[0], TargetInstanceId = actionTarget };
-            path.Keyframes.Add(frame);
-            WorldPathKeyframesGrid.SelectedItem = frame;
-            WorldStatusText.Text = "Added action for " + model!.Name + ".";
-        }
+        KeyframeActions.Composer.Add(this, SelectedPath);
     }
     private void WorldDeleteKeyframe_Click(object sender, RoutedEventArgs e)
     {
@@ -711,3 +782,8 @@ public partial class ModelWorldSharpDXUC : UserControl, IDisposable
     {
     }
 }
+
+
+
+
+

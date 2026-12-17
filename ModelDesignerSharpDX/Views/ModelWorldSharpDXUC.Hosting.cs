@@ -90,6 +90,7 @@ public partial class ModelWorldSharpDXUC
         PathInteractions.Bind();
         Interaction = new ModelWorldInteraction(EditorViewer.Viewport, Models);
         EditorViewer.AddObject(handles);
+        selectionHighlights.Attach(EditorViewer);
         Interaction.Handles = handles;
         WorldModelsGrid.ItemsSource = Models.Items;
         InitializePaths();
@@ -129,12 +130,15 @@ public partial class ModelWorldSharpDXUC
         Models.TransformChanged -= UpdateHandles;
         Models.Changed -= StopForModelEdit;
         Parts.Dispose();
+        Playback.Changed -= RefreshSelectionHighlights;
         Playback.Dispose();
         InternalPaths.Dispose();
         Interaction.End();
         Models.Dispose();
+        selectionHighlights.Detach(EditorViewer);
         EditorViewer.RemoveObject(handles);
         EditorViewer.RemoveObject((HelixToolkit.Wpf.SharpDX.GroupModel3D)FindResource("WorldPathVisuals"));
+        EditorViewer.RemoveObject((HelixToolkit.Wpf.SharpDX.TopMostGroup3D)FindResource("WorldPathSelectionVisuals"));
         EditorViewer.RemoveObject((HelixToolkit.Wpf.SharpDX.GroupModel3D)FindResource("WorldInspectionVisuals"));
     }
 }

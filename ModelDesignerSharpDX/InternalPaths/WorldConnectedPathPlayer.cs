@@ -57,7 +57,7 @@ public sealed class WorldConnectedPathPlayer : IDisposable
             foreach (var frame in path.Keyframes)
             {
                 Guid target = frame.TargetInstanceId == Guid.Empty ? path.EffectiveActionTargetInstanceId : frame.TargetInstanceId;
-                KeyframeCommands.Validate(world.GetControl(target), KeyframeCommands.Read(frame.Json));
+                WorldModelActionCatalog.Validate(world.GetControl(target), new[] { frame });
                 actionTargets.Add(target);
             }
             if (path.InternalTraversal is { } link)

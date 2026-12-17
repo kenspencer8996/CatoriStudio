@@ -41,7 +41,7 @@ public partial class MainWindow : Window
         if (System.IO.File.Exists(settigsFilePath))
         {
             string json = System.IO.File.ReadAllText(settigsFilePath);
-            var settings = JsonSerialier.Deserialize<AppSettings>(json);
+            var settings = GenericJsonSerializer.Deserialize<AppSettings>(json);
             if (settings != null)
             {
                 GlobalUsercontrolItems.AppSettings.LastFileName = settings.LastFileName;
@@ -83,7 +83,7 @@ public partial class MainWindow : Window
         GlobalMainItems.AppSettings.LastFileName = GlobalUsercontrolItems.AppSettings.LastFileName;
         GlobalMainItems.AppSettings.LastItemType = GlobalUsercontrolItems.AppSettings.LastItemType;
 
-        string? json = JsonSerialier.Serialize(GlobalMainItems.AppSettings);
+        string? json = GenericJsonSerializer.Serialize(GlobalMainItems.AppSettings);
         if (json != null)
             System.IO.File.WriteAllText(settigsFilePath, json);
     }

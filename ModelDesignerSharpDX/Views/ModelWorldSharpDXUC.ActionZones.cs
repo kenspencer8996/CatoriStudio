@@ -77,6 +77,7 @@ public partial class ModelWorldSharpDXUC
     public string SavePathsAndActionZones()
     {
         CommitPathEdits();
-        return ModelDesignerSharpDX.Parts.Part3DSceneDocument.Write(ModelDesignerSharpDX.InternalPaths.ControlInternalPathSceneDocument.Write(ActionZoneDocument.WriteWorld(WorldPathSerialization.Write(Paths.Items), ActionZones.Items, Models.Items.Where(model => model.IsAvatar).Select(model => model.InstanceId)), Models.Items), Parts.Capture(), Models.Items);
+        string json = ModelDesignerSharpDX.Parts.Part3DSceneDocument.Write(ModelDesignerSharpDX.InternalPaths.ControlInternalPathSceneDocument.Write(ActionZoneDocument.WriteWorld(WorldPathSerialization.Write(Paths.Items), ActionZones.Items, Models.Items.Where(model => model.IsAvatar).Select(model => model.InstanceId)), Models.Items), Parts.Capture(), Models.Items);
+        return AttachmentPointSceneDocument.Write(json, Models.Items);
     }
 }

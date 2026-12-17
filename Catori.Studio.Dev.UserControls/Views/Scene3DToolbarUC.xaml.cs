@@ -200,67 +200,161 @@ public partial class Scene3DToolbarUC : UserControl
             {
                 throw new InvalidOperationException("Exit Room before editing the scene.");
             }
-            switch (command)
-            {
-                case "AddRoom":
-                    var roomSettings = ReadRoomSettings();
-                    scene.Editor.AddVisual(RoomVisualCatalog.RoomType);
-                    scene.Editor.ConfigureSelectedRoom(roomSettings);
-                    break;
-                case "ApplyRoom":
-                    scene.Editor.ConfigureSelectedRoom(ReadRoomSettings());
-                    break;
-                case "EnterRoom":
-                    scene.EnterRoom();
-                    Tools3DStatusText.Text = "Inside room: WASD to move, right-drag to look. Exit Room or Escape restores the Design Mode camera.";
-                    return;
-                case "ExitRoom":
-                    scene.ExitRoom();
-                    Tools3DStatusText.Text = "Design Mode camera restored.";
-                    return;
-                case "LoadShelf":
-                    var shelfPicker = new OpenFileDialog { Title = "Load merchandise onto selected shelf", Filter = "Wavefront OBJ (*.obj)|*.obj", CheckFileExists = true };
-                    if (shelfPicker.ShowDialog(Window.GetWindow(this)) == true)
-                    {
-                        scene.Editor.LoadShelfItem(shelfPicker.FileName, Child3DYUpCheckBox.IsChecked == true, Shelf3DLevelComboBox.SelectedIndex);
-                    }
-                    break;
-                case "Add":
-                    var picker = new OpenFileDialog { Title = "Add a child OBJ model", Filter = "Wavefront OBJ (*.obj)|*.obj", CheckFileExists = true };
-                    if (picker.ShowDialog(Window.GetWindow(this)) == true)
-                    {
-                        scene.Editor.AddModel(picker.FileName, Child3DYUpCheckBox.IsChecked == true);
-                    }
-                    break;
-                case "Line":
-                    scene.Interaction.Begin(Drawing3DNameTextBox.Text, false, DurationSeconds(), 0);
-                    break;
-                case "Hotspot":
-                    long target = (Hotspot3DTargetSceneComboBox.SelectedItem as ViewSceneEntity)?.LayoutSceneId ?? throw new InvalidOperationException("Choose the scene the hotspot should open.");
-                    scene.Interaction.Begin(Drawing3DNameTextBox.Text, true, 5, target);
-                    break;
-                case "Assign":
-                    scene.Editor.Assign(scene.Editor.SelectedModel ?? throw new InvalidOperationException("Select a child model."), Named3DLineComboBox.SelectedItem as RoomNamedLine ?? throw new InvalidOperationException("Choose a line."));
-                    break;
-                case "Run":
-                    var child = scene.Editor.SelectedModel ?? throw new InvalidOperationException("Select an assigned child model.");
-                    var assigned = scene.Editor.Lines.SingleOrDefault(line => line.Id == child.LineId) ?? throw new InvalidOperationException("Assign the child to a line first.");
-                    scene.Editor.SetDuration(assigned, DurationSeconds());
-                    scene.Editor.Run(child);
-                    break;
-                case "Stop":
-                    scene.Editor.Stop();
-                    break;
-                case "Remove":
-                    scene.Editor.RemoveSelected();
-                    break;
+            //switch (command)
+            //{
+                //case "AddRoom":
+                //    var roomSettings = ReadRoomSettings();
+                //    scene.Editor.AddVisual(RoomVisualCatalog.RoomType);
+                //    scene.Editor.ConfigureSelectedRoom(roomSettings);
+                //    break;
+                //case "ApplyRoom":
+                //    scene.Editor.ConfigureSelectedRoom(ReadRoomSettings());
+                //    break;
+                //case "EnterRoom":
+                //    scene.EnterRoom();
+                //    Tools3DStatusText.Text = "Inside room: WASD to move, right-drag to look. Exit Room or Escape restores the Design Mode camera.";
+                //    return;
+                //case "ExitRoom":
+                //    scene.ExitRoom();
+                //    Tools3DStatusText.Text = "Design Mode camera restored.";
+                //    return;
+                //case "LoadShelf":
+                //    var shelfPicker = new OpenFileDialog { Title = "Load merchandise onto selected shelf", Filter = "Wavefront OBJ (*.obj)|*.obj", CheckFileExists = true };
+                //    if (shelfPicker.ShowDialog(Window.GetWindow(this)) == true)
+                //    {
+                //        scene.Editor.LoadShelfItem(shelfPicker.FileName, Child3DYUpCheckBox.IsChecked == true, Shelf3DLevelComboBox.SelectedIndex);
+                //    }
+                //    break;
+                //case "Add":
+                    //var picker = new OpenFileDialog { Title = "Add a child OBJ model", Filter = "Wavefront OBJ (*.obj)|*.obj", CheckFileExists = true };
+                    //if (picker.ShowDialog(Window.GetWindow(this)) == true)
+                    //{
+                    //    scene.Editor.AddModel(picker.FileName, Child3DYUpCheckBox.IsChecked == true);
+                    //}
+                   // break;
+                //case "Line":
+                //    scene.Interaction.Begin(Drawing3DNameTextBox.Text, false, DurationSeconds(), 0);
+                //    break;
+                //case "Hotspot":
+                //    long target = (Hotspot3DTargetSceneComboBox.SelectedItem as ViewSceneEntity)?.LayoutSceneId ?? throw new InvalidOperationException("Choose the scene the hotspot should open.");
+                //    scene.Interaction.Begin(Drawing3DNameTextBox.Text, true, 5, target);
+                //    break;
+                //case "Assign":
+                //    scene.Editor.Assign(scene.Editor.SelectedModel ?? throw new InvalidOperationException("Select a child model."), Named3DLineComboBox.SelectedItem as RoomNamedLine ?? throw new InvalidOperationException("Choose a line."));
+                //    break;
+                //case "Run":
+                //    var child = scene.Editor.SelectedModel ?? throw new InvalidOperationException("Select an assigned child model.");
+                //    var assigned = scene.Editor.Lines.SingleOrDefault(line => line.Id == child.LineId) ?? throw new InvalidOperationException("Assign the child to a line first.");
+                //    scene.Editor.SetDuration(assigned, DurationSeconds());
+                //    scene.Editor.Run(child);
+                //    break;
+                //case "Stop":
+                //    scene.Editor.Stop();
+                //    break;
+                //case "Remove":
+                //    scene.Editor.RemoveSelected();
+                //    break;
             }
-            Tools3DStatusText.Text = "3D scene updated. Save stores child models, lines, assignments and hotspots.";
-        }
+        //    Tools3DStatusText.Text = "3D scene updated. Save stores child models, lines, assignments and hotspots.";
+        //}
         catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or System.IO.IOException)
         {
             Tools3DStatusText.Text = exception.Message;
         }
+    }
+
+    private void Apply3DRoomDoorButton_Click(object sender, RoutedEventArgs e)
+    {
+        //scene.Editor.ConfigureSelectedRoom(ReadRoomSettings());
+        //scene.Editor.ConfigureSelectedRoom(ReadRoomSettings());
+        var settings = ReadRoomSettings();
+        scene.Editor.ConfigureSelectedRoom(settings);
+
+    }
+
+    private void Add3DRoomButton_Click(object sender, RoutedEventArgs e)
+    {
+        var roomSettings = ReadRoomSettings();
+        scene.Editor.AddVisual(RoomVisualCatalog.RoomType);
+        scene.Editor.ConfigureSelectedRoom(roomSettings);
+
+    }
+
+    private void Load3DShelfItemButton_Click(object sender, RoutedEventArgs e)
+    {
+        var shelfPicker = new OpenFileDialog { Title = "Load merchandise onto selected shelf", Filter = "Wavefront OBJ (*.obj)|*.obj", CheckFileExists = true };
+        if (shelfPicker.ShowDialog(Window.GetWindow(this)) == true)
+        {
+            scene.Editor.LoadShelfItem(shelfPicker.FileName, Child3DYUpCheckBox.IsChecked == true, Shelf3DLevelComboBox.SelectedIndex);
+        }
+    }
+
+    private void Add3DChildButton_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new OpenFileDialog { Title = "Add a child OBJ model", Filter = "Wavefront OBJ (*.obj)|*.obj", CheckFileExists = true };
+        if (picker.ShowDialog(Window.GetWindow(this)) == true)
+        {
+            scene.Editor.AddModel(picker.FileName, Child3DYUpCheckBox.IsChecked == true);
+        }
+
+    }
+
+    private void Draw3DLineButton_Click(object sender, RoutedEventArgs e)
+    {
+        scene.Interaction.Begin(Drawing3DNameTextBox.Text, false, DurationSeconds(), 0);
+
+    }
+
+    private void Draw3DHotspotButton_Click(object sender, RoutedEventArgs e)
+    {
+        long target = (Hotspot3DTargetSceneComboBox.SelectedItem as ViewSceneEntity)?.LayoutSceneId ?? throw new InvalidOperationException("Choose the scene the hotspot should open.");
+        scene.Interaction.Begin(Drawing3DNameTextBox.Text, true, 5, target);
+
+    }
+
+    private void Assign3DLineButton_Click(object sender, RoutedEventArgs e)
+    {
+        scene.Editor.Assign(scene.Editor.SelectedModel ?? throw new InvalidOperationException("Select a child model."), Named3DLineComboBox.SelectedItem as RoomNamedLine ?? throw new InvalidOperationException("Choose a line."));
+    }
+
+    private void Run3DAnimationButton_Click(object sender, RoutedEventArgs e)
+    {
+        var child = scene.Editor.SelectedModel ?? throw new InvalidOperationException("Select an assigned child model.");
+        var assigned = scene.Editor.Lines.SingleOrDefault(line => line.Id == child.LineId) ?? throw new InvalidOperationException("Assign the child to a line first.");
+        scene.Editor.SetDuration(assigned, DurationSeconds());
+        scene.Editor.Run(child);
+
+    }
+
+    private void Stop3DAnimationButton_Click(object sender, RoutedEventArgs e)
+    {
+        scene.Editor.Stop();
+
+    }
+
+    private void Remove3DChildButton_Click(object sender, RoutedEventArgs e)
+    {
+        scene.Editor.RemoveSelected();
+    }
+
+    private void Enter3DRoomButton_Click(object sender, RoutedEventArgs e)
+    {
+        scene.EnterRoom();
+        Tools3DStatusText.Text = "Inside room: WASD to move, right-drag to look. Exit Room or Escape restores the Design Mode camera.";
+
+    }
+
+    private void Apply3DRoomButton_Click(object sender, RoutedEventArgs e)
+    {
+        scene.Editor.ConfigureSelectedRoom(ReadRoomSettings());
+
+    }
+
+    private void Exit3DRoomButton_Click(object sender, RoutedEventArgs e)
+    {
+        scene.ExitRoom();
+        Tools3DStatusText.Text = "Design Mode camera restored.";
+
     }
 }
 

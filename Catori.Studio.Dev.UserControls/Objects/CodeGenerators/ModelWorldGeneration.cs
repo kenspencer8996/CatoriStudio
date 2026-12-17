@@ -40,6 +40,7 @@ public static class ModelWorldGeneration
             return "";
         }
         var output = new StringBuilder();
+        var attachmentDefinitions = AttachmentPointSceneDocument.Read(view.WorldPathsJson);
         if (view.WorldModels.Any(model => model.InstanceId == Guid.Empty || model.ViewId != view.ViewId)
             || view.WorldModels.Select(model => model.InstanceId).Distinct().Count() != view.WorldModels.Count)
         {
@@ -60,6 +61,7 @@ public static class ModelWorldGeneration
             output.AppendLine("{");
             output.AppendLine("    InstanceId = new System.Guid(" + Literal(data.InstanceId.ToString()) + "),");
             output.Append(Part3DGeneration.ModelProperties(partModels.GetValueOrDefault(data.InstanceId)));
+            output.Append(AttachmentPointCodeGenerator.ModelProperties(attachmentDefinitions.GetValueOrDefault(data.InstanceId) ?? new ModelDesignerSharpDX.Models.AttachmentPointCollection()));
             output.AppendLine("    IsAvatar = " + (ActionZoneDocument.ReadAvatarIds(view.WorldPathsJson).Contains(data.InstanceId) ? "true" : "false") + ",");
             output.AppendLine("    Name = " + Literal(data.Name) + ",");
             output.AppendLine("    ModelPath = " + Literal(StreetDocument.IsStreet(data.ModelPath) ? StreetDocument.Encode(StreetDocument.Read(data.ModelPath)) : IndustrialLotDocument.IsLot(data.ModelPath) ? IndustrialLotDocument.Encode(IndustrialLotDocument.Read(data.ModelPath)) : BuildingDocument.IsBuilding(data.ModelPath) ? BuildingDocument.Encode(BuildingDocument.Read(data.ModelPath)) : airliner ? data.ModelPath : Path.GetFullPath(data.ModelPath)) + ",");

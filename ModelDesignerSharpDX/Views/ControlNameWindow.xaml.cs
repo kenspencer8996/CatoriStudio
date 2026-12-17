@@ -18,4 +18,9 @@ public partial class ControlNameWindow : Window
     {
         Controller.Save();
     }
+
+    private void ControlNameInput_LostFocus(object sender, RoutedEventArgs e)
+    {
+        ControlNameInput.Text = ControlNameInput.Text.Replace(" ", "_");
+    }
 }

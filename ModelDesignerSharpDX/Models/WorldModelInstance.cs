@@ -4,6 +4,42 @@ namespace ModelDesignerSharpDX.Models;
 
 public sealed class WorldModelInstance : INotifyPropertyChanged
 {
+    private AttachmentPointCollection attachmentPoints = new();
+
+    public WorldModelInstance()
+    {
+        attachmentPoints.Owner = this;
+        attachmentPoints.Changed += AttachmentPointsChanged;
+    }
+
+    public AttachmentPointCollection AttachmentPoints
+    {
+        get => attachmentPoints;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (ReferenceEquals(attachmentPoints, value))
+            {
+                return;
+            }
+            if (value.Owner is not null)
+            {
+                throw new ArgumentException("Models require independent attachment point collections.");
+            }
+            attachmentPoints.Changed -= AttachmentPointsChanged;
+            attachmentPoints.Owner = null;
+            attachmentPoints = value;
+            attachmentPoints.Owner = this;
+            attachmentPoints.Changed += AttachmentPointsChanged;
+            AttachmentPointsChanged();
+        }
+    }
+
+    private void AttachmentPointsChanged()
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AttachmentPoints)));
+    }
+
     public event PropertyChangedEventHandler? PropertyChanged;
     public Guid InstanceId { get; set; } = Guid.NewGuid();
     public Guid PartKey { get; set; }

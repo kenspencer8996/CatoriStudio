@@ -1,0 +1,110 @@
+<Window x:Class="ModelDesignerSharpDX.Views.AttachmentPointEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controllers="clr-namespace:ModelDesignerSharpDX.Controllers"
+        xmlns:local="clr-namespace:ModelDesignerSharpDX.Views"
+        xmlns:h="http://helix-toolkit.org/wpf/SharpDX"
+        Title="Attachment points" Width="1180" Height="800" MinWidth="850" MinHeight="600"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Loaded="Editor_Loaded" Closed="Editor_Closed" Background="#20262F" Foreground="White">
+    <Window.Resources>
+        <ContextMenu x:Key="AttachmentSurfaceContextMenu" x:Name="AttachmentSurfaceMenu">
+            <MenuItem x:Name="AttachmentSurfaceAddMenuItem" Header="Add attachment point here…" Click="SurfaceAdd_Click" />
+        </ContextMenu>
+
+            <h:PointGeometryModel3D x:Key="AttachmentPreviewDots" Color="Orange" Size="10,10" IsHitTestVisible="False" />
+            <h:PointGeometryModel3D x:Key="AttachmentPreviewSelectedDot" Color="Gold" Size="15,15" IsHitTestVisible="False" />
+            <h:LineGeometryModel3D x:Key="AttachmentPreviewDirections" Color="Cyan" Thickness="2" IsHitTestVisible="False" />
+
+        <h:GroupModel3D x:Key="AttachmentPreviewMarkers">
+            <StaticResource ResourceKey="AttachmentPreviewDots" />
+            <StaticResource ResourceKey="AttachmentPreviewSelectedDot" />
+            <StaticResource ResourceKey="AttachmentPreviewDirections" />
+        </h:GroupModel3D>
+        <Style x:Key="AttachmentRoleItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="Black" />
+            <Setter Property="Background" Value="White" />
+        </Style>
+        <Style x:Key="AttachmentRoleStyle" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="Black" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="ItemContainerStyle" Value="{StaticResource AttachmentRoleItemStyle}" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="Black" />
+            <Setter Property="Background" Value="White" />
+        </Style>
+    </Window.Resources>
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="3*" />
+            <RowDefinition Height="7" />
+            <RowDefinition Height="2*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,10">
+            <TextBlock Text="{Binding ModelName}" FontWeight="Bold" FontSize="18" />
+            <TextBlock Text="Points are local to this model: feet, Z-up; rotations in degrees (X, Y, then Z). Apply, then save the Studio view." TextWrapping="Wrap" Foreground="LightGray" />
+        </StackPanel>
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <Button x:Name="AttachmentPreviewFitButton" Click="PreviewFit_Click" Foreground="Black" Padding="6,2">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/ModelDesignerSharpDX;component/Images/world-fit.png" Width="20" Height="20" />
+                        <TextBlock Text="Fit model" VerticalAlignment="Center" Margin="5,0,0,0" />
+                    </StackPanel>
+                </Button>
+                <CheckBox x:Name="AttachmentMarkersVisibleCheck" Content="Show attachment points" IsChecked="True" Foreground="White" VerticalAlignment="Center" Margin="12,0" Checked="Markers_Changed" Unchecked="Markers_Changed" />
+                <TextBlock Text="Right-click surface: add point. Right-drag: orbit. Middle-drag: pan. Wheel: zoom." Foreground="LightGray" VerticalAlignment="Center" />
+            </StackPanel>
+            <local:ModelDesignerSharpDXUC x:Name="AttachmentPreviewViewer" x:FieldModifier="public" Grid.Row="1" PreviewMouseRightButtonDown="Preview_RightDown" PreviewMouseRightButtonUp="Preview_RightUp" />
+        </Grid>
+        <GridSplitter x:Name="AttachmentPreviewSplitter" Grid.Row="2" Height="7" HorizontalAlignment="Stretch" Background="#465363" />
+        <DataGrid x:Name="AttachmentPointsGrid" x:FieldModifier="public" Grid.Row="3" SelectionChanged="Point_SelectionChanged" ItemsSource="{Binding Points}" Foreground="Black" Background="White"
+                  AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single"
+                  HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Name" Binding="{Binding Name,ValidatesOnExceptions=True}" Width="150" />
+                <DataGridTextColumn Header="Description" Binding="{Binding Description,ValidatesOnExceptions=True}" Width="190" />
+                <DataGridTextColumn Header="X (ft)" Binding="{Binding X,ValidatesOnExceptions=True}" Width="75" />
+                <DataGridTextColumn Header="Y (ft)" Binding="{Binding Y,ValidatesOnExceptions=True}" Width="75" />
+                <DataGridTextColumn Header="Z (ft)" Binding="{Binding Z,ValidatesOnExceptions=True}" Width="75" />
+                <DataGridTextColumn Header="Rot X°" Binding="{Binding RotationX,ValidatesOnExceptions=True}" Width="80" />
+                <DataGridTextColumn Header="Rot Y°" Binding="{Binding RotationY,ValidatesOnExceptions=True}" Width="80" />
+                <DataGridTextColumn Header="Rot Z°" Binding="{Binding RotationZ,ValidatesOnExceptions=True}" Width="80" />
+                <DataGridComboBoxColumn Header="Type" ElementStyle="{StaticResource AttachmentRoleStyle}" EditingElementStyle="{StaticResource AttachmentRoleStyle}" SelectedItemBinding="{Binding Type,ValidatesOnExceptions=True}" ItemsSource="{x:Static controllers:AttachmentPointEditorController.PointTypes}" Width="90" />
+                <DataGridTextColumn Header="Compatibility category" Binding="{Binding CompatibilityCategory}" Width="155" />
+            </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock x:Name="AttachmentEditorStatus" Grid.Row="4" TextWrapping="Wrap" Foreground="LightSkyBlue" Margin="0,10" />
+        <DockPanel Grid.Row="5" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <Button x:Name="AttachmentAddButton" Click="Add_Click" Foreground="Black" Padding="8,4" Margin="0,0,6,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/ModelDesignerSharpDX;component/Images/path-new.png" Width="20" Height="20" />
+                        <TextBlock Text="Add point" VerticalAlignment="Center" Margin="5,0,0,0" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="AttachmentDeleteButton" Click="Delete_Click" Foreground="Black" Padding="8,4" Margin="0,0,6,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/ModelDesignerSharpDX;component/Images/world-delete.png" Width="20" Height="20" />
+                        <TextBlock Text="Delete point" VerticalAlignment="Center" Margin="5,0,0,0" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="AttachmentSaveDefaultsButton" Click="SaveDefaults_Click" Foreground="Black" Padding="8,4">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/ModelDesignerSharpDX;component/Images/path-stop.png" Width="20" Height="20" />
+                        <TextBlock Text="Save model defaults" VerticalAlignment="Center" Margin="5,0,0,0" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <Button x:Name="AttachmentCancelButton" DockPanel.Dock="Right" Content="Cancel" Click="Cancel_Click" IsCancel="True" Foreground="Black" Padding="14,6" Margin="6,0,0,0" />
+            <Button x:Name="AttachmentApplyButton" DockPanel.Dock="Right" Content="Apply to model" Click="Apply_Click" Foreground="Black" Padding="14,6" />
+        </DockPanel>
+    </Grid>
+</Window>

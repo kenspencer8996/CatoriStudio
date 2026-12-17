@@ -35,4 +35,16 @@ public partial class WorldPathRouteDesignerWindow : Window
  private void Map_Down(object s,MouseButtonEventArgs e)=>Controller?.PanDown(e);
  private void Map_Move(object s,MouseEventArgs e)=>Controller?.PanMove(e);
  private void Map_Up(object s,MouseButtonEventArgs e)=>Controller?.PanUp(e);
+ private void SceneControl_Changed(object sender, SelectionChangedEventArgs e)
+ {
+  Controller?.Controls.SelectionChanged();
+ }
+ private void AssignSceneControl_Click(object sender, RoutedEventArgs e)
+ {
+  Controller.Controls.Assign();
+ }
+ private void ClearSceneControl_Click(object sender, RoutedEventArgs e)
+ {
+  Controller.Controls.Clear();
+ }
 }
