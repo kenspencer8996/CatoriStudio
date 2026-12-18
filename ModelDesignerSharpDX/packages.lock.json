@@ -38,6 +38,12 @@
           "SharpDX.Direct3D9": "4.2.0"
         }
       },
+      "Newtonsoft.Json": {
+        "type": "Direct",
+        "requested": "[13.0.4, )",
+        "resolved": "13.0.4",
+        "contentHash": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A=="
+      },
       "CommunityToolkit.Common": {
         "type": "Transitive",
         "resolved": "8.3.2",

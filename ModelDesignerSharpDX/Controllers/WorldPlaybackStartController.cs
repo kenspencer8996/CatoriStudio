@@ -56,7 +56,7 @@ public sealed class WorldPlaybackStartController
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException or System.IO.IOException or System.Text.Json.JsonException)
         {
-            view.WorldStatusText.Text = "Playback: " + error.Message;
+            view.Diagnostics.Report(error, "Playback");
             return false;
         }
     }

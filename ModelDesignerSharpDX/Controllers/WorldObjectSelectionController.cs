@@ -151,7 +151,7 @@ public sealed class WorldObjectSelectionController
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.IO.IOException or System.IO.InvalidDataException or System.Text.Json.JsonException or System.Runtime.InteropServices.ExternalException or FormatException)
         {
-            view.WorldStatusText.Text = e.Message;
+            view.Diagnostics.Report(e, "Object selection / clipboard operation");
         }
     }
 }

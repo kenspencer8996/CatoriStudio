@@ -1,10 +1,4 @@
-﻿using ModelDesignerSharpDX.Controls;
-using RobotPoseDesigner.Robot;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace ModelDesignerSharpDX.Controls
+﻿namespace ModelDesignerSharpDX.Controls
 {
     public class RobotPoseSteps
     {

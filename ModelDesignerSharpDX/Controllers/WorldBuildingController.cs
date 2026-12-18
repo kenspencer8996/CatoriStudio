@@ -15,23 +15,30 @@ public sealed class WorldBuildingController
     {
         this.view = view;
     }
-    public void DropComponent(System.Windows.Point pointer)
+    public void DropComponent(System.Windows.Point pointer, bool preserveHeight = false)
     {
-        if (view.Models.Selected is not { } child)
+        if (preserveHeight || view.Models.Selected is not { } child)
         {
             return;
         }
         var target = view.ActiveViewport.FindHits(pointer).OrderBy(hit => hit.Distance)
             .Select(hit => view.Models.FindHit(hit.ModelHit)).FirstOrDefault(model => model is not null && model.InstanceId != child.InstanceId);
-        if (target is not null && BuildingDocument.IsBuilding(target.ModelPath))
+        CompleteDrop(target, preserveHeight);
+    }
+    public void CompleteDrop(WorldModelInstance? target, bool preserveHeight)
+    {
+        if (preserveHeight || view.Models.Selected is not { } child || target is null
+            || target.InstanceId == child.InstanceId || child.ParentInstanceId == target.InstanceId
+            || !BuildingDocument.IsBuilding(target.ModelPath))
         {
-            Run(() =>
-            {
-                view.Models.AttachToBuilding(child.InstanceId, target.InstanceId);
-                WorldWidgetPlacementController.SnapToFloor(view.Models,child.InstanceId,target.InstanceId);
-                view.WorldStatusText.Text = child.Name + " is now a child of " + target.Name + ". Right-click to detach.";
-            });
+            return;
         }
+        Run(() =>
+        {
+            view.Models.AttachToBuilding(child.InstanceId, target.InstanceId);
+            WorldWidgetPlacementController.SnapToFloor(view.Models, child.InstanceId, target.InstanceId);
+            view.WorldStatusText.Text = child.Name + " is now a child of " + target.Name + ". Right-click to detach.";
+        });
     }
     public void AddSaved()
     {
@@ -278,7 +285,7 @@ public sealed class WorldBuildingController
         }
         catch (Exception exception) when (exception is ArgumentException or IOException or InvalidOperationException or System.Text.Json.JsonException or FormatException or NotSupportedException)
         {
-            MessageBox.Show(Window.GetWindow(view), exception.Message, "Building Builder", MessageBoxButton.OK, MessageBoxImage.Warning);
+            view.Diagnostics.Report(exception, "Building operation");
         }
     }
 }

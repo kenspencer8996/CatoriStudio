@@ -34,6 +34,8 @@ public sealed class ModelInstanceControl : GroupModel3D, IKeyframeAnimatable
 
 	 public SnowGlobe3D snowGlobe3D;
 
+	 public FidgetSpinner3D fidgetSpinner3D;
+
     public WorldModelInstance Definition { get; }
     public ModelBackground Asset { get; } = null!;
     public AirlinerModel3D? Airliner { get; }
@@ -62,6 +64,14 @@ public sealed class ModelInstanceControl : GroupModel3D, IKeyframeAnimatable
             LocalBounds = new Rect3D(-72, -66, -20, 144, 132, 50);
         }
         //InsertNewWidgetsHere
+
+else if (definition.ModelPath ==  FidgetSpinner3D.AssetReference)
+{
+   fidgetSpinner3D = new  FidgetSpinner3D();
+    Children.Add(fidgetSpinner3D);
+    LocalBounds = fidgetSpinner3D.LocalBounds;
+}
+
 
 else if (definition.ModelPath ==  SnowGlobe3D.AssetReference)
 {
@@ -287,6 +297,7 @@ else if (definition.ModelPath ==  Forklift3D.AssetReference)
         return result;
     }
 }
+
 
 
 

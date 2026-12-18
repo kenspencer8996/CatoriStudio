@@ -21,6 +21,7 @@ public sealed class ModelWorldInteraction
     private double scaleY;
     private double scaleZ;
     private double extent;
+    private readonly WorldScaleDrag scaleDrag = new();
     private string mode = "Move";
     private string axis = "Z";
     public GroupModel3D? Handles
@@ -30,6 +31,7 @@ public sealed class ModelWorldInteraction
     }
     public bool HasMoved { get; private set; }
     public string Mode => mode;
+    public string Axis => axis;
     public bool IsDragging { get; private set; }
     public ModelWorldInteraction(Viewport3DX viewport, ModelWorld world)
     {
@@ -102,6 +104,13 @@ public sealed class ModelWorldInteraction
         var bounds = world.GetControl(data.InstanceId).WorldBounds;
         extent = Math.Max(0.01, new Vector3D(bounds.SizeX, bounds.SizeY, bounds.SizeZ).Length);
         floorStart = WorldPathDrawing.ProjectToHeight(viewport, pointer, bounds.Z);
+        if (mode == "Scale")
+        {
+            var center = WorldTransformHandlePicking.Project(viewport, world.GetControl(data.InstanceId).Transform.Transform(world.GetControl(data.InstanceId).Pivot));
+            var handle = Handles is { Children.Count: > 2 }
+                ? WorldTransformHandlePicking.Project(viewport, Handles.Children[2].Transform.Transform(new Point3D())) : null;
+            scaleDrag.Begin(pointer, center ?? pointer, handle ?? pointer);
+        }
     }
     public static double MeasureDistance(
     Point3D point1,
@@ -140,7 +149,7 @@ public sealed class ModelWorldInteraction
         }
         else if (mode == "Scale")
         {
-            double value = Math.Clamp(scale * Math.Exp((dx - dy) / 180), 0.000001, 1000000);
+            double value = Math.Clamp(scale * scaleDrag.Factor(pointer), 0.000001, 1000000);
             if (axis is "XY" or "Uniform")
             {
                 double factor = value / scale;

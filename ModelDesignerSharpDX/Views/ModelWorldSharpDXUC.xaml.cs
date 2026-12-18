@@ -63,6 +63,7 @@ Forklift3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.Studi
         CurvedConveyor3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "CurvedConveyor3D.png"));
         ConveyorOffloader3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "ConveyorOffloader3D.png"));
         SnowGlobe3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "SnowGlobe3D.png"));
+        FidgetSpinner3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.StudioImagesPath, "FidgetSpinner3D.png"));
     }
     public ModelWorld Models { get; private set; } = null!;
     public ModelWorldInteraction Interaction { get; private set; } = null!;
@@ -119,6 +120,8 @@ Forklift3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.Studi
         PathInteractions = new ModelDesignerSharpDX.Controllers.WorldPathInteractionController(this);
         InitializeActionZones(null);
         EditorViewer.Viewport.CameraChanged += PathCamera_Changed;
+        EditorViewer.Viewport.CameraChanged += HandlesCamera_Changed;
+        EditorViewer.Viewport.SizeChanged += HandlesViewport_SizeChanged;
         EditorViewer.Viewport.PreviewMouseDown += Viewport_PreviewMouseDown;
         Models.SelectionChanged += SelectionChanged;
         Models.TransformChanged += UpdateHandles;
@@ -151,6 +154,10 @@ Forklift3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.Studi
         }
         selecting = false;
         UpdateHandles();
+        if (Models.Selected is { } selected)
+        {
+            WorldStatusText.Text = selected.Name;
+        }
     }
     private void UpdateHandles()
     {
@@ -176,7 +183,6 @@ Forklift3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.Studi
             handles.Children[index].Transform = transform;
         }
         UpdateSizeDisplay(bounds);
-        WorldStatusText.Text = selected.Name;
     }
     private void WorldModel_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -317,7 +323,7 @@ Forklift3DButtonImage.Source = BitmapHelpers.GetBitmap(Path.Combine(Global.Studi
     {
         if (e is not null && IsEditing && Interaction.IsDragging && Interaction.HasMoved && Interaction.Mode == "Move")
         {
-            Buildings.DropComponent(e.GetPosition(EditorViewer.Viewport));
+            Buildings.DropComponent(e.GetPosition(EditorViewer.Viewport), Interaction.Axis == "Z");
         }
         inspection.EndPan();
         keyframeEditing.End();
@@ -616,6 +622,15 @@ private void AddSnowGlobe3DButton_Click(object sender, RoutedEventArgs e)
         SourceYUp = false
     }, 6);
 }
+private void AddFidgetSpinner3DButton_Click(object sender, RoutedEventArgs e)
+{
+    new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
+    {
+        Name = "FidgetSpinner3D",
+        ModelPath = FidgetSpinner3D.AssetReference,
+        SourceYUp = false
+    }, 6);
+}
    private void AddRobotButton_Click(object sender, RoutedEventArgs e)
     {
         new ModelDesignerSharpDX.Controllers.WorldWidgetPlacementController(this).Add(new WorldModelInstance
@@ -782,6 +797,7 @@ private void AddSnowGlobe3DButton_Click(object sender, RoutedEventArgs e)
     {
     }
 }
+
 
 
 

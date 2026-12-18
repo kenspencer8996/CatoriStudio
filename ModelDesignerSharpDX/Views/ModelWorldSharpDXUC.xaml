@@ -222,6 +222,11 @@
  </Button>
                        
 
+ <Button x:Name="AddFidgetSpinner3DButton" Style="{StaticResource WorldImageButton}" Click="AddFidgetSpinner3DButton_Click" ToolTip="Add FidgetSpinner3D">
+     <Image x:Name="FidgetSpinner3DButtonImage"  Width="40" Height="36" />
+ </Button>
+                       
+
                         <Button x:Name="AddRolling3dRobotButton" Style="{StaticResource WorldImageButton}" Click="AddRolling3dRobot_Click" ToolTip="Add rolling robot">
                             <Image Source="/ModelDesignerSharpDX;component/Images/Friendly Rolling Robot Add Icon.png" Width="40" Height="36" />
                         </Button>
@@ -375,6 +380,12 @@
                         <Button x:Name="WorldLiftPathButton" Content="Lift path above lots" Click="WorldLiftPath_Click" Padding="6" Margin="5,4" ToolTip="Raise points below lot paving; preserve XY coordinates" />
                     </WrapPanel>
                     <Button x:Name="WorldRouteDesignerButton" Content="Connections / route sets…" Click="WorldRouteDesigner_Click" ToolTip="Open a path-only map to connect paths and alternate between named routes" Margin="0,6" Padding="8,6"/>
+                    <Button x:Name="WorldConnectStreetPathsButton" Click="WorldConnectStreetPaths_Click" HorizontalContentAlignment="Left" Margin="0,0,0,4" ToolTip="Connect unambiguous street path endpoints. Existing routes and ambiguous turns remain unchanged.">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="/ModelDesignerSharpDX;component/Images/path-finish.png" Width="22" Height="22" Margin="4" />
+                            <TextBlock Text="Connect matching street paths" VerticalAlignment="Center" Margin="4" />
+                        </StackPanel>
+                    </Button>
                     <ComboBox x:Name="WorldPathSelector" DisplayMemberPath="Name" SelectionChanged="WorldPath_SelectionChanged" Margin="0,4" />
                 </StackPanel>
                 <Grid x:Name="WorldPathDetails">
@@ -503,9 +514,10 @@
                 </Grid>
             </DockPanel>
         </Border>
-        <TextBlock x:Name="WorldStatusText" Text="3D world" Foreground="White" Background="#B020242A" Padding="8" Margin="12" HorizontalAlignment="Left" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+        <TextBlock x:Name="WorldStatusText" Text="3D world" Foreground="White" Background="#B020242A" Padding="8" Margin="12" HorizontalAlignment="Left" VerticalAlignment="Bottom" IsHitTestVisible="True" MouseDown="WorldStatus_MouseDown" ToolTip="Double-click for complete, copyable status details" />
     </Grid>
 </UserControl>
+
 
 
 

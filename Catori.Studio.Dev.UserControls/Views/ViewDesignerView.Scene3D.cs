@@ -1,9 +1,8 @@
+using Catori.Studio.Dev.Data.Entities;
 using System.Windows;
-using System;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using Catori.Studio.Dev.Data.Entities;
 
 namespace ViewDesignerUserControls.Views;
 

@@ -105,6 +105,8 @@ public partial class ModelWorldSharpDXUC
         EditorViewer.PreviewMouseRightButtonUp += World_RightMouseUp;
         EditorViewer.MouseLeave += World_MouseLeave;
         EditorViewer.Viewport.CameraChanged += PathCamera_Changed;
+        EditorViewer.Viewport.CameraChanged += HandlesCamera_Changed;
+        EditorViewer.Viewport.SizeChanged += HandlesViewport_SizeChanged;
         Models.SelectionChanged += SelectionChanged;
         Models.TransformChanged += UpdateHandles;
         IsEditing = editing;
@@ -114,6 +116,8 @@ public partial class ModelWorldSharpDXUC
     {
         DetachActionZones();
         EditorViewer.Viewport.CameraChanged -= PathCamera_Changed;
+        EditorViewer.Viewport.CameraChanged -= HandlesCamera_Changed;
+        EditorViewer.Viewport.SizeChanged -= HandlesViewport_SizeChanged;
         EditorViewer.Viewport.PreviewMouseDown -= Viewport_PreviewMouseDown;
         if (!ReferenceEquals(EditorViewer, WorldViewer))
         {
